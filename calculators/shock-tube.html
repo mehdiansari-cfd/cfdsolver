@@ -81,6 +81,8 @@
           <tbody id="states"></tbody>
         </table>
       </div>
+      <p class="note">1 driven gas · 2 behind the incident shock · 3 expanded driver gas · 4 driver · 5 behind the reflected shock
+        (the test gas at the end wall).</p>
       <p class="try"><a class="btn btn-primary" id="lab" href="../lab.html#facility">Open in the facility workspace</a></p>
       <p class="note">The facility workspace adds the x–t wave diagram and a full two-gas simulation of the same tube.</p>
     </div>
@@ -161,10 +163,9 @@
       $("summary").textContent = "Mₛ = " + fmt(r.Ms) + " (shock speed " + fmt(r.W) + " m/s), p₄/p₁ = " + fmt(r.p4p1) +
         ". Reflected shock Mᵣ = " + fmt(r.reflected.Mr) + ". Interface " + r.interaction.tailoring +
         " (p*/p₅ = " + fmt(r.interaction.pStarOverP5) + "). Test time limited by the " + r.times.limitedBy + "." + hot;
-      const NAMES = { 1: "1 driven", 2: "2 behind incident shock", 3: "3 expanded driver", 4: "4 driver", 5: "5 behind reflected shock" };
       $("states").innerHTML = [1, 2, 3, 4, 5].map(k => {
         const q = s[k];
-        return "<tr><td>" + NAMES[k] + " (" + q.gas + ")</td>" + [q.p / KPA, q.T, q.rho, q.u, q.a, q.gamma]
+        return "<tr><td>" + k + " · " + q.gas + "</td>" + [q.p / KPA, q.T, q.rho, q.u, q.a, q.gamma]
           .map(v => "<td class=\"num\">" + fmt(v) + "</td>").join("") + "</tr>";
       }).join("");
       $("lab").href = CaseLink.caseLinkHref({
