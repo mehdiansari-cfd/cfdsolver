@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<meta name="robots" content="noindex">
+<title>Sign in · Euler Lab</title>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20261213.6">
+<script src="site.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="account.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="projects.html">Projects</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>Sign in</h1>
+  <p class="lede">An account lets you save cases to the cloud and open them on any device. You don’t need one to use the lab.</p>
+  <div data-view="off" hidden>
+    <div class="callout"><b>Not available here</b><p id="offText"></p></div>
+  </div>
+  <div data-view="loading"><p class="msg">Loading…</p></div>
+
+  <form class="panel" data-view="form" id="form" hidden novalidate>
+    <label class="field"><span class="field-label">Email</span>
+      <input type="email" id="email" autocomplete="email" required placeholder="you@university.edu"></label>
+    <label class="toggle"><input type="checkbox" id="adult"> <span>I am 18 or older, and I agree to the <a href="terms.html">terms</a> and the <a href="privacy.html">privacy notice</a>.</span></label>
+    <p class="msg" id="formMsg" hidden></p>
+    <div class="row"><button class="btn btn-primary" type="submit" id="send">Email me a sign-in link</button></div>
+    <p class="note">We send a one-time link; there is no password. The same link creates your account the first time.</p>
+  </form>
+
+  <div class="panel" data-view="sent" hidden>
+    <h2>Check your email</h2>
+    <p>We sent a sign-in link to <b id="sentTo"></b>. Open it on this device to finish signing in. It can take a minute to arrive; check spam too.</p>
+    <div class="row"><button class="btn" type="button" id="again">Use a different email</button></div>
+  </div>
+
+  <div class="panel" data-view="in" hidden>
+    <h2>You’re signed in</h2>
+    <p>Signed in as <b id="who"></b>.</p>
+    <div class="row"><a class="btn btn-primary" id="continue" href="projects.html">Continue</a><button class="btn" type="button" id="out">Sign out</button></div>
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const A = window.EulerAccount;
+  function show(id) { document.querySelectorAll("[data-view]").forEach(el => { el.hidden = el.dataset.view !== id; }); }
+  function msg(id, text, kind) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); el.hidden = !text; }
+  const OFF_TEXT = location.protocol === "file:"
+    ? "Accounts don’t work when the page is opened as a local file. Everything else in the lab does."
+    : "Accounts aren’t switched on for this site yet. The lab, tutorials and calculators all work without one.";
+
+  const next = A ? A.safeNext(new URLSearchParams(location.search).get("next")) : "projects.html";
+  if (!A || !A.isEnabled()) { $("offText").textContent = OFF_TEXT; show("off"); return; }
+  $("continue").href = next;
+  function render(user) {
+    if (user) { $("who").textContent = user.email; show("in"); }
+    else if ($("sentTo").textContent) show("sent");
+    else show("form");
+  }
+  A.ready().then(() => {
+    render(A.user());
+    A.onChange(u => { render(u); if (u && new URLSearchParams(location.search).has("next")) location.replace(next); });
+    // Arriving from the email link: the library has already read the session from the URL.
+    if (A.user() && location.hash.includes("access_token")) location.replace(next);
+  }).catch(e => { $("offText").textContent = e.message; show("off"); });
+
+  $("form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    msg("formMsg", "");
+    $("send").disabled = true;
+    try {
+      await A.sendMagicLink($("email").value, { ageConfirmed: $("adult").checked, next });
+      $("sentTo").textContent = $("email").value.trim();
+      show("sent");
+    } catch (e) { msg("formMsg", e.message, "err"); }
+    finally { $("send").disabled = false; }
+  });
+  $("again").addEventListener("click", () => { $("sentTo").textContent = ""; show("form"); $("email").focus(); });
+  $("out").addEventListener("click", () => A.signOut().catch(e => alert(e.message)));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<meta name="robots" content="noindex">
+<title>Projects · Euler Lab</title>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20261213.6">
+<script src="site.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="account.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>Projects</h1>
+  <div data-view="off" hidden>
+    <div class="callout"><b>Not available here</b><p id="offText"></p></div>
+  </div>
+  <div data-view="loading"><p class="msg">Loading…</p></div>
+  <div data-view="out" hidden><p>You’re not signed in. <a href="login.html?next=projects.html">Sign in</a> to see your saved projects.</p></div>
+
+  <div data-view="in" hidden>
+    <p class="lede">Cases you saved from the lab. Open one to keep working, or save new ones with <b>Save to cloud</b> in any 1D workspace.</p>
+    <p class="msg" id="listMsg" hidden></p>
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead><tr><th>Name</th><th>Workspace</th><th>Last saved</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" hidden>No saved projects yet. Open the <a href="lab.html#shocktube">lab</a>, set up a case and choose <b>Save to cloud</b>.</p>
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const A = window.EulerAccount;
+  function show(id) { document.querySelectorAll("[data-view]").forEach(el => { el.hidden = el.dataset.view !== id; }); }
+  function msg(id, text, kind) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); el.hidden = !text; }
+  const OFF_TEXT = location.protocol === "file:"
+    ? "Accounts don’t work when the page is opened as a local file. Everything else in the lab does."
+    : "Accounts aren’t switched on for this site yet. The lab, tutorials and calculators all work without one.";
+
+  const WS = { shocktube: "Shock tube", nozzle: "Nozzle", facility: "Facility", verify: "Verify", "2d": "2D" };
+  const when = iso => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  if (!A || !A.isEnabled()) { $("offText").textContent = OFF_TEXT; show("off"); return; }
+
+  function row(p) {
+    const tr = document.createElement("tr");
+    const name = document.createElement("td"), ws = document.createElement("td"), t = document.createElement("td"), act = document.createElement("td");
+    const open = document.createElement("a");
+    open.href = "lab.html?project=" + encodeURIComponent(p.id) + "#" + encodeURIComponent(p.workspace);
+    open.textContent = p.name;                          // textContent: names are user text, never HTML
+    name.appendChild(open);
+    ws.textContent = WS[p.workspace] || p.workspace; t.textContent = when(p.updated_at);
+    act.className = "actions";
+    const ren = document.createElement("button"), del = document.createElement("button");
+    ren.className = del.className = "btn"; ren.type = del.type = "button";
+    ren.textContent = "Rename"; del.textContent = "Delete";
+    ren.addEventListener("click", async () => {
+      const n = prompt("New name for this project:", p.name);
+      if (n == null) return;
+      try { await A.renameProject(p.id, n); refresh(); } catch (e) { msg("listMsg", e.message, "err"); }
+    });
+    del.addEventListener("click", async () => {
+      if (!confirm("Delete “" + p.name + "”? This can’t be undone.")) return;
+      try { await A.deleteProject(p.id); refresh(); } catch (e) { msg("listMsg", e.message, "err"); }
+    });
+    act.append(ren, del);
+    tr.append(name, ws, t, act);
+    return tr;
+  }
+  async function refresh() {
+    try {
+      const list = await A.listProjects();
+      $("rows").replaceChildren(...list.map(row));
+      $("tableWrap").hidden = !list.length; $("empty").hidden = !!list.length;
+      msg("listMsg", "");
+    } catch (e) { msg("listMsg", e.message, "err"); }
+  }
+  function load(user) { if (!user) { show("out"); return; } show("in"); refresh(); }
+  A.ready().then(() => { load(A.user()); A.onChange(load); }).catch(e => { $("offText").textContent = e.message; show("off"); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<meta name="robots" content="noindex">
+<title>Account · Euler Lab</title>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20261213.6">
+<script src="site.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="account.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="projects.html">Projects</a>
+      <a href="account.html" aria-current="page">Account</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>Account</h1>
+  <div data-view="off" hidden>
+    <div class="callout"><b>Not available here</b><p id="offText"></p></div>
+  </div>
+  <div data-view="loading"><p class="msg">Loading…</p></div>
+  <div data-view="out" hidden><p>You’re not signed in. <a href="login.html?next=account.html">Sign in</a> to see your account.</p></div>
+
+  <div data-view="in" hidden>
+    <p class="lede">Signed in as <b id="email"></b>.</p>
+
+    <form class="panel" id="profile" novalidate>
+      <h2>Profile</h2>
+      <div class="inputs">
+        <label class="field"><span class="field-label">Display name (optional)</span><input type="text" id="name" maxlength="80" autocomplete="name"></label>
+        <label class="field"><span class="field-label">I am mostly a…</span>
+          <select id="role"><option value="">Prefer not to say</option><option value="student">Student</option><option value="instructor">Instructor</option>
+            <option value="researcher">Researcher</option><option value="other">Other</option></select></label>
+      </div>
+      <label class="toggle"><input type="checkbox" id="training"> <span>Allow my saved cases and AI questions to be used to improve Euler Lab</span></label>
+      <p class="note">Off unless you turn it on. While it is off, nothing you save or ask is used for anything except showing it back to you.
+        You can change this at any time.</p>
+      <p class="msg" id="profileMsg" hidden></p>
+      <div class="row"><button class="btn btn-primary" type="submit" id="saveProfile">Save</button></div>
+    </form>
+
+    <div class="panel">
+      <h2>Your data</h2>
+      <p>Download everything we hold about you (your profile and every saved project) as one JSON file.</p>
+      <div class="row"><button class="btn" type="button" id="export">Export my data</button><button class="btn" type="button" id="signout">Sign out</button></div>
+    </div>
+
+    <div class="panel danger-zone">
+      <h2>Delete account</h2>
+      <p>This permanently deletes your account, your profile and all your saved projects. It can’t be undone. Export your data first if you want a copy.</p>
+      <label class="field"><span class="field-label">Type DELETE to confirm</span><input type="text" id="confirm" autocomplete="off"></label>
+      <p class="msg" id="deleteMsg" hidden></p>
+      <div class="row"><button class="btn btn-danger" type="button" id="delete" disabled>Delete my account</button></div>
+    </div>
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const A = window.EulerAccount;
+  function show(id) { document.querySelectorAll("[data-view]").forEach(el => { el.hidden = el.dataset.view !== id; }); }
+  function msg(id, text, kind) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); el.hidden = !text; }
+  const OFF_TEXT = location.protocol === "file:"
+    ? "Accounts don’t work when the page is opened as a local file. Everything else in the lab does."
+    : "Accounts aren’t switched on for this site yet. The lab, tutorials and calculators all work without one.";
+
+  if (!A || !A.isEnabled()) { $("offText").textContent = OFF_TEXT; show("off"); return; }
+  async function load(user) {
+    if (!user) { show("out"); return; }
+    $("email").textContent = user.email;
+    show("in");
+    try {
+      const p = await A.profile();
+      $("name").value = p.display_name || ""; $("role").value = p.role || ""; $("training").checked = !!p.training_opt_in;
+    } catch (e) { msg("profileMsg", e.message, "err"); }
+  }
+  A.ready().then(() => { load(A.user()); A.onChange(load); }).catch(e => { $("offText").textContent = e.message; show("off"); });
+
+  $("profile").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    $("saveProfile").disabled = true;
+    try {
+      await A.updateProfile({ display_name: $("name").value, role: $("role").value, training_opt_in: $("training").checked });
+      msg("profileMsg", "Saved.", "ok");
+    } catch (e) { msg("profileMsg", e.message, "err"); }
+    finally { $("saveProfile").disabled = false; }
+  });
+  $("export").addEventListener("click", async () => {
+    try {
+      const data = await A.exportData();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
+      const a = document.createElement("a"); a.href = url; a.download = "euler-lab-my-data.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { alert(e.message); }
+  });
+  $("signout").addEventListener("click", () => A.signOut().catch(e => alert(e.message)));
+  $("confirm").addEventListener("input", () => { $("delete").disabled = $("confirm").value.trim() !== "DELETE"; });
+  $("delete").addEventListener("click", async () => {
+    $("delete").disabled = true;
+    try { await A.deleteAccount(); location.replace("index.html"); }
+    catch (e) { msg("deleteMsg", e.message, "err"); $("delete").disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -654,6 +654,28 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
 .prose .calc td:first-child { white-space: nowrap; }
 .prose .calc [hidden] { display: none; }   /* .field and .try set display, which would override hidden */
 
+/* account pages (login.html, account.html, projects.html) */
+.prose .panel { margin: 24px 0; padding: 18px 18px 16px; background: var(--surface); border: 1px solid var(--line);
+                border-radius: var(--r-lg); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px; }
+.prose .panel h2 { margin: 0; font-size: 19px; }
+.prose .panel p { margin: 0; }
+.prose .panel .inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 14px; }
+.prose .panel .field-label { font-size: 13px; }
+.prose .panel .toggle { font-size: 14.5px; line-height: 1.5; align-items: flex-start; }
+.prose .panel .toggle input { margin-top: 3px; }
+.prose .panel .note { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.prose .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.prose .msg { font-size: 14px; color: var(--muted); margin: 0; }
+.prose .msg.err { color: var(--danger); background: var(--danger-bg); border-radius: var(--r-sm); padding: 8px 12px; }
+.prose .msg.ok { color: var(--ok); }
+.prose .danger-zone { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.prose td.actions { text-align: right; white-space: nowrap; }
+.prose td.actions .btn { height: 30px; font-size: 13px; margin-left: 6px; }
+.prose [hidden] { display: none !important; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+.btn-danger:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 @media (max-width: 900px) {
   .site-nav { display: none; }
 }
