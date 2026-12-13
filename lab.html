@@ -35,6 +35,7 @@
 <script src="facility.js?v=20261213"></script>
 <script src="case.js?v=20261213"></script>
 <script src="verify.js?v=20261213"></script>
+<script src="caselink.js?v=20261213"></script>
 </head>
 <body>
 <div id="root"><div class="boot">Loading...</div></div>
@@ -1709,12 +1710,32 @@ function App() {
     return () => { window.removeEventListener("hashchange", onHash); window.removeEventListener("keydown", onKey); };
   }, []);
   const toggleHelp = () => setHelp(h => !h);
-  const loadCase = () => pickTextFile(".json,application/json").then(f => {
-    const c = normalizeCase(JSON.parse(f.text));        // validates; throws with a readable message
+  // Hand a raw case object to its workspace; normalizeCase validates it and throws a readable message.
+  const openCase = raw => {
+    const c = normalizeCase(raw);
     setLoadErr(null);
     setLoaded(L => ({ n: L.n + 1, c }));
     if (location.hash !== "#" + c.kind) location.hash = c.kind; else setMode(c.kind);
-  }).catch(e => setLoadErr("Could not load case: " + e.message));
+  };
+  const loadCase = () => pickTextFile(".json,application/json").then(f => openCase(JSON.parse(f.text)))
+    .catch(e => setLoadErr("Could not load case: " + e.message));
+
+  // Deep links (caselink.js): lab.html?case=cases/x.json or lab.html?c=<base64url JSON>, read once on load.
+  useEffect(() => {
+    let link;
+    try { link = CaseLink.parseCaseLink(location.search); }
+    catch (e) { setLoadErr("Could not open the case in this link: " + e.message); return; }
+    if (!link) return;
+    if (link.source === "inline") {
+      try { openCase(link.data); } catch (e) { setLoadErr("Could not open the case in this link: " + e.message); }
+      return;
+    }
+    fetch(link.path)
+      .then(r => { if (!r.ok) throw new Error(link.path + " was not found (HTTP " + r.status + ")."); return r.json(); })
+      .then(openCase)
+      .catch(e => setLoadErr("Could not open " + link.path + ": " +
+        (location.protocol === "file:" ? "opening a case file by link needs the site served over http(s), not file://." : e.message)));
+  }, []);
 
   const caseFor = kind => (loaded.c && loaded.c.kind === kind ? loaded.c : null);
   const props = kind => ({ key: kind + loaded.n, onHelp: toggleHelp, onLoadCase: loadCase, initialCase: caseFor(kind) });
