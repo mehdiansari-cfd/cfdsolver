@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Converging-diverging nozzle flow regimes · Euler Lab</title>
+<meta name="description" content="How back pressure sets the flow in a converging-diverging nozzle: subsonic, choked, a normal shock in the nozzle, over- and under-expanded jets, with worked numbers for an area ratio of 2.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.3">
+<script src="../site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Learn</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#nozzle">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Learn</a> › Nozzles</p>
+  <h1>Flow regimes in a converging-diverging nozzle</h1>
+  <p class="lede">Connect a converging-diverging (CD) nozzle to a reservoir at pressure p₀ and lower the pressure p<sub>b</sub> at its exit.
+    The flow goes through a fixed sequence of regimes: subsonic everywhere, then choked, then a normal shock standing in the nozzle,
+    and finally fully supersonic. Three critical pressure ratios, which depend only on the area ratio, separate them.</p>
+
+  <h2>The physics</h2>
+  <p>In quasi-one-dimensional flow, the area–velocity relation says what a change of area does to the flow:</p>
+  <div class="eq"><span class="fr"><span>dA</span><span>A</span></span> = (M² − 1) <span class="fr"><span>du</span><span>u</span></span></div>
+  <p>Subsonic flow (M &lt; 1) speeds up when the area shrinks. Supersonic flow (M &gt; 1) speeds up when it grows. Sonic flow (M = 1) can therefore only
+    occur at the throat. For isentropic flow, the area needed for Mach M relative to the sonic area A* is:</p>
+  <div class="eq"><span class="fr"><span>A</span><span>A*</span></span> = <span class="fr"><span>1</span><span>M</span></span>
+    [ <span class="fr"><span>2</span><span>γ + 1</span></span>(1 + <span class="fr"><span>γ − 1</span><span>2</span></span>M²) ]<sup>(γ+1)/(2(γ−1))</sup></div>
+  <p>Every area ratio above 1 has two solutions, one subsonic and one supersonic. Which one the nozzle picks depends on the back pressure.
+    Static pressure follows from the isentropic relation p/p₀ = (1 + ½(γ − 1)M²)<sup>−γ/(γ−1)</sup>.</p>
+
+  <h2>The regimes, as the back pressure drops</h2>
+  <ol>
+    <li><b>Subsonic throughout.</b> p<sub>b</sub> is just below p₀. The flow speeds up to the throat and slows down again, still subsonic.
+      Lowering p<sub>b</sub> increases the mass flow.</li>
+    <li><b>Choked.</b> At the first critical pressure the throat reaches M = 1. Below it, the mass flow can’t increase any more:
+      the throat is choked. ṁ = p₀A*√(γ/RT₀) (2/(γ + 1))<sup>(γ+1)/(2(γ−1))</sup>.</li>
+    <li><b>Normal shock in the diverging section.</b> The flow goes supersonic after the throat, then a normal shock returns it to subsonic flow,
+      which slows to match p<sub>b</sub>. Lowering p<sub>b</sub> pushes the shock downstream.</li>
+    <li><b>Shock at the exit plane.</b> At the second critical pressure the shock reaches the exit.</li>
+    <li><b>Over-expanded.</b> The nozzle flow is fully supersonic and isentropic. The exit pressure is below p<sub>b</sub>, and oblique shocks outside the
+      nozzle raise it.</li>
+    <li><b>Design condition.</b> At the third critical pressure the exit pressure equals p<sub>b</sub> exactly.</li>
+    <li><b>Under-expanded.</b> p<sub>b</sub> is lower still. The flow inside doesn’t change, and expansion fans outside the nozzle lower the pressure further.</li>
+  </ol>
+  <div class="callout">
+    <b>What a quasi-1D model can and can’t show</b>
+    <p>Regimes 5–7 differ only <i>outside</i> the nozzle, where the flow is two- or three-dimensional. A quasi-1D solver like the lab’s sees the
+      same internal flow for all three. Real nozzles also have boundary layers, which move the shock upstream. The
+      <a href="../validation.html">Sajben diffuser comparison</a> shows how much.</p>
+  </div>
+
+  <h2>Worked example: area ratio 2, air</h2>
+  <p>A CD nozzle with exit (and inlet) area A<sub>e</sub>/A* = 2, calorically perfect air (γ = 1.4), reservoir p₀ = 500 kPa and T₀ = 300 K.
+    The area–Mach relation gives M = 0.3059 (subsonic root) and M = 2.197 (supersonic root) at the exit:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Critical point</th><th class="num">p<sub>b</sub>/p₀</th><th class="num">p<sub>b</sub></th><th>How it is found</th></tr></thead>
+      <tbody>
+        <tr><td>1. Throat just choked</td><td class="num">0.9372</td><td class="num">468.6 kPa</td><td>isentropic p/p₀ at M = 0.3059</td></tr>
+        <tr><td>2. Shock at the exit</td><td class="num">0.5134</td><td class="num">256.7 kPa</td><td>0.09393 × normal-shock p₂/p₁ at M = 2.197 (5.465)</td></tr>
+        <tr><td>3. Design (shock-free)</td><td class="num">0.09393</td><td class="num">46.97 kPa</td><td>isentropic p/p₀ at M = 2.197</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Once choked, the mass flow is 1167 kg/s per square metre of throat, whatever the back pressure.</p>
+
+  <h2>Try it in the lab</h2>
+  <p>Each button opens the same nozzle with a different back pressure. The lab marches the flow to steady state and draws the exact quasi-1D
+    solution as a dashed line.</p>
+  <p class="try">
+    <a class="btn" href="../lab.html?c=eyJraW5kIjoibm96emxlIiwibmFtZSI6ImNkLWFyMi1wYi00ODBrUGEiLCJnYXMiOnsibmFtZSI6ImFpciIsIm1vZGVsIjoiY2Fsb3JpY2FsbHktcGVyZmVjdCJ9LCJnZW9tZXRyeSI6eyJ0eXBlIjoiQ0QiLCJBUiI6MiwiTCI6MX0sInAwIjo1MDAwMDAsIlQwIjozMDAsInBiIjo0ODAwMDAsIm51bWVyaWNzIjp7Ik4iOjIwMCwiY2ZsIjowLjQsImZsdXgiOiJITExDIn0sInN0ZWFkeSI6eyJ0b2wiOjAuMDAwMDEsInRNYXgiOjAuNn19#nozzle">p<sub>b</sub> = 480 kPa: subsonic</a>
+    <a class="btn btn-primary" href="../lab.html?c=eyJraW5kIjoibm96emxlIiwibmFtZSI6ImNkLWFyMi1wYi00MDBrUGEiLCJnYXMiOnsibmFtZSI6ImFpciIsIm1vZGVsIjoiY2Fsb3JpY2FsbHktcGVyZmVjdCJ9LCJnZW9tZXRyeSI6eyJ0eXBlIjoiQ0QiLCJBUiI6MiwiTCI6MX0sInAwIjo1MDAwMDAsIlQwIjozMDAsInBiIjo0MDAwMDAsIm51bWVyaWNzIjp7Ik4iOjIwMCwiY2ZsIjowLjQsImZsdXgiOiJITExDIn0sInN0ZWFkeSI6eyJ0b2wiOjAuMDAwMDEsInRNYXgiOjAuMn19#nozzle">p<sub>b</sub> = 400 kPa: shock in the nozzle</a>
+    <a class="btn" href="../lab.html?c=eyJraW5kIjoibm96emxlIiwibmFtZSI6ImNkLWFyMi1wYi0zMGtQYSIsImdhcyI6eyJuYW1lIjoiYWlyIiwibW9kZWwiOiJjYWxvcmljYWxseS1wZXJmZWN0In0sImdlb21ldHJ5Ijp7InR5cGUiOiJDRCIsIkFSIjoyLCJMIjoxfSwicDAiOjUwMDAwMCwiVDAiOjMwMCwicGIiOjMwMDAwLCJudW1lcmljcyI6eyJOIjoyMDAsImNmbCI6MC40LCJmbHV4IjoiSExMQyJ9LCJzdGVhZHkiOnsidG9sIjowLjAwMDAxLCJ0TWF4IjowLjJ9fQ#nozzle">p<sub>b</sub> = 30 kPa: supersonic</a>
+  </p>
+  <ul>
+    <li>At <b>400 kPa</b> the exact solution puts the normal shock at x = 0.773 m (the throat is at 0.5 m). The computed shock lands on it,
+      and the total-pressure plot drops across it.</li>
+    <li>At <b>30 kPa</b> the flow is supersonic from throat to exit with M<sub>e</sub> = 2.19, and the computed ṁ matches the choked value to 0.1%.</li>
+    <li>At <b>480 kPa</b> the flow never chokes. It converges more slowly, and on 200 cells the computed ṁ comes out about 4% high.
+      Subsonic nozzle flow is very sensitive to small errors at the throat: double the cells and the error roughly halves. Comparing
+      numerical and exact answers like this is how you find out how much to trust a grid.</li>
+  </ul>
+
+  <h2>Check yourself</h2>
+  <details class="q"><summary>The throat is choked. What happens to the mass flow if you lower the back pressure further?</summary>
+    <p>Nothing. Once M = 1 at the throat, information from downstream can’t travel upstream through it, so ṁ depends only on p₀, T₀ and A*.
+      Lowering p<sub>b</sub> only changes the flow downstream of the throat.</p></details>
+  <details class="q"><summary>With p<sub>b</sub> = 350 kPa, is the shock upstream or downstream of where it sits at 400 kPa?</summary>
+    <p>Downstream. Lowering the back pressure pushes the shock towards the exit, until at 256.7 kPa it sits at the exit plane.</p></details>
+  <details class="q"><summary>Why does a quasi-1D model give the same internal flow at 200 kPa and at 30 kPa?</summary>
+    <p>Both are below the shock-at-exit pressure (256.7 kPa), so the internal flow is fully supersonic. Supersonic flow can’t feel the downstream
+      pressure, and the adjustment happens outside the nozzle, in oblique shocks (200 kPa, over-expanded) or expansion fans (30 kPa, under-expanded).</p></details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="normal-shock.html">The normal shock<span>The jump across the shock in the nozzle</span></a></li>
+    <li><a href="../validation.html">Validation: Sajben diffuser<span>The same model against a real experiment</span></a></li>
+  </ul>
+  <p class="muted">Reference: J. D. Anderson, <i>Modern Compressible Flow</i>, 3rd ed., Ch. 5.</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Learn</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
