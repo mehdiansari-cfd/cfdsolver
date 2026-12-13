@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
 <title>Verification and validation · Euler Lab</title>
-<meta name="description" content="How Euler Lab is checked: 35 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
+<meta name="description" content="How Euler Lab is checked: 37 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
 <link rel="canonical" href="https://mehdiansari-cfd.github.io/cfdsolver/validation.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Euler Lab">
 <meta property="og:title" content="Verification and validation">
-<meta property="og:description" content="How Euler Lab is checked: 35 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
+<meta property="og:description" content="How Euler Lab is checked: 37 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
 <meta property="og:url" content="https://mehdiansari-cfd.github.io/cfdsolver/validation.html">
 <meta property="og:image" content="https://mehdiansari-cfd.github.io/cfdsolver/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -58,7 +58,7 @@
     against exact solutions, against its own grid convergence, and against a wind-tunnel experiment.</p>
 
   <div class="at-a-glance">
-    <div><b>35</b><span>automated checks, run on every change to the code</span></div>
+    <div><b>37</b><span>automated checks, run on every change to the code</span></div>
     <div><b>1.89</b><span>measured order of accuracy on a smooth wave (2 by design)</span></div>
     <div><b>0.02 p₀</b><span>RMS wall-pressure error against the Sajben diffuser, ahead of the shock</span></div>
   </div>
@@ -87,6 +87,7 @@
         <tr><td>Facility</td><td>Shock-tube equation, p₅/p₂ and the reflected-shock Mach relation to 10⁻⁶; a two-gas simulation reproduces the reflection time, p₅ and T₅ to &lt; 1%</td></tr>
         <tr><td>Case files and CLI</td><td>Bad input is rejected with a clear message; <code>node run.js</code> output, <code>--set</code> and <code>--sweep</code></td></tr>
         <tr><td>Calculators</td><td>The closed-form isentropic and normal-shock relations match Anderson’s tables, invert exactly, and reproduce the real-gas solver and stagnation code for constant γ</td></tr>
+        <tr><td>Saved projects</td><td>Every case saved to or opened from an account is validated first; after sign-in you are only ever sent to a page on this site</td></tr>
         <tr><td>Lab links</td><td>Links that open a case in the lab are decoded and validated; malformed, oversized or outside links are refused</td></tr>
         <tr><td>Verification tools</td><td>The GCI recovers order 2 on a manufactured series; GCI bands contain the exact answer</td></tr>
         <tr><td>Boundary layer</td><td>Flat-plate momentum thickness within 15% of the 1/7-power law; the coupled duct converges and lowers the choked ṁ</td></tr>
@@ -163,7 +164,7 @@
 
   <h2>Reproduce it yourself</h2>
   <p>Everything above runs from the repository with Node and nothing else installed:</p>
-<pre><code>node test.js                  # the 35 checks
+<pre><code>node test.js                  # the 37 checks
 node validation/sajben.js     # the Sajben comparison and plots</code></pre>
   <p>The Sajben cases also load in the <a href="lab.html#nozzle">Nozzle workspace</a>: use <i>Load case</i> with
     <code>cases/sajben-weak.json</code> and overlay <code>cases/sajben-weak-measured.csv</code> with <i>Load p/p₀ CSV</i>.</p>
