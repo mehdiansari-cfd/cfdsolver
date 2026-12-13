@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Shock tube calculator: Ms, p₅, T₅ and test time · Euler Lab</title>
+<meta name="description" content="Free shock-tube calculator for real gases: from driver and driven gases and fill conditions, get the shock Mach number, reflected-shock p₅ and T₅, tailoring and test time, or the p₄ for a target Mₛ.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.4">
+<script src="../site.js?v=20261213"></script>
+<!-- the same math files as the lab's Facility workspace -->
+<script src="../gas.js?v=20261213"></script>
+<script src="../solver.js?v=20261213"></script>
+<script src="../facility.js?v=20261213"></script>
+<script src="../caselink.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../learn/index.html">Learn</a>
+      <a href="index.html" aria-current="page">Calculators</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#facility">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Calculators</a></p>
+  <h1>Shock-tube calculator</h1>
+  <p class="lede">Ideal shock-tube theory with real gases: the incident and reflected shocks, the test-gas state behind the reflected shock (state 5),
+    whether the interface is tailored, and the test time. Or enter a target shock Mach number to get the driver pressure.</p>
+
+  <form class="calc" id="calc" autocomplete="off" onsubmit="return false">
+    <div class="inputs">
+      <label class="field"><span class="field-label">Driver gas (4)</span><select id="driver"></select></label>
+      <label class="field"><span class="field-label">Driven gas (1)</span><select id="driven"></select></label>
+      <label class="field"><span class="field-label">Gas model</span>
+        <select id="thermo"><option value="thermally-perfect">thermally perfect, γ(T)</option><option value="calorically-perfect">calorically perfect</option></select></label>
+      <label class="field"><span class="field-label">Solve for</span>
+        <select id="mode"><option value="p4">Mₛ from p₄</option><option value="Ms">p₄ for a target Mₛ</option></select></label>
+      <label class="field" id="p4Field"><span class="field-label">Driver p₄ [kPa]</span>
+        <input type="number" id="p4" value="376" step="any" min="0" inputmode="decimal"></label>
+      <label class="field" id="MsField" hidden><span class="field-label">Target Mₛ</span>
+        <input type="number" id="Ms" value="3" step="any" min="1" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">Driver T₄ [K]</span>
+        <input type="number" id="T4" value="300" step="any" min="0" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">Driven p₁ [kPa]</span>
+        <input type="number" id="p1" value="5" step="any" min="0" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">Driven T₁ [K]</span>
+        <input type="number" id="T1" value="300" step="any" min="0" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">Driver length L₄ [m]</span>
+        <input type="number" id="L4" value="3" step="any" min="0" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">Driven length L₁ [m]</span>
+        <input type="number" id="L1" value="6" step="any" min="0" inputmode="decimal"></label>
+    </div>
+    <p class="error" id="error" hidden></p>
+    <div id="out">
+      <div class="headline">
+        <div><span id="h-first-label">Shock Mach Mₛ</span><b id="h-first">—</b></div>
+        <div><span>p₅</span><b id="h-p5">—</b></div>
+        <div><span>T₅</span><b id="h-T5">—</b></div>
+        <div><span>Test time</span><b id="h-tt">—</b></div>
+      </div>
+      <p class="note" id="summary"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>State</th><th class="num">p [kPa]</th><th class="num">T [K]</th><th class="num">ρ [kg/m³]</th><th class="num">u [m/s]</th><th class="num">a [m/s]</th><th class="num">γ</th></tr></thead>
+          <tbody id="states"></tbody>
+        </table>
+      </div>
+      <p class="try"><a class="btn btn-primary" id="lab" href="../lab.html#facility">Open in the facility workspace</a></p>
+      <p class="note">The facility workspace adds the x–t wave diagram and a full two-gas simulation of the same tube.</p>
+    </div>
+  </form>
+
+  <h2>What it computes</h2>
+  <p>The diaphragm burst is solved as an exact Riemann problem between the two real gases (the same solver the lab uses). The incident shock reflects
+    from the end wall to bring gas 2 to rest (state 5). The reflected shock then meets the contact surface: if no wave comes back, the interface is
+    <i>tailored</i>. The test time runs from the reflection until the first disturbance reaches the end wall, either the wave reflected from the contact
+    or the driver’s expansion reflected from the driver end wall.</p>
+  <div class="callout warn">
+    <b>Ideal theory</b>
+    <p>Inviscid, with an instant diaphragm burst and frozen composition. Boundary layers make real test times shorter and real shocks
+      slightly weaker, and above about 2500 K dissociation lowers the real T₅. The <a href="../learn/reflected-shock.html">reflected-shock tutorial</a>
+      and the <a href="../learn/shock-tube-equation.html">shock-tube equation tutorial</a> explain the theory.</p>
+  </div>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="normal-shock.html">Normal shock calculator<span>Constant-γ jump conditions</span></a></li>
+    <li><a href="isentropic.html">Isentropic flow calculator<span>p/p₀, T/T₀, A/A*</span></a></li>
+    <li><a href="../learn/reflected-shock.html">Reflected shocks<span>Tailoring and test time, explained</span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="../learn/index.html">Learn</a><a href="index.html">Calculators</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const SIG = 4;
+  const fmt = x => (x == null || !isFinite(x)) ? "—" : Number(x.toPrecision(SIG)).toString();
+  const num = id => { const v = $(id).value.trim(); return v === "" ? NaN : Number(v); };
+  const KPA = 1e3, MS = 1e3;
+  const GAS_CHOICES = ["He", "H2", "N2", "air", "Ar", "O2", "CO2"];
+  const FROZEN_LIMIT_K = 2500;           // above this, frozen composition is increasingly wrong (CLAUDE.md §8.15)
+  const LAB_CELLS = 600, LAB_CFL = 0.4;
+
+  for (const id of ["driver", "driven"])
+    $(id).innerHTML = GAS_CHOICES.map(g => "<option value=\"" + g + "\">" + g + "</option>").join("");
+  $("driver").value = "He"; $("driven").value = "N2";
+
+  function render() {
+    const mode = $("mode").value;
+    $("p4Field").hidden = mode !== "p4"; $("MsField").hidden = mode !== "Ms";
+    const err = $("error"), out = $("out");
+    try {
+      const cfg = { driver: $("driver").value, driven: $("driven").value, thermo: $("thermo").value,
+                    T4: num("T4"), p1: num("p1") * KPA, T1: num("T1"), L4: num("L4"), L1: num("L1") };
+      for (const [k, v] of Object.entries({ "T₄": cfg.T4, "p₁": cfg.p1, "T₁": cfg.T1, "L₄": cfg.L4, "L₁": cfg.L1 }))
+        if (!(v > 0)) throw new Error(k + " must be a positive number.");
+      if (mode === "p4") {
+        cfg.p4 = num("p4") * KPA;
+        if (!(cfg.p4 > cfg.p1)) throw new Error("The driver pressure p₄ must exceed the driven pressure p₁.");
+      } else {
+        const target = num("Ms");
+        if (!(target > 1)) throw new Error("The target Mₛ must be greater than 1.");
+        cfg.p4 = facilityDesignP4(cfg, target);
+        if (cfg.p4 == null) throw new Error("This driver can’t reach Mₛ = " + target + " at any pressure. Try a lighter or hotter driver gas.");
+      }
+      const r = facilityAnalysis(cfg), s = r.states;
+      $("h-first-label").textContent = mode === "p4" ? "Shock Mach Mₛ" : "Driver p₄";
+      $("h-first").textContent = mode === "p4" ? fmt(r.Ms) : fmt(cfg.p4 / KPA) + " kPa";
+      $("h-p5").textContent = fmt(s[5].p / KPA) + " kPa";
+      $("h-T5").textContent = fmt(s[5].T) + " K";
+      $("h-tt").textContent = fmt(r.times.testTime * MS) + " ms";
+      const hot = s[5].T > FROZEN_LIMIT_K ? " Warning: T₅ is above about " + FROZEN_LIMIT_K + " K, where real gases dissociate and frozen composition over-predicts T₅." : "";
+      $("summary").textContent = "Mₛ = " + fmt(r.Ms) + " (shock speed " + fmt(r.W) + " m/s), p₄/p₁ = " + fmt(r.p4p1) +
+        ". Reflected shock Mᵣ = " + fmt(r.reflected.Mr) + ". Interface " + r.interaction.tailoring +
+        " (p*/p₅ = " + fmt(r.interaction.pStarOverP5) + "). Test time limited by the " + r.times.limitedBy + "." + hot;
+      const NAMES = { 1: "1 driven", 2: "2 behind incident shock", 3: "3 expanded driver", 4: "4 driver", 5: "5 behind reflected shock" };
+      $("states").innerHTML = [1, 2, 3, 4, 5].map(k => {
+        const q = s[k];
+        return "<tr><td>" + NAMES[k] + " (" + q.gas + ")</td>" + [q.p / KPA, q.T, q.rho, q.u, q.a, q.gamma]
+          .map(v => "<td class=\"num\">" + fmt(v) + "</td>").join("") + "</tr>";
+      }).join("");
+      $("lab").href = CaseLink.caseLinkHref({
+        kind: "facility", name: cfg.driver + "-" + cfg.driven, driver: cfg.driver, driven: cfg.driven, thermo: cfg.thermo,
+        p4: cfg.p4, T4: cfg.T4, p1: cfg.p1, T1: cfg.T1, L4: cfg.L4, L1: cfg.L1,
+        simulate: true, numerics: { N: LAB_CELLS, cfl: LAB_CFL, flux: "HLLC" }
+      }, "../");
+      err.hidden = true; out.hidden = false;
+    } catch (e) {
+      err.textContent = e.message; err.hidden = false; out.hidden = true;
+    }
+  }
+  $("calc").addEventListener("input", render);
+  $("calc").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
