@@ -566,6 +566,9 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
 .site-foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
 .site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
 .site-foot a { color: var(--muted); }
+.site-foot .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.site-foot .foot-links a { text-decoration: none; }
+.site-foot .foot-links a:hover { color: var(--ink); text-decoration: underline; }
 
 /* ---------------- Site pages: content (tutorials, legal, about …) ----------------
    Long-form text sits in <article class="prose">, scoped so nothing here
