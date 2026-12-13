@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Normal shock calculator · Euler Lab</title>
+<meta name="description" content="Free normal shock calculator: enter the upstream Mach number or pressure ratio and γ to get M₂, p₂/p₁, ρ₂/ρ₁, T₂/T₁ and total-pressure loss, then watch the shock in the lab.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.4">
+<script src="../site.js?v=20261213"></script>
+<script src="../calc.js?v=20261213"></script>
+<script src="../caselink.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../learn/index.html">Learn</a>
+      <a href="index.html" aria-current="page">Calculators</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Calculators</a></p>
+  <h1>Normal shock calculator</h1>
+  <p class="lede">Jump conditions across a normal shock in a calorically perfect gas. Enter the upstream Mach number, or the pressure ratio,
+    and the ratio of specific heats.</p>
+
+  <form class="calc" id="calc" autocomplete="off" onsubmit="return false">
+    <div class="inputs">
+      <label class="field"><span class="field-label">Given</span>
+        <select id="mode"><option value="M1">Upstream Mach M₁</option><option value="p21">Pressure ratio p₂/p₁</option></select></label>
+      <label class="field"><span class="field-label" id="valueLabel">M₁</span>
+        <input type="number" id="value" value="2" step="any" min="1" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">γ (cₚ/cᵥ)</span>
+        <input type="number" id="gamma" value="1.4" step="any" min="1.0001" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">p₁ [kPa] (optional)</span>
+        <input type="number" id="p1" value="101.325" step="any" min="0" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">T₁ [K] (optional)</span>
+        <input type="number" id="T1" value="288.15" step="any" min="0" inputmode="decimal"></label>
+    </div>
+    <p class="error" id="error" hidden></p>
+    <div id="out">
+      <div class="headline">
+        <div><span>Downstream Mach M₂</span><b id="h-M2">—</b></div>
+        <div><span>p₂/p₁</span><b id="h-p21">—</b></div>
+        <div><span>T₂/T₁</span><b id="h-T21">—</b></div>
+        <div><span>Total-pressure ratio p₀₂/p₀₁</span><b id="h-p0">—</b></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Quantity</th><th class="num">Value</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="try"><a class="btn btn-primary" id="lab" href="../lab.html#shocktube">Watch this shock move in the lab</a></p>
+      <p class="note">The lab link sets up a moving shock of this strength in non-dimensional units (ρ₁ = p₁ = 1): the gas behind it
+        is pushed at the speed the shock gives it, so the shock is the only wave that forms.</p>
+    </div>
+  </form>
+
+  <h2>Equations</h2>
+  <div class="eq">p₂/p₁ = 1 + <span class="fr"><span>2γ</span><span>γ + 1</span></span>(M₁² − 1)
+    &nbsp;&nbsp;·&nbsp;&nbsp; ρ₂/ρ₁ = <span class="fr"><span>(γ + 1)M₁²</span><span>(γ − 1)M₁² + 2</span></span></div>
+  <div class="eq">M₂² = <span class="fr"><span>1 + ½(γ − 1)M₁²</span><span>γM₁² − ½(γ − 1)</span></span>
+    &nbsp;&nbsp;·&nbsp;&nbsp; T₂/T₁ = (p₂/p₁)(ρ₁/ρ₂)</div>
+  <p>p₀₂/p₁ is the Rayleigh pitot formula: the stagnation pressure a pitot tube reads behind the shock, relative to the upstream static pressure.
+    The derivation and a worked example are in the <a href="../learn/normal-shock.html">normal shock tutorial</a>.</p>
+  <div class="callout">
+    <b>Constant γ</b>
+    <p>These relations assume a calorically perfect gas. Behind strong shocks cₚ changes with temperature, and above about 2500 K air dissociates.
+      For variable γ, use the lab’s thermally perfect gas models.</p>
+  </div>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="isentropic.html">Isentropic flow calculator<span>p/p₀, T/T₀, A/A* from Mach</span></a></li>
+    <li><a href="shock-tube.html">Shock-tube calculator<span>Mₛ, state 5 and test time, real gases</span></a></li>
+    <li><a href="../learn/normal-shock.html">The normal shock<span>Tutorial with a worked example</span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="../learn/index.html">Learn</a><a href="index.html">Calculators</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const SIG = 5;                                          // significant figures shown
+  const fmt = x => (x == null || !isFinite(x)) ? "—" : Number(x.toPrecision(SIG)).toString();
+  const num = id => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
+  const SHOCK_START = 0.3, SHOCK_END = 0.8;               // lab case: where the moving shock starts and should end
+  const LAB_CELLS = 400, LAB_CFL = 0.4;
+
+  function render() {
+    const mode = $("mode").value;
+    $("valueLabel").textContent = mode === "M1" ? "M₁" : "p₂/p₁";
+    $("value").min = "1";
+    const err = $("error"), out = $("out");
+    try {
+      const g = num("gamma"), v = num("value");
+      if (g == null || v == null) throw new Error("Enter " + (mode === "M1" ? "M₁" : "p₂/p₁") + " and γ.");
+      const M1 = mode === "M1" ? v : EulerCalc.machFromShockPressureRatio(v, g);
+      const ns = EulerCalc.normalShock(M1, g);
+      const p1 = num("p1"), T1 = num("T1");
+      const rows = [
+        ["Upstream Mach M₁", ns.M1], ["Downstream Mach M₂", ns.M2],
+        ["Pressure ratio p₂/p₁", ns.p21], ["Density ratio ρ₂/ρ₁", ns.r21], ["Temperature ratio T₂/T₁", ns.T21],
+        ["Velocity ratio u₂/u₁", ns.u21], ["Total-pressure ratio p₀₂/p₀₁", ns.p0ratio], ["Pitot ratio p₀₂/p₁", ns.p02p1],
+        ["Entropy rise Δs/R", -Math.log(ns.p0ratio)],
+      ];
+      if (p1 > 0) rows.push(["p₂ [kPa]", p1 * ns.p21], ["Pitot pressure p₀₂ [kPa]", p1 * ns.p02p1]);
+      if (T1 > 0) rows.push(["T₂ [K]", T1 * ns.T21]);
+      $("rows").innerHTML = rows.map(r => "<tr><td>" + r[0] + "</td><td class=\"num\">" + fmt(r[1]) + "</td></tr>").join("");
+      $("h-M2").textContent = fmt(ns.M2); $("h-p21").textContent = fmt(ns.p21);
+      $("h-T21").textContent = fmt(ns.T21); $("h-p0").textContent = fmt(ns.p0ratio);
+
+      // Moving shock in the lab: gas 1 at rest (ρ = p = 1), gas 2 behind it at the piston speed u_p = W(1 − ρ₁/ρ₂).
+      const W = ns.M1 * Math.sqrt(g), up = W * (1 - 1 / ns.r21);
+      const tEnd = M1 > 1 ? (SHOCK_END - SHOCK_START) / W : 0.2;
+      $("lab").href = CaseLink.caseLinkHref({
+        kind: "shocktube", name: "normal-shock-M" + fmt(M1), gas: { gamma: g },
+        left: { rho: ns.r21, u: up, p: ns.p21 }, right: { rho: 1, u: 0, p: 1 },
+        L: 1, diaphragm: SHOCK_START, bc: "transmissive", numerics: { N: LAB_CELLS, cfl: LAB_CFL, flux: "HLLC" }, tEnd
+      }, "../");
+      err.hidden = true; out.hidden = false;
+    } catch (e) {
+      err.textContent = e.message; err.hidden = false; out.hidden = true;
+    }
+  }
+  $("calc").addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

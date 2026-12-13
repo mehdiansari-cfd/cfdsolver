@@ -90,6 +90,7 @@ cfdsolver/
 │                   coupling with quasi1DSolution; generator form for time-sliced browser runs
 ├── facility.js     Shock-tube facility analysis (incident/reflected shock, tailoring, test time)
 ├── case.js         Driver layer: JSON cases → params → run → CSV. Shared by the UI and run.js
+├── calc.js         Closed-form constant-γ isentropic and normal-shock relations (calculator pages only)
 ├── run.js          Headless CLI: node run.js case.json [--set] [--sweep] [--area]
 ├── verify.js       Order-of-accuracy studies, Celik et al. GCI; runs as generators
 ├── solver2d.js     2D Cartesian Euler: 2D-aware HLLC/HLL/Roe/Rusanov, MUSCL, SSP-RK2
@@ -332,7 +333,8 @@ The lab is becoming a public website (`PRODUCT-PLAN.md`: phases, site map, backe
   - Shared site chrome: static pages copy one header/footer markup (`.site-head`, `.site-nav`, `.site-foot`, `.wrap`), styled in `lab.css`. Long-form pages put their text in `<article class="prose">` (with `.eq`, `.callout`, `.table-wrap`). The lab pages keep their React `TopBar`.
   - `caselink.js`: deep links into the lab. `lab.html?case=cases/<name>.json` (same-site `cases/*.json` only) or `lab.html?c=<base64url JSON>` (works over `file://`). It only decodes; the lab always validates the result with `normalizeCase`. Loads after `verify.js`. Build links with `CaseLink.caseLinkHref(case, prefix)`.
   - `learn/`: static tutorials (index + one page per topic) using `../` links. Every worked-example number is computed from the math files (or a closed form cross-checked against them), never typed from memory. "Open in lab" buttons are `?c=` links built with `caseLinkHref` from cases that pass `normalizeCase`; regenerate them if a case changes.
-  - Coming in later phases: `account.js` (the **only** file that talks to Supabase), `assistant.js`, `calculators/`, `supabase/`.
+  - `calculators/`: static calculator pages (index, normal shock, isentropic, shock tube). The constant-γ ones use `calc.js` (one global, `EulerCalc`; closed-form isentropic and normal-shock relations, tested in `test.js` against Anderson's tables and against the real-gas code); the shock-tube one loads `gas.js → solver.js → facility.js` and calls `facilityAnalysis` / `facilityDesignP4`, exactly like the Facility workspace. Each builds its lab link with `caseLinkHref` from the current inputs.
+  - Coming in later phases: `account.js` (the **only** file that talks to Supabase), `assistant.js`, `supabase/`.
 - **The one flagged dependency.** Accounts (Phase 2) need the Supabase JS client. It loads from a CDN with an **exact pinned version**, in `account.js` only. No npm, no bundler, no build step. Raise it with the user before adding it (§0).
 - **Secrets never reach the browser or the repo.**
   - The Supabase URL and **anon** key are public by design (Row Level Security protects the data), so they may sit in `config.js`.

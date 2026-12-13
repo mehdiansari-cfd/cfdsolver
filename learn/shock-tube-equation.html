@@ -10,7 +10,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="../lab.css?v=20261213.3">
+<link rel="stylesheet" href="../lab.css?v=20261213.4">
 <script src="../site.js?v=20261213"></script>
 </head>
 <body>
@@ -20,6 +20,7 @@
     <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
     <nav class="site-nav" aria-label="Site">
       <a href="index.html" aria-current="page">Learn</a>
+      <a href="../calculators/index.html">Calculators</a>
       <a href="../validation.html">Validation</a>
       <a href="../about.html">About</a>
     </nav>
@@ -99,6 +100,7 @@
 
   <h2>Related</h2>
   <ul class="related">
+    <li><a href="../calculators/shock-tube.html">Shock-tube calculator<span>Mₛ from p₄, or p₄ for a target Mₛ, with real gases</span></a></li>
     <li><a href="reflected-shock.html">Reflected shocks<span>States 5, tailoring and test time</span></a></li>
     <li><a href="sod-shock-tube.html">The Sod shock tube<span>The same waves, solved exactly</span></a></li>
     <li><a href="normal-shock.html">The normal shock<span>The p₂/p₁ in the first bracket</span></a></li>
@@ -111,7 +113,7 @@
   <div class="wrap">
     <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
-      <a href="index.html">Learn</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="index.html">Learn</a><a href="../calculators/index.html">Calculators</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
       <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
     </nav>
   </div>

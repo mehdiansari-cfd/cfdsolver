@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Isentropic flow calculator · Euler Lab</title>
+<meta name="description" content="Free isentropic flow calculator: from Mach number, area ratio A/A*, p/p₀ or T/T₀ get every isentropic ratio, the Mach angle and the Prandtl–Meyer angle for any γ.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.4">
+<script src="../site.js?v=20261213"></script>
+<script src="../calc.js?v=20261213"></script>
+<script src="../caselink.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../learn/index.html">Learn</a>
+      <a href="index.html" aria-current="page">Calculators</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#nozzle">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Calculators</a></p>
+  <h1>Isentropic flow calculator</h1>
+  <p class="lede">Static-to-stagnation ratios for the isentropic flow of a calorically perfect gas. Start from the Mach number,
+    the area ratio, or a pressure or temperature ratio.</p>
+
+  <form class="calc" id="calc" autocomplete="off" onsubmit="return false">
+    <div class="inputs">
+      <label class="field"><span class="field-label">Given</span>
+        <select id="mode">
+          <option value="M">Mach number M</option>
+          <option value="Asub">A/A* (subsonic)</option>
+          <option value="Asup">A/A* (supersonic)</option>
+          <option value="p">p/p₀</option>
+          <option value="T">T/T₀</option>
+        </select></label>
+      <label class="field"><span class="field-label" id="valueLabel">M</span>
+        <input type="number" id="value" value="2" step="any" min="0" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">γ (cₚ/cᵥ)</span>
+        <input type="number" id="gamma" value="1.4" step="any" min="1.0001" inputmode="decimal"></label>
+      <label class="field"><span class="field-label">p₀ [kPa] (optional)</span>
+        <input type="number" id="p0" value="" step="any" min="0" inputmode="decimal" placeholder="e.g. 500"></label>
+      <label class="field"><span class="field-label">T₀ [K] (optional)</span>
+        <input type="number" id="T0" value="" step="any" min="0" inputmode="decimal" placeholder="e.g. 300"></label>
+      <label class="field"><span class="field-label">R [J/kg·K] (for u)</span>
+        <input type="number" id="R" value="287.05" step="any" min="0" inputmode="decimal"></label>
+    </div>
+    <p class="error" id="error" hidden></p>
+    <div id="out">
+      <div class="headline">
+        <div><span>Mach M</span><b id="h-M">—</b></div>
+        <div><span>p/p₀</span><b id="h-p">—</b></div>
+        <div><span>T/T₀</span><b id="h-T">—</b></div>
+        <div><span>A/A*</span><b id="h-A">—</b></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Quantity</th><th class="num">Value</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="try" id="labWrap"><a class="btn btn-primary" id="lab" href="../lab.html#nozzle">Open a nozzle with this area ratio</a></p>
+      <p class="note" id="labNote"></p>
+    </div>
+  </form>
+
+  <h2>Equations</h2>
+  <div class="eq">T₀/T = 1 + ½(γ − 1)M² &nbsp;&nbsp;·&nbsp;&nbsp; p₀/p = (T₀/T)<sup>γ/(γ−1)</sup> &nbsp;&nbsp;·&nbsp;&nbsp; ρ₀/ρ = (T₀/T)<sup>1/(γ−1)</sup></div>
+  <div class="eq"><span class="fr"><span>A</span><span>A*</span></span> = <span class="fr"><span>1</span><span>M</span></span>
+    [<span class="fr"><span>2</span><span>γ + 1</span></span>(1 + ½(γ − 1)M²)]<sup>(γ+1)/(2(γ−1))</sup></div>
+  <div class="eq">μ = arcsin(1/M) &nbsp;&nbsp;·&nbsp;&nbsp; ν(M) = √<span class="fr"><span>γ + 1</span><span>γ − 1</span></span> arctan√<span class="fr"><span>γ − 1</span><span>γ + 1</span></span>(M² − 1) − arctan√(M² − 1)</div>
+  <p>Every area ratio above 1 has a subsonic and a supersonic Mach number, so choose the branch. μ is the Mach angle and ν the Prandtl–Meyer angle,
+    both defined only for M ≥ 1. The <a href="../learn/nozzle-flow-regimes.html">nozzle regimes tutorial</a> shows how the two branches appear in a real nozzle.</p>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="normal-shock.html">Normal shock calculator<span>Jump conditions across a shock</span></a></li>
+    <li><a href="shock-tube.html">Shock-tube calculator<span>Mₛ, state 5 and test time</span></a></li>
+    <li><a href="../learn/nozzle-flow-regimes.html">Nozzle flow regimes<span>Tutorial, with lab cases</span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="../learn/index.html">Learn</a><a href="index.html">Calculators</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const SIG = 5;
+  const fmt = x => (x == null || !isFinite(x)) ? "—" : Number(x.toPrecision(SIG)).toString();
+  const num = id => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
+  const LABELS = { M: "M", Asub: "A/A*", Asup: "A/A*", p: "p/p₀", T: "T/T₀" };
+  const MIN_LAB_AR = 1.01;                 // below this the nozzle is hardly a nozzle
+  const LAB_CELLS = 200, LAB_CFL = 0.4, LAB_TOL = 1e-5, LAB_TMAX = 30;   // non-dimensional nozzle case (p₀ = T₀ = 1)
+
+  function render() {
+    const mode = $("mode").value;
+    $("valueLabel").textContent = LABELS[mode];
+    const err = $("error"), out = $("out");
+    try {
+      const g = num("gamma"), v = num("value");
+      if (g == null || v == null) throw new Error("Enter " + LABELS[mode] + " and γ.");
+      const M = mode === "M" ? v
+              : mode === "Asub" ? EulerCalc.machFromAreaRatio(v, g, false)
+              : mode === "Asup" ? EulerCalc.machFromAreaRatio(v, g, true)
+              : mode === "p" ? EulerCalc.machFromPressureRatio(v, g)
+              : EulerCalc.machFromTemperatureRatio(v, g);
+      const is = EulerCalc.isentropic(M, g);
+      const p0 = num("p0"), T0 = num("T0"), R = num("R");
+      const rows = [["Mach number M", M], ["T/T₀", is.TT0], ["p/p₀", is.pp0], ["ρ/ρ₀", is.rr0], ["A/A*", is.AAstar],
+                    ["T/T*", is.TT0 / (2 / (g + 1))], ["p/p*", is.pp0 / Math.pow(2 / (g + 1), g / (g - 1))],
+                    ["Mach angle μ [°]", is.mu], ["Prandtl–Meyer angle ν [°]", is.nu]];
+      if (p0 > 0) rows.push(["p [kPa]", p0 * is.pp0]);
+      if (T0 > 0) rows.push(["T [K]", T0 * is.TT0]);
+      if (T0 > 0 && R > 0) rows.push(["u [m/s]", M * Math.sqrt(g * R * T0 * is.TT0)]);
+      $("rows").innerHTML = rows.map(r => "<tr><td>" + r[0] + "</td><td class=\"num\">" + fmt(r[1]) + "</td></tr>").join("");
+      $("h-M").textContent = fmt(M); $("h-p").textContent = fmt(is.pp0);
+      $("h-T").textContent = fmt(is.TT0); $("h-A").textContent = fmt(is.AAstar);
+
+      // A CD nozzle whose exit area ratio is this A/A*, run until steady in non-dimensional units.
+      const ar = is.AAstar, labOk = isFinite(ar) && ar >= MIN_LAB_AR;
+      $("labWrap").hidden = !labOk;
+      if (labOk) {
+        const sup = M > 1;
+        // Back pressure = this p/p₀: the design point (supersonic branch) or the just-choked subsonic exit.
+        $("lab").href = CaseLink.caseLinkHref({
+          kind: "nozzle", name: "cd-AR" + fmt(ar), gas: { gamma: g }, geometry: { type: "CD", AR: ar, L: 1 },
+          p0: 1, T0: 1, pb: is.pp0, numerics: { N: LAB_CELLS, cfl: LAB_CFL, flux: "HLLC" },
+          steady: { tol: LAB_TOL, tMax: LAB_TMAX }
+        }, "../");
+        $("labNote").textContent = sup
+          ? "Opens a converging-diverging nozzle with exit area ratio " + fmt(ar) + " at its design back pressure, p_b/p₀ = " + fmt(is.pp0) +
+            ": supersonic and shock-free, with M = " + fmt(M) + " at the exit."
+          : "Opens a converging-diverging nozzle with exit area ratio " + fmt(ar) + " at p_b/p₀ = " + fmt(is.pp0) +
+            ": the throat is just choked and the exit is subsonic at M = " + fmt(M) + ".";
+      } else {
+        $("labNote").textContent = "At A/A* close to 1 there is no nozzle to show; choose a Mach number further from 1.";
+      }
+      err.hidden = true; out.hidden = false;
+    } catch (e) {
+      err.textContent = e.message; err.hidden = false; out.hidden = true;
+    }
+  }
+  $("calc").addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Compressible-flow calculators · Euler Lab</title>
+<meta name="description" content="Free compressible-flow calculators: normal shock, isentropic flow and a real-gas shock-tube calculator, each linked to a live simulation of the same case.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.4">
+<script src="../site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../learn/index.html">Learn</a>
+      <a href="index.html" aria-current="page">Calculators</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>Calculators</h1>
+  <p class="lede">Quick answers for gas-dynamics problems. Each calculator updates as you type and links to the lab, where you can run the same case
+    and see it evolve.</p>
+  <ul class="related">
+    <li><a href="normal-shock.html">Normal shock<span>M₂, p₂/p₁, T₂/T₁ and total-pressure loss from M₁ or p₂/p₁, any γ</span></a></li>
+    <li><a href="isentropic.html">Isentropic flow<span>p/p₀, T/T₀, ρ/ρ₀, A/A*, Mach and Prandtl–Meyer angles, from M, A/A*, p/p₀ or T/T₀</span></a></li>
+    <li><a href="shock-tube.html">Shock tube<span>Mₛ, reflected-shock p₅ and T₅, tailoring and test time for real gases, or p₄ for a target Mₛ</span></a></li>
+  </ul>
+  <p>The normal-shock and isentropic calculators use the closed-form constant-γ relations. They are checked against Anderson’s tables and
+    against the lab’s real-gas code in the constant-γ limit; see <a href="../validation.html">Validation</a>. The shock-tube calculator runs the
+    same real-gas analysis as the lab’s Facility workspace.</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="../learn/index.html">Learn</a><a href="index.html">Calculators</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
