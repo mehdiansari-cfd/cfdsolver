@@ -1,0 +1,31 @@
+# Response headers for Cloudflare Pages (https://developers.cloudflare.com/pages/configuration/headers/).
+# GitHub Pages ignores this file; it takes effect only once the site is served by Cloudflare Pages.
+#
+# Content-Security-Policy, and why each allowance is there:
+#   script-src 'unsafe-inline'  the pages' own inline <script> blocks (theme bootstrap, start-page hero)
+#   script-src 'unsafe-eval'    Babel-standalone compiles the lab pages' JSX in the browser
+#   script-src https://unpkg.com  React, ReactDOM, Babel-standalone (exact versions pinned in the pages)
+#   style-src 'unsafe-inline'   page <style> blocks, React style props
+#   img-src data: blob:         the inline-SVG select arrow in lab.css; canvas exports
+#   connect-src 'self'          nothing else yet. Phase 2 adds the Supabase URL; Phase 3 the AI endpoint.
+# Widen it in the same commit that adds a new origin, and only by that origin.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Pages: always revalidate, so a deploy shows up at once.
+/*.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+
+# Scripts and styles: every page links them as file.js?v=YYYYMMDD (CLAUDE.md §10), so a
+# changed file gets a new URL. A short max-age still covers a forgotten bump.
+/*.js
+  Cache-Control: public, max-age=3600
+/*.css
+  Cache-Control: public, max-age=3600

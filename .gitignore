@@ -27,3 +27,9 @@ scratch/
 
 # run.js output
 results/
+
+# Website backend (PRODUCT-PLAN.md §7). Secrets never enter the repo: the Gemini
+# key lives in Supabase function secrets, and the service_role key nowhere here.
+.env*
+supabase/.temp
+supabase/.branches
