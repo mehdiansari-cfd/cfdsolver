@@ -78,6 +78,7 @@ cfdsolver/
 ├── 404.html        Not-found page (shared site header/footer); see §13
 ├── config.js       Public site config + feature flags (accounts, AI), all off; see §13
 ├── _headers        Cloudflare Pages CSP / cache headers; see §13
+├── site.js         Static-page theme toggle; validation / about / privacy / terms / contact .html; see §13
 ├── labui.js        Shared UI layer: Player (time-budgeted compute + playback), canvas
 │                   plots, controls. Plain JS + React.createElement, no math, no JSX
 ├── lab.css         Shared stylesheet: light + dark colour tokens on :root (canvases read them via LabUI.THEME)
@@ -326,6 +327,8 @@ The lab is becoming a public website (`PRODUCT-PLAN.md`: phases, site map, backe
   - `config.js`: public config and feature flags, as one frozen global `EULERLAB_CONFIG` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ACCOUNTS_ENABLED`, `AI_ENABLED`, all empty or `false` until their phase). No page loads it yet.
   - `404.html`: not-found page. Its `<base>` points at the site root (`/cfdsolver/` on GitHub Pages, `/` on a custom domain), because the host serves it for missing URLs at any depth.
   - `_headers`: CSP, security headers and cache rules for **Cloudflare Pages** (GitHub Pages ignores it). The CSP allows only what the pages use today. When a phase adds an origin (Supabase, the AI endpoint, analytics), widen the CSP **in the same commit**, by that origin only.
+  - `site.js`: the static pages' theme toggle (`<button data-theme-toggle>`); it fires a `eulerlab-theme` event after each switch so a canvas can redraw. Each page keeps the tiny inline pre-paint theme bootstrap in its `<head>`.
+  - Static pages: `validation.html` (the trust page; numbers come from the README/test suite, never invented), `about.html` (+ `CITATION.cff`), `privacy.html` and `terms.html` (**drafts**, marked as not legally reviewed; they must describe what the site actually does today), `contact.html` (GitHub issues only; no email address published).
   - Shared site chrome: static pages copy one header/footer markup (`.site-head`, `.site-nav`, `.site-foot`, `.wrap`), styled in `lab.css`. Long-form pages put their text in `<article class="prose">` (with `.eq`, `.callout`, `.table-wrap`). The lab pages keep their React `TopBar`.
   - Coming in later phases: `account.js` (the **only** file that talks to Supabase), `assistant.js`, `learn/`, `calculators/`, `supabase/`.
 - **The one flagged dependency.** Accounts (Phase 2) need the Supabase JS client. It loads from a CDN with an **exact pinned version**, in `account.js` only. No npm, no bundler, no build step. Raise it with the user before adding it (§0).
