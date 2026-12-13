@@ -12,18 +12,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261020">
+<link rel="stylesheet" href="lab.css?v=20261213">
 <style>
-  /* Landing-page layout; colours, type and controls come from lab.css. */
+  /* Landing-page layout; colours, type, controls and the shared site header/footer come from lab.css. */
   body { font-size: 15px; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  .site-head { position: sticky; top: 0; z-index: 10; background: var(--glass);
-               -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-  .site-head .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
-  .site-nav { display: flex; gap: 22px; margin-left: 12px; }
-  .site-nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
-  .site-nav a:hover { color: var(--ink); }
-  .site-head .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding: 72px 0 56px; }
   .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted);
@@ -75,18 +67,11 @@
   pre .c { color: var(--muted); }
   .run ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.8; font-size: 14px; }
 
-  .site-foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
-  .site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
-  .site-foot a { color: var(--muted); }
-
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; gap: 36px; padding: 44px 0 36px; }
     .run { grid-template-columns: 1fr; }
-    .site-nav { display: none; }
   }
   @media (max-width: 520px) {
-    .wrap { padding: 0 16px; }
-    .site-head .right .btn-primary { display: none; }
     .hero { padding: 28px 0 28px; gap: 28px; }
     .eyebrow { margin-bottom: 16px; }
     h1 { font-size: 34px; margin-bottom: 14px; }

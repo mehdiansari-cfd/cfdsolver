@@ -1,5 +1,5 @@
 /* ============================================================
-   Euler Lab — shared stylesheet (index.html, lab.html, index2d.html)
+   Euler Lab — shared stylesheet (lab pages, start page, site pages)
    Cosmetic only. Every colour is a token on :root, defined twice:
    light, and dark (for prefers-color-scheme: dark, or data-theme="dark").
    Canvases read the same tokens through LabUI.THEME (labui.js), so
@@ -543,6 +543,81 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .drawer { width: 100vw; padding: 22px 18px calc(30px + env(safe-area-inset-bottom)); }
   .toast { left: 12px; right: 12px; max-width: none; top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------------- Site pages: shared header and footer ----------------
+   Static pages (index.html, 404.html, later learn/, calculators/ …) copy the
+   same markup, since there is no build step to include it:
+     <header class="site-head"><div class="wrap">
+       <a class="brand" href="…">…</a> <nav class="site-nav">…</nav> <div class="right">…</div>
+     </div></header>
+     <main>…</main>
+     <footer class="site-foot"><div class="wrap">…</div></footer>
+   The lab pages keep their React TopBar (labui.js). */
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.site-head { position: sticky; top: 0; z-index: 10; background: var(--glass);
+             -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.site-head .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+.site-nav { display: flex; gap: 22px; margin-left: 12px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); }
+.site-head .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.site-foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
+.site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
+.site-foot a { color: var(--muted); }
+
+/* ---------------- Site pages: content (tutorials, legal, about …) ----------------
+   Long-form text sits in <article class="prose">, scoped so nothing here
+   reaches the lab's rail, cards or tables. */
+.prose { max-width: 46rem; margin: 0 auto; padding: 48px 0 64px; font-size: 16px; line-height: 1.7; }
+.prose h1 { font-size: clamp(30px, 4vw, 40px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; margin: 0 0 16px; }
+.prose h2 { font-size: 23px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 650; margin: 44px 0 12px; }
+.prose h3 { font-size: 17px; line-height: 1.35; font-weight: 600; margin: 30px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 16px; }
+.prose ul, .prose ol { padding-left: 22px; }
+.prose li + li { margin-top: 4px; }
+.prose a { color: var(--accent); text-underline-offset: 2px; }
+.prose a:hover { color: var(--accent-hi); }
+.prose .lede { font-size: 18px; color: var(--muted); margin-bottom: 28px; }
+.prose code { font-size: 0.86em; }
+.prose pre { margin: 0 0 20px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+             font-family: var(--font-mono); font-size: 13px; line-height: 1.65; overflow-x: auto; }
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+.prose figure { margin: 24px 0; }
+.prose figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+.prose img { max-width: 100%; height: auto; border-radius: var(--r-md); }
+
+/* display equation: one centred line that scrolls sideways on phones */
+.prose .eq { margin: 20px 0; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+             text-align: center; font-size: 17px; overflow-x: auto; white-space: nowrap; }
+
+/* callouts: <div class="callout"> (note), .callout.warn, .callout.ok */
+.callout { margin: 24px 0; padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--accent-soft);
+           border-radius: 0 var(--r-md) var(--r-md) 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout b:first-child { display: block; margin-bottom: 2px; }
+.callout.warn { border-left-color: var(--accent-2); background: var(--surface-2); }
+.callout.ok   { border-left-color: var(--ok); background: var(--surface-2); }
+
+/* data tables: wrap in <div class="table-wrap"> so wide tables scroll, not the page */
+.prose .table-wrap { margin: 20px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+.prose table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+.prose th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td.num, .prose th.num { text-align: right; }
+
+@media (max-width: 900px) {
+  .site-nav { display: none; }
+}
+@media (max-width: 520px) {
+  .wrap { padding: 0 16px; }
+  .site-head .right .btn-primary { display: none; }
+  .prose { padding: 32px 0 48px; font-size: 16px; }
+  .prose h2 { font-size: 21px; margin-top: 36px; }
+  .prose .eq { font-size: 16px; padding: 12px 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
