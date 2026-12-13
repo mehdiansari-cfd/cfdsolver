@@ -22,7 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261213.4">
+<link rel="stylesheet" href="lab.css?v=20261213.5">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -44,7 +44,14 @@
 <script src="solver2d.js?v=20261213"></script>
 </head>
 <body>
-<div id="root"><div class="boot">Loading...</div></div>
+<div id="root"><div class="boot boot-intro">
+  <h1>Euler Lab: 2D compressible-flow simulator</h1>
+  <p>Two-dimensional Euler simulations in your browser: a radial Sod shock tube, four-quadrant Riemann problems, a Sedov blast
+    and the Kelvin–Helmholtz instability, with selectable Riemann solvers and line-outs along any cut.</p>
+  <p class="boot-status">Loading the lab…</p>
+  <noscript><p>The lab needs JavaScript to run simulations. Without it you can still read the
+    <a href="learn/index.html">tutorials</a> and the <a href="validation.html">validation report</a>.</p></noscript>
+</div></div>
 
 <!-- UI layer: React components only. Math comes from solver2d.js globals. -->
 <script type="text/babel" data-presets="react-classic">

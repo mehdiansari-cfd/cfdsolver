@@ -467,6 +467,10 @@ select option { background: var(--field); color: var(--ink); }
 
 /* ---------------- Loading placeholder ---------------- */
 .boot { padding: 48px; color: var(--muted); }
+/* static intro shown until React mounts (and to crawlers / no-JS visitors) */
+.boot-intro { max-width: 46rem; margin: 0 auto; line-height: 1.6; }
+.boot-intro h1 { color: var(--ink); font-size: 26px; letter-spacing: -0.02em; margin: 0 0 12px; }
+.boot-intro .boot-status { font-size: 13px; }
 
 /* ---------------- Phones and narrow screens ----------------
    Results first: the control rail becomes a bottom sheet, opened by the

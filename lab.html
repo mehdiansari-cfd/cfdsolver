@@ -22,7 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261213.4">
+<link rel="stylesheet" href="lab.css?v=20261213.5">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -51,7 +51,15 @@
 <script src="caselink.js?v=20261213"></script>
 </head>
 <body>
-<div id="root"><div class="boot">Loading...</div></div>
+<div id="root"><div class="boot boot-intro">
+  <h1>Euler Lab: 1D compressible-flow simulator</h1>
+  <p>Shock tubes with real gases, quasi-1D converging–diverging nozzles, shock-tube facility design and grid-convergence studies.
+    A second-order finite-volume solver (MUSCL, HLLC/HLL/Roe/Rusanov, SSP-RK2) runs in your browser and draws the exact solution
+    beside every result.</p>
+  <p class="boot-status">Loading the lab…</p>
+  <noscript><p>The lab needs JavaScript to run simulations. Without it you can still read the
+    <a href="learn/index.html">tutorials</a> and the <a href="validation.html">validation report</a>.</p></noscript>
+</div></div>
 
 <!-- UI layer: React components only. Math comes from the scripts above. -->
 <script type="text/babel" data-presets="react-classic">
