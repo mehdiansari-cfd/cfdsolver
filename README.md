@@ -347,6 +347,13 @@ cfdsolver/
 ├── run.js              Headless command-line runner (node run.js case.json …)
 ├── verify.js           Order-of-accuracy studies and grid convergence index (GCI)
 ├── solver2d.js         2D Cartesian Euler: 2D-aware HLLC/HLL/Roe/Rusanov, MUSCL, SSP-RK2
+├── calc.js             Closed-form isentropic and normal-shock relations (calculator pages)
+├── caselink.js         ?case= / ?c= links that open a case in the lab
+├── config.js           Public site config and feature flags (accounts off by default)
+├── account.js          Optional accounts: the only file that talks to Supabase
+├── learn/, calculators/  Static tutorials and calculators
+├── login.html, account.html, projects.html   Optional account pages
+├── supabase/           Database schema with Row Level Security, and an RLS check
 ├── cases/              Example case files and an area-profile CSV
 ├── validation/         Sajben diffuser comparison with the NPARC data
 ├── test.js             Zero-dependency Node verification suite (see Validation)
@@ -356,6 +363,11 @@ cfdsolver/
 ├── .github/workflows/  CI: runs `node test.js` on every push and PR
 └── README.md           This file
 ```
+
+**Accounts are optional and off by default.** With `ACCOUNTS_ENABLED` off in `config.js` (as committed), no page loads anything from
+Supabase, and everything runs as a static site, including over `file://`. Turned on, they add sign-in by email link, Save to cloud /
+Open from cloud in the 1D lab, and an account page with data export and account deletion. To develop them locally, run
+`npx supabase@3.6.0 start` (needs Docker), then `node supabase/tests/rls.js` checks that no user can reach another's data.
 
 The math files know nothing about the DOM; the HTML files know nothing about HLLC. They communicate through plain JS globals (and CommonJS exports for Node). `labui.js` is UI-only too: it drives any solver through `init` / `advance` / `stableDt` callbacks and knows nothing about the equations. In the browser the load order is `gas.js → solver.js → nozzle.js → boundary.js → facility.js → case.js → verify.js`; in Node each file `require`s what it needs. `solver2d.js` is self-contained.
 
