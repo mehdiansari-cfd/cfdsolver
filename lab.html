@@ -22,7 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261213.6">
+<link rel="stylesheet" href="lab.css?v=20261213.7">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -39,7 +39,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20261213"></script>
+<script src="labui.js?v=20261213.2"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -49,6 +49,8 @@
 <script src="case.js?v=20261213"></script>
 <script src="verify.js?v=20261213"></script>
 <script src="caselink.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="account.js?v=20261213.2"></script>
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -68,7 +70,7 @@ const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, niceTicks, useCanvas, useSmoothRange, finiteRange, usePlayer, useShortcuts,
   NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, Colorbar, Probe,
-  downloadText, pickTextFile, numericTable, runSliced
+  downloadText, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog
 } = LabUI;
 
 // n significant figures (exponent form for very large / small magnitudes)
@@ -246,13 +248,21 @@ const T_WARN = 2500;                        // K: above this, frozen non-dissoci
 const safeName = s => String(s || "case").replace(/[^A-Za-z0-9._-]+/g, "_");
 
 // Case-file buttons shared by the workspaces.
-function CaseSection({ onSave, onLoad, onExport, exportLabel }) {
+function CaseSection({ onSave, onLoad, onExport, exportLabel, onSaveCloud, onOpenCloud, kind }) {
+  const acct = useAccountUser();
   return (
     <Section title="Case & export">
       <div className="grid-2">
         <button className="btn" onClick={onSave} title="Download this setup as a JSON case (runs with node run.js)">Save case</button>
         <button className="btn" onClick={onLoad} title="Load a JSON case file">Load case…</button>
       </div>
+      {acct.enabled && acct.ready && (acct.user
+        ? <div className="grid-2">
+            <button className="btn" onClick={onSaveCloud} title="Save this setup to your projects">Save to cloud</button>
+            <button className="btn" onClick={onOpenCloud} title="Open one of your saved projects">Open from cloud…</button>
+          </div>
+        : <a className="btn" href={"login.html?next=" + encodeURIComponent("lab.html#" + kind)}
+             title="Save case first if you want to keep this setup: signing in leaves the page">Sign in to save to the cloud</a>)}
       <button className="btn" onClick={onExport} title="Download the fields at the current time as CSV">{exportLabel || "Export CSV (current time)"}</button>
       <div className="note">Saved cases run headless: <code>node run.js case.json</code></div>
     </Section>
@@ -289,7 +299,7 @@ function stFromCase(c) {
   });
 }
 
-function ShockTubeApp({ onHelp, initialCase, onLoadCase }) {
+function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }) {
   const init = useMemo(() => (initialCase ? stFromCase(initialCase) : stDefaults()), []);
   const [preset, setPreset]       = useState(init.preset);
   const [gasL, setGasL]           = useState(init.gasL);
@@ -447,6 +457,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase }) {
     return c;
   };
   const saveCase = () => downloadText(safeName(preset) + ".json", JSON.stringify(toCase(spec), null, 2) + "\n", "application/json");
+  const saveCloud = () => onSaveCloud(toCase(spec), preset);
   const exportCSV = () => {
     if (!sol) return;
     const header = ["case: " + (preset || "shocktube") + " (shocktube)", "t = " + frame.t + " s"];
@@ -538,7 +549,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase }) {
             {bcType === "reflective" && overlay &&
               <div className="note">The exact solution assumes an infinite tube, so it is hidden with reflective walls.</div>}
           </Section>
-          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} />
+          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="shocktube" />
         </aside>
 
         <main className="main">
@@ -711,7 +722,7 @@ function resample(X, Y, xs) {
   });
 }
 
-function NozzleApp({ onHelp, initialCase, onLoadCase }) {
+function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }) {
   const init = useMemo(() => (initialCase ? nzFromCase(initialCase) : nzFromPreset(NOZZLE_PRESETS["Choked CD"])), []);
   const [preset, setPreset]     = useState(initialCase ? (initialCase.name || null) : "Choked CD");
   const [gas, setGas]           = useState(init.gas);
@@ -883,6 +894,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase }) {
     return c;
   };
   const saveCase = () => downloadText(safeName(preset) + ".json", JSON.stringify(toCase(spec), null, 2) + "\n", "application/json");
+  const saveCloud = () => onSaveCloud(toCase(spec), preset);
   const exportCSV = () => {
     if (!sol) return;
     const header = ["case: " + (preset || "nozzle") + " (nozzle)", "t = " + frame.t + " s", "regime (exact): " + (exact ? exact.regime : "")];
@@ -1013,7 +1025,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase }) {
             <div className="note">{measured ? measured.name + ": " + measured.pts.length + " points on the p/p₀ plot"
                                             : "Two columns: x (same units as the duct), p/p₀. Shown as markers on the p/p₀ plot."}</div>
           </Section>
-          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} />
+          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="nozzle" />
         </aside>
 
         <main className="main">
@@ -1194,7 +1206,7 @@ function facFromCase(c) {
            L4: c.L4, L1: c.L1, N: n.N || 600, cfl: n.cfl || 0.4, flux: n.flux || "HLLC" };
 }
 
-function FacilityApp({ onHelp, initialCase, onLoadCase }) {
+function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }) {
   const firstPreset = Object.keys(FACILITY_PRESETS)[0];
   const init = useMemo(() => initialCase ? facFromCase(initialCase)
     : Object.assign({ thermo: "thermally-perfect", N: 600, cfl: 0.4, flux: "HLLC" }, FACILITY_PRESETS[firstPreset]), []);
@@ -1303,9 +1315,11 @@ function FacilityApp({ onHelp, initialCase, onLoadCase }) {
     return [0, 1];
   }, [A, xtField]);
 
-  const saveCase = () => downloadText(safeName(preset || "facility") + ".json", JSON.stringify({
+  const facilityCase = () => ({
     kind: "facility", name: preset || "facility", driver, driven, thermo, p4, T4, p1, T1, L4, L1,
-    simulate: true, numerics: { N, cfl, flux }, output: { probes: [L4 + L1 - 1e-3] } }, null, 2) + "\n", "application/json");
+    simulate: true, numerics: { N, cfl, flux }, output: { probes: [L4 + L1 - 1e-3] } });
+  const saveCase = () => downloadText(safeName(preset || "facility") + ".json", JSON.stringify(facilityCase(), null, 2) + "\n", "application/json");
+  const saveCloud = () => onSaveCloud(facilityCase(), preset || "facility");
   const exportCSV = () => {
     if (!sol) return;
     const header = ["case: " + (preset || "facility") + " (facility simulation)", "t = " + frame.t + " s",
@@ -1372,7 +1386,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase }) {
             <div className="note">Expect a few-percent pressure blip when waves cross the smeared driver/driven
               interface: a known artefact of conservative two-gas schemes (Abgrall 1996), not physics.</div>
           </Section>
-          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} />
+          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="facility" />
           <button className="btn" onClick={exportHistory} disabled={!H.t.length} style={{ width: "100%" }}>Export end-wall history CSV</button>
         </aside>
 
@@ -1723,6 +1737,8 @@ function App() {
   const [help, setHelp] = useState(false);
   const [loaded, setLoaded] = useState({ n: 0, c: null });     // case handed to the next workspace mount
   const [loadErr, setLoadErr] = useState(null);
+  const [notice, setNotice] = useState(null);                  // short success message
+  const [cloudOpen, setCloudOpen] = useState(false);
   useEffect(() => {
     const onHash = () => setMode(routeFromHash());
     const onKey = e => { if (e.key === "Escape") setHelp(false); };
@@ -1740,6 +1756,36 @@ function App() {
   };
   const loadCase = () => pickTextFile(".json,application/json").then(f => openCase(JSON.parse(f.text)))
     .catch(e => setLoadErr("Could not load case: " + e.message));
+
+  // Cloud projects (account.js). The case is validated by normalizeCase on the way in and on the way out.
+  const saveToCloud = (caseObj, defaultName) => {
+    const name = window.prompt("Name this project:", defaultName || caseObj.name || caseObj.kind);
+    if (name == null) return;
+    setNotice(null);
+    EulerAccount.saveProject(caseObj, name)
+      .then(p => { setLoadErr(null); setNotice("Saved “" + p.name + "” to your projects."); })
+      .catch(e => setLoadErr("Could not save to the cloud: " + e.message));
+  };
+  const openFromCloud = row => {
+    setCloudOpen(false);
+    try { openCase(EulerAccount.caseFromProjectRow(row)); setNotice("Opened “" + row.name + "”."); }
+    catch (e) { setLoadErr("Could not open “" + row.name + "”: " + e.message); }
+  };
+  useEffect(() => { if (!notice) return undefined; const t = setTimeout(() => setNotice(null), 4000); return () => clearTimeout(t); }, [notice]);
+
+  // Saved-project links (projects.html): lab.html?project=<uuid>. Signed-out visitors go to sign-in and come back.
+  useEffect(() => {
+    const pid = new URLSearchParams(location.search).get("project");
+    if (pid == null) return;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pid)) { setLoadErr("This project link is not valid."); return; }
+    if (!(window.EulerAccount && EulerAccount.isEnabled())) { setLoadErr("Saved projects need an account, and accounts aren’t available here."); return; }
+    EulerAccount.ready()
+      .then(() => {
+        if (!EulerAccount.user()) { location.assign("login.html?next=" + encodeURIComponent("lab.html?project=" + pid + location.hash)); return null; }
+        return EulerAccount.getProject(pid).then(openFromCloud);
+      })
+      .catch(e => setLoadErr("Could not open this project. " + e.message));
+  }, []);
 
   // Deep links (caselink.js): lab.html?case=cases/x.json or lab.html?c=<base64url JSON>, read once on load.
   useEffect(() => {
@@ -1759,10 +1805,13 @@ function App() {
   }, []);
 
   const caseFor = kind => (loaded.c && loaded.c.kind === kind ? loaded.c : null);
-  const props = kind => ({ key: kind + loaded.n, onHelp: toggleHelp, onLoadCase: loadCase, initialCase: caseFor(kind) });
+  const props = kind => ({ key: kind + loaded.n, onHelp: toggleHelp, onLoadCase: loadCase, initialCase: caseFor(kind),
+                           onSaveCloud: saveToCloud, onOpenCloud: () => setCloudOpen(true) });
   return (
     <React.Fragment>
       {loadErr && <div className="alert toast" onClick={() => setLoadErr(null)}>{loadErr}</div>}
+      {!loadErr && notice && <div className="alert toast notice" role="status" onClick={() => setNotice(null)}>{notice}</div>}
+      <CloudCaseDialog open={cloudOpen} onClose={() => setCloudOpen(false)} onPick={openFromCloud} />
       {mode === "nozzle" ? <NozzleApp {...props("nozzle")} />
         : mode === "facility" ? <FacilityApp {...props("facility")} />
         : mode === "verify" ? <VerifyApp key="verify" onHelp={toggleHelp} />

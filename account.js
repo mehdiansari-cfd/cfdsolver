@@ -160,7 +160,9 @@
   }
   async function getProject(id) {
     const c = await _signedIn();
-    return _unwrap(await c.from("projects").select("id, name, workspace, case_json, updated_at").eq("id", id).single());
+    const row = _unwrap(await c.from("projects").select("id, name, workspace, case_json, updated_at").eq("id", id).maybeSingle());
+    if (!row) throw new Error("This project doesn’t exist, or it isn’t yours.");   // RLS hides other users' rows
+    return row;
   }
   async function saveProject(caseObj, name, id) {
     const c = await _signedIn(), row = projectRowFromCase(caseObj, name);
