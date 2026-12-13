@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
 <title>Privacy · Euler Lab</title>
-<meta name="description" content="Euler Lab's privacy policy in plain language: no accounts, no cookies, no analytics. Simulations run in your browser and nothing you enter is sent to us.">
+<meta name="description" content="Euler Lab's privacy policy in plain language: no account needed, no cookies, no analytics. Simulations run in your browser. Optional accounts store only your email and the cases you save.">
 <link rel="canonical" href="https://mehdiansari-cfd.github.io/cfdsolver/privacy.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Euler Lab">
 <meta property="og:title" content="Privacy">
-<meta property="og:description" content="Euler Lab&#x27;s privacy policy in plain language: no accounts, no cookies, no analytics. Simulations run in your browser and nothing you enter is sent to us.">
+<meta property="og:description" content="Euler Lab&#x27;s privacy policy in plain language: no account needed, no cookies, no analytics. Simulations run in your browser. Optional accounts store only your email and the cases you save.">
 <meta property="og:url" content="https://mehdiansari-cfd.github.io/cfdsolver/privacy.html">
 <meta property="og:image" content="https://mehdiansari-cfd.github.io/cfdsolver/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -45,26 +45,69 @@
 <main class="wrap">
 <article class="prose">
   <h1>Privacy</h1>
-  <p class="lede">The short version: Euler Lab has no accounts, sets no cookies and runs no analytics. Simulations run in your browser,
-    and nothing you type into the lab is sent to us.</p>
+  <p class="lede">The short version: you don’t need an account to use Euler Lab. Without one, the site sets no cookies, runs no analytics,
+    and nothing you type into the lab is sent to us. Accounts are optional. They store your email address and the cases you choose to save,
+    so you can open them again, and nothing else is done with them.</p>
 
   <div class="callout warn">
     <b>Draft</b>
-    <p>This policy has not yet been reviewed by a lawyer. It describes the site as it works today. It will be reviewed, and updated
-      before any feature that collects personal data (such as accounts or an AI assistant) is switched on.</p>
+    <p>This policy has not yet been reviewed by a lawyer. Accounts are built but <b>not yet switched on</b> on the live site; until they are,
+      the site collects no personal data at all. This policy will be reviewed before accounts or an AI assistant are switched on.</p>
   </div>
 
-  <h2>What we collect</h2>
-  <p>Nothing. There is no sign-up, no login, no contact form that stores your details, and no tracking or analytics code on the site.</p>
-
-  <h2>What stays in your browser</h2>
+  <h2>Using the site without an account</h2>
+  <p>There is no tracking or analytics code, and no contact form that stores your details.</p>
   <ul>
-    <li><b>Your light or dark theme choice</b>, saved in your browser’s local storage under the key <code>eulerlab-theme</code>,
-      so the site remembers it next time. It never leaves your device. Choosing “System” in the lab’s settings removes it,
-      and clearing your browser’s site data removes it too.</li>
     <li><b>Your simulations.</b> Every calculation runs on your own computer. Case files you save or load, and the CSV files you export,
       move between the page and your own disk and are never uploaded.</li>
+    <li><b>Your light or dark theme choice</b> is saved in your browser’s local storage under the key <code>eulerlab-theme</code>,
+      so the site remembers it next time. It never leaves your device. Choosing “System” in the lab’s settings removes it,
+      and clearing your browser’s site data removes it too.</li>
   </ul>
+
+  <h2>If you create an account</h2>
+  <p>An account is optional. You sign in with a one-time link sent to your email; there is no password.</p>
+
+  <h3>What we store</h3>
+  <ul>
+    <li><b>Your email address</b>, to sign you in.</li>
+    <li><b>That you confirmed you are 18 or older</b>, which you do when you sign up.</li>
+    <li><b>Optional profile details</b> you choose to add: a display name, and whether you are mainly a student, instructor or researcher.</li>
+    <li><b>Your training choice</b> (see below). It is off unless you turn it on.</li>
+    <li><b>The projects you save</b>: each one is a name and the case settings, the same JSON a downloaded case file holds, with the times it was
+      created and last saved. Simulation results are not stored; the lab recomputes them when you open a project.</li>
+    <li><b>Sign-in records.</b> The sign-in service keeps a technical log of sign-in events, which can include your IP address,
+      for security and to stop abuse.</li>
+  </ul>
+  <p>We use this only to sign you in and to give your saved projects back to you. We don’t sell it, don’t use it for advertising,
+    and don’t share it except with the service that stores it (below).</p>
+
+  <h3>Training choice</h3>
+  <p>Your account page has a switch, off by default, that asks whether your saved cases (and, once it exists, your questions to the AI assistant)
+    may be used to improve Euler Lab. While it is off, they are not used for anything except showing them back to you. Today nothing is used for
+    training even when it is on: the switch only records your choice. If that changes, this page will say how.</p>
+
+  <h3>In your browser</h3>
+  <p>When you sign in, your session is kept in your browser’s local storage under a key starting with <code>sb-</code>, so you stay signed in.
+    Signing out removes it. This is the site’s own storage, not a tracking cookie.</p>
+
+  <h3>Where it is kept</h3>
+  <p>Accounts and projects are stored with <a href="https://supabase.com/privacy">Supabase</a>, which also sends the sign-in emails.
+    The storage region will be stated here before accounts are switched on. Each account can read and change only its own data;
+    the database enforces this.</p>
+
+  <h3>Your controls</h3>
+  <ul>
+    <li><b>See and download your data</b>: <i>Export my data</i> on your account page gives you your profile and every saved project as one JSON file.</li>
+    <li><b>Correct it</b>: edit your profile on the account page, and rename or delete projects on the projects page.</li>
+    <li><b>Delete your account</b>: <i>Delete my account</i> on the account page immediately removes your sign-in, your profile and all your projects
+      from the database. If database backups are turned on, deleted data leaves them when they expire; how long that takes will be stated here
+      before accounts are switched on.</li>
+    <li><b>Withdraw consent</b> to training at any time with the switch on your account page.</li>
+  </ul>
+  <p>We keep your data until you delete your account. If you can’t use these controls, ask through the <a href="contact.html">contact page</a>.
+    Depending on where you live, laws such as India’s Digital Personal Data Protection Act and the EU’s GDPR give you these rights;
+    the controls above are how you use them here.</p>
 
   <h2>Services that see your visit</h2>
   <p>Like any website, loading the pages means your browser connects to the servers that deliver them. Those services can see
@@ -73,16 +116,18 @@
     <li><b>The web host</b> that serves the site’s files. Today that is GitHub Pages
       (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>).</li>
     <li><b>unpkg</b>, a public content-delivery network, which serves the React library used by the lab pages
-      (<a href="https://unpkg.com/">unpkg.com</a>). The start page and the information pages don’t load it.</li>
+      (<a href="https://unpkg.com/">unpkg.com</a>) and, only when accounts are switched on, the Supabase sign-in library.
+      The start page and the information pages don’t load React.</li>
+    <li><b>Supabase</b>, only if you sign in or use an account page while accounts are switched on.</li>
   </ul>
-  <p>We do not receive or keep those logs.</p>
+  <p>We do not receive or keep the web host’s or unpkg’s logs.</p>
 
   <h2>Links to other sites</h2>
   <p>Some pages link to other websites, such as GitHub and the NASA data archive. Their own privacy policies apply once you follow those links.</p>
 
   <h2>Children</h2>
-  <p>Because the site collects no personal data, it can be used at any age. If features that collect personal data are added later,
-    this section will say who may use them and how consent works.</p>
+  <p>The lab, tutorials and calculators collect no personal data and can be used at any age without an account.
+    Accounts are only for people aged 18 or older, who confirm this when they sign up.</p>
 
   <h2>Changes</h2>
   <p>If this policy changes, the new version will be posted on this page with a new date, and features that collect data will say so
@@ -91,7 +136,7 @@
   <h2>Questions</h2>
   <p>See the <a href="contact.html">contact page</a>.</p>
 
-  <p class="muted">Last updated: 13 December 2026 (draft).</p>
+  <p class="muted">Last updated: 14 December 2026 (draft).</p>
 </article>
 </main>
 
