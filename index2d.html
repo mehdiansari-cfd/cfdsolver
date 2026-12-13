@@ -9,7 +9,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261020">
+<link rel="stylesheet" href="lab.css?v=20261213">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -26,9 +26,9 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20261020"></script>
+<script src="labui.js?v=20261213"></script>
 <!-- 2D CFD solver (math layer, no DOM). Self-contained. -->
-<script src="solver2d.js?v=20261020"></script>
+<script src="solver2d.js?v=20261213"></script>
 </head>
 <body>
 <div id="root"><div class="boot">Loading...</div></div>

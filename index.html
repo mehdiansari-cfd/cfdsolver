@@ -12,7 +12,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261020">
+<link rel="stylesheet" href="lab.css?v=20261213">
 <style>
   /* Landing-page layout; colours, type and controls come from lab.css. */
   body { font-size: 15px; }
@@ -103,8 +103,8 @@
   }
 </style>
 <!-- Math layer only (no React): the hero animation runs the real solver. -->
-<script src="gas.js?v=20261020"></script>
-<script src="solver.js?v=20261020"></script>
+<script src="gas.js?v=20261213"></script>
+<script src="solver.js?v=20261213"></script>
 </head>
 <body>
 

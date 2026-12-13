@@ -59,8 +59,21 @@ const EOS_PREF = 101325;                    // entropy reference pressure [Pa]
 const EOS_T_GUESS_MIN = 20;                 // lower clamp for the Newton start [K]
 
 // ---------- Equation-of-state adapters ----------
-// prim(rho, mom, ene, rY) -> { u, p, a, T, gamma, R }
+// prim(rho, mom, ene, rY) -> PrimState { u, p, a, T, gamma, R }
 // cons(rho, u, p, Y)      -> [rho, rho u, E (, rho Y)]
+
+// Primitive state returned by every adapter's prim(). Built by one constructor,
+// not by an object literal in each adapter: the legacy adapter's R = 1 is a
+// small integer (Smi) and a gas model's R is a double, so two literals with the
+// same keys make V8 widen the shared R field and deprecate the first literal's
+// map. The literal's boilerplate keeps that deprecated map, so every object it
+// creates afterwards is migrated in the runtime on each property read: once a
+// gas run had followed a gamma run, the nozzle time loop got ~25x slower.
+// A constructor's initial map is updated in place, so this cannot happen.
+function PrimState(u, p, a, T, gamma, R) {
+  this.u = u; this.p = p; this.a = a; this.T = T; this.gamma = gamma; this.R = R;
+}
+
 const _idealCache = {};
 function idealEos(gamma) {
   if (_idealCache[gamma]) return _idealCache[gamma];
@@ -70,7 +83,7 @@ function idealEos(gamma) {
       const u = mom / rho;
       const p = (gamma - 1) * (ene - 0.5 * rho * u * u);
       const a = Math.sqrt(gamma * Math.max(p, P_FLOOR) / Math.max(rho, RHO_FLOOR));
-      return { u, p, a, T: p / Math.max(rho, RHO_FLOOR), gamma, R: 1 };
+      return new PrimState(u, p, a, p / Math.max(rho, RHO_FLOOR), gamma, 1);
     },
     cons: function (rho, u, p) { return [rho, rho * u, p / (gamma - 1) + 0.5 * rho * u * u]; },
     gasAt: function () { return null; }
@@ -90,7 +103,7 @@ function _gasPrim(gas, rho, mom, ene) {
   const u = mom / rho;
   const T = _tFromE(gas, ene / rho - 0.5 * u * u);
   const cp = gas.cp(T), gamma = cp / (cp - gas.R);     // a^2 = gamma R T
-  return { u, p: rho * gas.R * T, a: Math.sqrt(gamma * gas.R * T), T, gamma, R: gas.R };
+  return new PrimState(u, rho * gas.R * T, Math.sqrt(gamma * gas.R * T), T, gamma, gas.R);
 }
 
 function gasEos(gas) {

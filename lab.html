@@ -9,7 +9,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261020">
+<link rel="stylesheet" href="lab.css?v=20261213">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -26,15 +26,15 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20261020"></script>
+<script src="labui.js?v=20261213"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
-<script src="gas.js?v=20261020"></script>
-<script src="solver.js?v=20261020"></script>
-<script src="nozzle.js?v=20261020"></script>
-<script src="boundary.js?v=20261020"></script>
-<script src="facility.js?v=20261020"></script>
-<script src="case.js?v=20261020"></script>
-<script src="verify.js?v=20261020"></script>
+<script src="gas.js?v=20261213"></script>
+<script src="solver.js?v=20261213"></script>
+<script src="nozzle.js?v=20261213"></script>
+<script src="boundary.js?v=20261213"></script>
+<script src="facility.js?v=20261213"></script>
+<script src="case.js?v=20261213"></script>
+<script src="verify.js?v=20261213"></script>
 </head>
 <body>
 <div id="root"><div class="boot">Loading...</div></div>
