@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Privacy · Euler Lab</title>
+<meta name="description" content="Euler Lab's privacy policy in plain language: no accounts, no cookies, no analytics. Simulations run in your browser and nothing you enter is sent to us.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20261213.2">
+<script src="site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="validation.html">Validation</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>Privacy</h1>
+  <p class="lede">The short version: Euler Lab has no accounts, sets no cookies and runs no analytics. Simulations run in your browser,
+    and nothing you type into the lab is sent to us.</p>
+
+  <div class="callout warn">
+    <b>Draft</b>
+    <p>This policy has not yet been reviewed by a lawyer. It describes the site as it works today. It will be reviewed, and updated
+      before any feature that collects personal data (such as accounts or an AI assistant) is switched on.</p>
+  </div>
+
+  <h2>What we collect</h2>
+  <p>Nothing. There is no sign-up, no login, no contact form that stores your details, and no tracking or analytics code on the site.</p>
+
+  <h2>What stays in your browser</h2>
+  <ul>
+    <li><b>Your light or dark theme choice</b>, saved in your browser’s local storage under the key <code>eulerlab-theme</code>,
+      so the site remembers it next time. It never leaves your device. Choosing “System” in the lab’s settings removes it,
+      and clearing your browser’s site data removes it too.</li>
+    <li><b>Your simulations.</b> Every calculation runs on your own computer. Case files you save or load, and the CSV files you export,
+      move between the page and your own disk and are never uploaded.</li>
+  </ul>
+
+  <h2>Services that see your visit</h2>
+  <p>Like any website, loading the pages means your browser connects to the servers that deliver them. Those services can see
+    technical details of the request, such as your IP address, browser type and the page requested, and handle them under their own policies:</p>
+  <ul>
+    <li><b>The web host</b> that serves the site’s files. Today that is GitHub Pages
+      (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>).</li>
+    <li><b>unpkg</b>, a public content-delivery network, which serves the React library used by the lab pages
+      (<a href="https://unpkg.com/">unpkg.com</a>). The start page and the information pages don’t load it.</li>
+  </ul>
+  <p>We do not receive or keep those logs.</p>
+
+  <h2>Links to other sites</h2>
+  <p>Some pages link to other websites, such as GitHub and the NASA data archive. Their own privacy policies apply once you follow those links.</p>
+
+  <h2>Children</h2>
+  <p>Because the site collects no personal data, it can be used at any age. If features that collect personal data are added later,
+    this section will say who may use them and how consent works.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date, and features that collect data will say so
+    before you use them.</p>
+
+  <h2>Questions</h2>
+  <p>See the <a href="contact.html">contact page</a>.</p>
+
+  <p class="muted">Last updated: 13 December 2026 (draft).</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
