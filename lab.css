@@ -612,6 +612,28 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
 .prose tr:last-child td { border-bottom: 0; }
 .prose td.num, .prose th.num { text-align: right; }
 
+/* tutorials (learn/): breadcrumb, "open in the lab" buttons, self-check questions, related links */
+.prose .crumbs { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
+.prose .crumbs a { color: var(--muted); text-decoration: none; }
+.prose .crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.prose .try { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 24px; }
+.prose .try .btn { height: 40px; padding: 0 16px; font-size: 14.5px; text-decoration: none; }
+.prose .try .btn-primary, .prose .try .btn-primary:hover { color: var(--accent-ink); }
+.prose details.q { margin: 0 0 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.prose details.q summary { cursor: pointer; font-weight: 600; }
+.prose details.q summary::marker { color: var(--accent); }
+.prose details.q[open] summary { margin-bottom: 8px; }
+.prose details.q > :last-child { margin-bottom: 0; }
+.prose ul.related { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.prose ul.related li { margin: 0; }
+.prose ul.related a { display: block; height: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md);
+                      background: var(--surface); text-decoration: none; color: var(--ink); font-size: 14.5px; line-height: 1.45; }
+.prose ul.related a:hover { border-color: var(--accent); }
+.prose ul.related a span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.prose .fr { display: inline-block; vertical-align: middle; text-align: center; margin: 0 2px; }
+.prose .fr > span { display: block; padding: 0 3px; line-height: 1.25; }
+.prose .fr > span:first-child { border-bottom: 1px solid currentColor; }
+
 @media (max-width: 900px) {
   .site-nav { display: none; }
 }

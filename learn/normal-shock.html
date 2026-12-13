@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Normal shock relations, with a worked example · Euler Lab</title>
+<meta name="description" content="The normal shock relations for a perfect gas: pressure, density, temperature, Mach number and total-pressure loss across a shock, with a worked Mach 2 example in air.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.3">
+<script src="../site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Learn</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Learn</a> › Basics</p>
+  <h1>The normal shock</h1>
+  <p class="lede">A normal shock is a very thin layer, perpendicular to the flow, where supersonic flow becomes subsonic. Pressure, density and
+    temperature jump up, the velocity drops, and some total pressure is lost for good. Conservation of mass, momentum and energy across it
+    gives closed-form relations that depend only on the upstream Mach number.</p>
+
+  <h2>The physics</h2>
+  <p>Take a control volume around the shock, moving with it. Upstream (state 1) the flow arrives at Mach M₁ &gt; 1, and downstream (state 2) it leaves.
+    The shock is far thinner than anything else in the flow, a few mean free paths, so we treat it as a discontinuity.
+    Mass, momentum and energy entering one side must leave the other:</p>
+  <div class="eq">ρ₁u₁ = ρ₂u₂ &nbsp;&nbsp;·&nbsp;&nbsp; p₁ + ρ₁u₁² = p₂ + ρ₂u₂² &nbsp;&nbsp;·&nbsp;&nbsp; h₁ + ½u₁² = h₂ + ½u₂²</div>
+  <p>These are the Rankine–Hugoniot conditions. Total enthalpy is conserved, so the total temperature T₀ doesn’t change across a stationary shock.
+    Entropy rises, so the total pressure p₀ falls. A shock is irreversible: the second law only allows the jump from supersonic to subsonic,
+    never the other way, which is why there are no “expansion shocks”.</p>
+
+  <h2>The relations for a perfect gas</h2>
+  <p>For a calorically perfect gas (constant γ = cₚ/cᵥ), the three conservation laws plus p = ρRT give everything in terms of M₁:</p>
+  <div class="eq">p₂/p₁ = 1 + <span class="fr"><span>2γ</span><span>γ + 1</span></span>(M₁² − 1)</div>
+  <div class="eq">ρ₂/ρ₁ = u₁/u₂ = <span class="fr"><span>(γ + 1) M₁²</span><span>(γ − 1) M₁² + 2</span></span></div>
+  <div class="eq">T₂/T₁ = (p₂/p₁)(ρ₁/ρ₂) &nbsp;&nbsp;·&nbsp;&nbsp; M₂² = <span class="fr"><span>1 + ½(γ − 1) M₁²</span><span>γM₁² − ½(γ − 1)</span></span></div>
+  <div class="eq">p₀₂/p₀₁ = (ρ₂/ρ₁)<sup>γ/(γ−1)</sup> (p₁/p₂)<sup>1/(γ−1)</sup></div>
+  <p>As M₁ → 1 every ratio tends to 1: a Mach 1 shock is no shock at all. As M₁ → ∞ the density ratio stops growing at (γ + 1)/(γ − 1),
+    which is 6 for air, while pressure and temperature keep rising.</p>
+
+  <h2>Worked example: Mach 2 in air</h2>
+  <p>Air (γ = 1.4, R = 287.05 J/kg·K) at sea-level conditions, p₁ = 101.325 kPa and T₁ = 288.15 K, meets a normal shock at M₁ = 2,
+    so u₁ = M₁√(γRT₁) = 680.6 m/s.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Quantity</th><th class="num">Ratio</th><th class="num">Behind the shock</th></tr></thead>
+      <tbody>
+        <tr><td>Pressure p₂/p₁</td><td class="num">4.500</td><td class="num">456.0 kPa</td></tr>
+        <tr><td>Density ρ₂/ρ₁</td><td class="num">2.667</td><td class="num">3.267 kg/m³</td></tr>
+        <tr><td>Temperature T₂/T₁</td><td class="num">1.688</td><td class="num">486.3 K</td></tr>
+        <tr><td>Mach number M₂</td><td class="num">—</td><td class="num">0.5774</td></tr>
+        <tr><td>Velocity u₂ = u₁ρ₁/ρ₂</td><td class="num">0.375</td><td class="num">255.2 m/s</td></tr>
+        <tr><td>Total pressure p₀₂/p₀₁</td><td class="num">0.7209</td><td class="num">28% lost</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Over a quarter of the total pressure is lost in one Mach 2 shock. That is why supersonic intakes slow the flow through several weaker,
+    oblique shocks instead of one strong normal one.</p>
+  <div class="callout">
+    <b>Real gases</b>
+    <p>These relations assume a constant γ. Behind strong shocks the gas gets hot enough that cₚ, and so γ, change with temperature, and above about
+      2500 K air starts to dissociate. Euler Lab’s real-gas models (thermally perfect, with γ(T) from NASA-7 polynomials) handle the first effect;
+      none of its models handle dissociation.</p>
+  </div>
+
+  <h2>Try it in the lab</h2>
+  <p>A normal shock is easiest to watch when it moves. In the shock tube, start with gas already in state 2 on the left, pushed to the right at the speed a Mach 2 shock gives it,
+    u<sub>p</sub> = W(1 − ρ₁/ρ₂) with W = Mₛa₁ the shock speed, next to still gas in state 1 on the right. The only wave that forms is a single Mach 2 shock. In the non-dimensional units of this case
+    (ρ₁ = p₁ = 1, γ = 1.4), state 2 is ρ = 2.667, p = 4.5 and u = 1.479, and the shock travels at Mₛa₁ = 2.366.
+    Starting at x = 0.3, it should be at x = 0.773 when t = 0.2.</p>
+  <p class="try">
+    <a class="btn btn-primary" href="../lab.html?c=eyJraW5kIjoic2hvY2t0dWJlIiwibmFtZSI6Im1hY2gtMi1tb3Zpbmctc2hvY2siLCJnYXMiOnsiZ2FtbWEiOjEuNH0sImxlZnQiOnsicmhvIjoyLjY2NjY2NywidSI6MS40NzkwMiwicCI6NC41fSwicmlnaHQiOnsicmhvIjoxLCJ1IjowLCJwIjoxfSwiTCI6MSwiZGlhcGhyYWdtIjowLjMsImJjIjoidHJhbnNtaXNzaXZlIiwibnVtZXJpY3MiOnsiTiI6NDAwLCJjZmwiOjAuNCwiZmx1eCI6IkhMTEMifSwidEVuZCI6MC4yfQ#shocktube">Open a Mach 2 moving shock in the lab</a>
+  </p>
+  <p>Check that there is no rarefaction and no contact surface, only the shock. Then change the left velocity slightly and see the other waves appear.</p>
+
+  <h2>Check yourself</h2>
+  <details class="q"><summary>Is the static temperature or the total temperature conserved across a normal shock?</summary>
+    <p>The total temperature T₀. Total enthalpy h + ½u² is conserved, and for a perfect gas that means T₀ is too. The static temperature rises,
+      by a factor of 1.688 at Mach 2.</p></details>
+  <details class="q"><summary>Why can’t a shock take subsonic flow up to supersonic?</summary>
+    <p>The jump conditions allow it mathematically, but entropy would decrease across it, which the second law forbids.
+      Only compression shocks (M₁ &gt; 1 → M₂ &lt; 1) are physical.</p></details>
+  <details class="q"><summary>What is the largest density ratio any normal shock in air can produce, if γ stays 1.4?</summary>
+    <p>(γ + 1)/(γ − 1) = 2.4/0.4 = 6, reached as M₁ → ∞. Pressure and temperature ratios have no such limit.</p></details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="sod-shock-tube.html">The Sod shock tube<span>A shock, a contact and an expansion fan, exactly</span></a></li>
+    <li><a href="nozzle-flow-regimes.html">Nozzle flow regimes<span>Where a normal shock sits in a nozzle</span></a></li>
+    <li><a href="shock-tube-equation.html">The shock-tube equation<span>How p₄/p₁ sets the shock Mach number</span></a></li>
+  </ul>
+  <p class="muted">Reference: J. D. Anderson, <i>Modern Compressible Flow</i>, 3rd ed., Ch. 3.</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Learn</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

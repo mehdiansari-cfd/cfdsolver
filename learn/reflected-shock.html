@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Reflected shock conditions, tailoring and test time · Euler Lab</title>
+<meta name="description" content="Reflected shocks in a shock tube: the Mr–Ms relation, pressure and temperature behind the reflected shock (state 5), tailored interfaces and test time, with worked numbers.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.3">
+<script src="../site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Learn</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#facility">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Learn</a> › Shock tubes</p>
+  <h1>Reflected shocks, tailoring and test time</h1>
+  <p class="lede">When the incident shock hits the closed end of a shock tube, it reflects. The gas it passes through for the second time comes
+    to rest, hotter and at higher pressure than anything the incident shock produced. That stagnant region, state 5, is where most
+    shock-tube experiments in chemical kinetics and combustion take place.</p>
+
+  <h2>The physics</h2>
+  <p>Behind the incident shock, gas 2 moves towards the end wall at u₂. At the wall the gas must be at rest, so a shock reflects back
+    into gas 2 and brings it to u₅ = 0. Its strength follows from that condition alone. For a calorically perfect driven gas,
+    the reflected-shock Mach number Mᵣ (measured in gas 2) is tied to the incident one, Mₛ:</p>
+  <div class="eq"><span class="fr"><span>Mᵣ</span><span>Mᵣ² − 1</span></span> = <span class="fr"><span>Mₛ</span><span>Mₛ² − 1</span></span>
+    √(1 + <span class="fr"><span>2(γ − 1)</span><span>(γ + 1)²</span></span>(Mₛ² − 1)(γ + <span class="fr"><span>1</span><span>Mₛ²</span></span>))</div>
+  <div class="eq">p₅/p₂ = 1 + <span class="fr"><span>2γ</span><span>γ + 1</span></span>(Mᵣ² − 1)</div>
+  <p>The reflected shock is weaker than the incident one (Mᵣ &lt; Mₛ), but it acts on gas that is already compressed and hot,
+    so p₅ and T₅ far exceed p₂ and T₂.</p>
+
+  <h2>Tailoring and test time</h2>
+  <p>The reflected shock next meets the contact surface, which is still moving towards the wall. What happens there decides how long state 5 lasts:</p>
+  <ul>
+    <li><b>Tailored:</b> the shock passes into the driver gas and no wave comes back. State 5 lasts until the driver’s expansion reaches the end wall.</li>
+    <li><b>Under-tailored:</b> a shock reflects back towards the wall and raises the pressure again, ending the steady test conditions early.</li>
+    <li><b>Over-tailored:</b> an expansion reflects back and lowers the pressure.</li>
+  </ul>
+  <p>Matching the driver and driven gases, for example by mixing helium with a heavier gas or choosing the fill pressures, so the interface is
+    tailored gives the longest usable test time.</p>
+
+  <h2>Worked example 1: air into air at Mₛ = 2</h2>
+  <p>Calorically perfect air on both sides at 300 K, p₁ = 1 bar and p₄ = 33.71 bar (which gives Mₛ = 2, see the
+    <a href="shock-tube-equation.html">shock-tube equation</a>). Driver section 2 m long, driven section 4 m.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Quantity</th><th class="num">Value</th></tr></thead>
+      <tbody>
+        <tr><td>Incident shock Mₛ, state 2</td><td class="num">2.000 · p₂ = 4.5 bar · T₂ = 506.2 K</td></tr>
+        <tr><td>Reflected shock Mᵣ</td><td class="num">1.732</td></tr>
+        <tr><td>p₅/p₂ · p₅/p₁</td><td class="num">3.333 · 15.0</td></tr>
+        <tr><td>T₅ (T₅/T₁)</td><td class="num">750 K (2.50)</td></tr>
+        <tr><td>Interface</td><td class="num">under-tailored</td></tr>
+        <tr><td>Test time at the end wall</td><td class="num">2.99 ms, ended by the wave reflected from the contact</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Worked example 2: a tailored helium → nitrogen tube</h2>
+  <p>Helium at 376 kPa drives nitrogen at 5 kPa, both at 300 K, in a tube with a 3 m driver and a 6 m driven section.
+    The gases are thermally perfect, so γ changes with temperature. That changes the numbers noticeably at these temperatures, and the
+    closed-form equations above no longer apply exactly. The lab solves the exact jump conditions instead.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Quantity</th><th class="num">Value</th></tr></thead>
+      <tbody>
+        <tr><td>Incident shock Mₛ</td><td class="num">3.343</td></tr>
+        <tr><td>State 2</td><td class="num">p₂ = 65.0 kPa · T₂ = 909 K · u₂ = 905 m/s</td></tr>
+        <tr><td>Reflected shock Mᵣ</td><td class="num">2.195</td></tr>
+        <tr><td>State 5</td><td class="num">p₅ = 353.7 kPa · T₅ = 1564 K</td></tr>
+        <tr><td>Interface (p* / p₅ = 1.007)</td><td class="num">tailored</td></tr>
+        <tr><td>Test time at the end wall</td><td class="num">4.16 ms, ended by the driver’s reflected expansion</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Heating nitrogen to over 1500 K at 3.5 bar, starting from room temperature, takes only a helium bottle and a diaphragm.
+    Above about 2500 K, though, N₂ and O₂ begin to dissociate, and frozen-composition models like the lab’s over-predict T₅.</p>
+
+  <h2>Try it in the lab</h2>
+  <p class="try">
+    <a class="btn" href="../lab.html?c=eyJraW5kIjoiZmFjaWxpdHkiLCJuYW1lIjoiYWlyLWFpci1tczItcmVmbGVjdGVkIiwiZHJpdmVyIjoiYWlyIiwiZHJpdmVuIjoiYWlyIiwidGhlcm1vIjoiY2Fsb3JpY2FsbHktcGVyZmVjdCIsInA0IjozMzcxMDAwLCJUNCI6MzAwLCJwMSI6MTAwMDAwLCJUMSI6MzAwLCJMNCI6MiwiTDEiOjQsInNpbXVsYXRlIjp0cnVlLCJudW1lcmljcyI6eyJOIjo2MDAsImNmbCI6MC40LCJmbHV4IjoiSExMQyJ9fQ#facility">Air into air, Mₛ = 2</a>
+    <a class="btn btn-primary" href="../lab.html?c=eyJraW5kIjoiZmFjaWxpdHkiLCJuYW1lIjoiaGUtbjItdGFpbG9yZWQiLCJkcml2ZXIiOiJIZSIsImRyaXZlbiI6Ik4yIiwidGhlcm1vIjoidGhlcm1hbGx5LXBlcmZlY3QiLCJwNCI6Mzc2MDAwLCJUNCI6MzAwLCJwMSI6NTAwMCwiVDEiOjMwMCwiTDQiOjMsIkwxIjo2LCJzaW11bGF0ZSI6dHJ1ZSwibnVtZXJpY3MiOnsiTiI6NjAwLCJjZmwiOjAuNCwiZmx1eCI6IkhMTEMifX0#facility">Tailored He → N₂</a>
+  </p>
+  <p>The facility workspace lists states 1–5, the tailoring verdict and the test time, and draws the x–t diagram. Try lowering the helium
+    pressure in the tailored case and watch the interface become over-tailored. The workspace can also run the full two-gas simulation
+    and compare the pressure history at the end wall with the analysis.</p>
+
+  <h2>Check yourself</h2>
+  <details class="q"><summary>Why is the gas behind the reflected shock at rest?</summary>
+    <p>The end wall is closed, so the gas next to it can’t move. The reflected shock is exactly as strong as it needs to be to bring gas 2
+      from u₂ to zero.</p></details>
+  <details class="q"><summary>In example 1, T₂ = 506 K but T₅ = 750 K. Where does the extra heating come from?</summary>
+    <p>From stopping the gas. Gas 2 carries kinetic energy at u₂ = 434 m/s. The reflected shock turns it into internal energy as it brings
+      the gas to rest, with a further entropy rise.</p></details>
+  <details class="q"><summary>Why is a tailored interface wanted for experiments?</summary>
+    <p>No wave reflects back from the contact, so state 5 stays uniform until the driver expansion arrives. That gives the longest test time
+      with steady conditions.</p></details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="shock-tube-equation.html">The shock-tube equation<span>How p₄/p₁ sets Mₛ</span></a></li>
+    <li><a href="normal-shock.html">The normal shock<span>The jump relations used twice here</span></a></li>
+    <li><a href="../validation.html">Validation<span>Facility analysis checked against simulation</span></a></li>
+  </ul>
+  <p class="muted">References: A. G. Gaydon and I. R. Hurle, <i>The Shock Tube in High-Temperature Chemical Physics</i> (1963); J. D. Anderson, <i>Modern Compressible Flow</i>, 3rd ed., Ch. 7.</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Learn</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>The shock-tube equation: p₄/p₁ vs shock Mach number · Euler Lab</title>
+<meta name="description" content="The shock-tube equation relating the diaphragm pressure ratio p4/p1 to the incident shock Mach number, why light drivers like helium help, and the limiting Mach number.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.3">
+<script src="../site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Learn</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#facility">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Learn</a> › Shock tubes</p>
+  <h1>The shock-tube equation</h1>
+  <p class="lede">In a shock tube, a high-pressure driver gas (state 4) is separated from a low-pressure driven gas (state 1) by a diaphragm.
+    How strong a shock you get when it bursts depends on the pressure ratio p₄/p₁, and just as much on which gases you use.
+    The shock-tube equation connects the two.</p>
+
+  <h2>The physics</h2>
+  <p>When the diaphragm bursts, a shock runs into the driven gas and an expansion fan runs back into the driver. The driven gas behind the shock
+    (state 2) and the expanded driver gas (state 3) meet at the contact surface, where they must have the same pressure and velocity:</p>
+  <div class="eq">p₂ = p₃ &nbsp;&nbsp;·&nbsp;&nbsp; u₂ = u₃</div>
+  <p>The shock sets u₂ through the normal-shock relations, and the expansion sets u₃ through the isentropic (Riemann-invariant) relation.
+    Matching them gives, for calorically perfect gases:</p>
+  <div class="eq">
+    <span class="fr"><span>p₄</span><span>p₁</span></span> =
+    [1 + <span class="fr"><span>2γ₁</span><span>γ₁ + 1</span></span>(Mₛ² − 1)]
+    [1 − <span class="fr"><span>γ₄ − 1</span><span>γ₁ + 1</span></span> <span class="fr"><span>a₁</span><span>a₄</span></span>(Mₛ − <span class="fr"><span>1</span><span>Mₛ</span></span>)]<sup>−2γ₄/(γ₄−1)</sup>
+  </div>
+  <p>The first bracket is the normal-shock pressure ratio p₂/p₁. The second is the expansion that takes the driver from p₄ down to p₃ = p₂.
+    The key parameter is the sound-speed ratio a₄/a₁: the faster sound travels in the driver, the less pressure it needs for a given shock.</p>
+
+  <h2>The limit</h2>
+  <p>Even an infinite pressure ratio gives a finite shock. The second bracket reaches zero when the driver expands all the way to vacuum:</p>
+  <div class="eq">Mₛ − <span class="fr"><span>1</span><span>Mₛ</span></span> = <span class="fr"><span>γ₁ + 1</span><span>γ₄ − 1</span></span> <span class="fr"><span>a₄</span><span>a₁</span></span></div>
+  <p>Air driving air, both at 300 K, can never exceed Mₛ = 6.16. Helium at 300 K (a₄ = 1019 m/s against 347 m/s for air) can reach Mₛ = 10.66.
+    Hydrogen, or a heated driver, goes further. That is why high-performance shock tubes use light, hot driver gases.</p>
+
+  <h2>Worked example: Mₛ = 2 into air</h2>
+  <p>Driven gas: air at p₁ = 1 bar and T₁ = 300 K. Which driver pressure gives an incident shock at Mₛ = 2?</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Driver (300 K)</th><th class="num">γ₄</th><th class="num">a₁/a₄</th><th class="num">p₄/p₁ for Mₛ = 2</th><th class="num">p₄</th></tr></thead>
+      <tbody>
+        <tr><td>Air</td><td class="num">1.400</td><td class="num">1.000</td><td class="num">33.71</td><td class="num">33.7 bar</td></tr>
+        <tr><td>Helium</td><td class="num">1.667</td><td class="num">0.3407</td><td class="num">9.675</td><td class="num">9.68 bar</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Either way, the gas behind the shock is the same: p₂/p₁ = 4.5, T₂ = 506.2 K, moving at u₂ = 434 m/s behind a shock travelling at 694 m/s.
+    Helium gets there with less than a third of the pressure. Put another way, with the air driver’s 33.7 bar a helium driver gives Mₛ = 2.81.</p>
+  <div class="callout">
+    <b>Real gases</b>
+    <p>The equation assumes constant γ. For strong shocks the driven gas gets hot and γ falls, so the real p₄/p₁ for a given Mₛ differs.
+      The lab’s facility workspace solves the matching exactly for thermally perfect gases, without this assumption.</p>
+  </div>
+
+  <h2>Try it in the lab</h2>
+  <p>Each button opens the facility workspace with the driver pressure from the table. It shows Mₛ, states 1–5 and an x–t wave diagram,
+    and can simulate the tube.</p>
+  <p class="try">
+    <a class="btn btn-primary" href="../lab.html?c=eyJraW5kIjoiZmFjaWxpdHkiLCJuYW1lIjoiYWlyLWRyaXZlci1tczIiLCJkcml2ZXIiOiJhaXIiLCJkcml2ZW4iOiJhaXIiLCJ0aGVybW8iOiJjYWxvcmljYWxseS1wZXJmZWN0IiwicDQiOjMzNzEwMDAsIlQ0IjozMDAsInAxIjoxMDAwMDAsIlQxIjozMDAsIkw0IjoyLCJMMSI6NCwic2ltdWxhdGUiOnRydWUsIm51bWVyaWNzIjp7Ik4iOjYwMCwiY2ZsIjowLjQsImZsdXgiOiJITExDIn19#facility">Air driver, 33.7 bar</a>
+    <a class="btn" href="../lab.html?c=eyJraW5kIjoiZmFjaWxpdHkiLCJuYW1lIjoiaGVsaXVtLWRyaXZlci1tczIiLCJkcml2ZXIiOiJIZSIsImRyaXZlbiI6ImFpciIsInRoZXJtbyI6ImNhbG9yaWNhbGx5LXBlcmZlY3QiLCJwNCI6OTY3NTAwLCJUNCI6MzAwLCJwMSI6MTAwMDAwLCJUMSI6MzAwLCJMNCI6MiwiTDEiOjQsInNpbXVsYXRlIjp0cnVlLCJudW1lcmljcyI6eyJOIjo2MDAsImNmbCI6MC40LCJmbHV4IjoiSExMQyJ9fQ#facility">Helium driver, 9.68 bar</a>
+  </p>
+  <p>Both should report Mₛ = 2.00. Raise the helium pressure to 33.7 bar and check that Mₛ becomes 2.81. Then, in the <i>Design</i> section, enter a target Mₛ and press
+    <i>Set p₄ for Ms</i> to find the pressure that gives it.</p>
+
+  <h2>Check yourself</h2>
+  <details class="q"><summary>Why does heating the driver gas give a stronger shock at the same p₄/p₁?</summary>
+    <p>Heating raises a₄ (a ∝ √T), so a₁/a₄ falls and the second bracket stays closer to 1 for a given Mₛ. The same pressure ratio then supports a larger Mₛ,
+      and the limit (γ₁ + 1)/(γ₄ − 1)·a₄/a₁ rises too.</p></details>
+  <details class="q"><summary>Air driving air at the same temperature: can a large enough p₄/p₁ give Mₛ = 7?</summary>
+    <p>No. The limit for air into air at equal temperatures is Mₛ = 6.16, however large the pressure ratio. The approach is also very slow:
+      p₄/p₁ = 1000 gives only Mₛ = 3.15, and 10⁶ gives 4.87. A lighter or hotter driver is far more effective than more pressure.</p></details>
+  <details class="q"><summary>Which two conditions does the contact surface impose?</summary>
+    <p>Equal pressure and equal velocity on both sides: p₂ = p₃ and u₂ = u₃. Temperature and density are free to jump across it.</p></details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="reflected-shock.html">Reflected shocks<span>States 5, tailoring and test time</span></a></li>
+    <li><a href="sod-shock-tube.html">The Sod shock tube<span>The same waves, solved exactly</span></a></li>
+    <li><a href="normal-shock.html">The normal shock<span>The p₂/p₁ in the first bracket</span></a></li>
+  </ul>
+  <p class="muted">References: J. D. Anderson, <i>Modern Compressible Flow</i>, 3rd ed., Ch. 7; A. G. Gaydon and I. R. Hurle, <i>The Shock Tube in High-Temperature Chemical Physics</i> (1963).</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Learn</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>The Sod shock tube problem, solved exactly · Euler Lab</title>
+<meta name="description" content="The Sod shock tube problem explained: the three waves, the exact Riemann solution with star-state values, wave positions at t = 0.2, and how numerical schemes compare.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../lab.css?v=20261213.3">
+<script src="../site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Learn</a>
+      <a href="../validation.html">Validation</a>
+      <a href="../about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="../lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="index.html">Learn</a> › Shock tubes</p>
+  <h1>The Sod shock tube</h1>
+  <p class="lede">A tube holds high-pressure gas on the left and low-pressure gas on the right, separated by a diaphragm. Burst the diaphragm and
+    three waves form: an expansion fan, a contact surface and a shock. Gary Sod used this setup in 1978 to compare numerical schemes, and it is
+    still the first test every compressible-flow code runs, because the exact answer is known.</p>
+
+  <h2>The setup</h2>
+  <p>In non-dimensional units with γ = 1.4, the gas starts at rest on both sides of a diaphragm at x = 0.5 in a tube of length 1:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th class="num">Density ρ</th><th class="num">Velocity u</th><th class="num">Pressure p</th></tr></thead>
+      <tbody>
+        <tr><td>Left (x &lt; 0.5)</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+        <tr><td>Right (x &gt; 0.5)</td><td class="num">0.125</td><td class="num">0</td><td class="num">0.1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>This is a <b>Riemann problem</b>: two constant states meeting at a single point. Its solution is self-similar, so it depends only on x/t.
+    The pattern keeps its shape and simply stretches as time goes on.</p>
+
+  <h2>The three waves</h2>
+  <ul>
+    <li><b>Expansion fan</b>, moving left into the high-pressure gas. Pressure and density fall smoothly and isentropically across it.</li>
+    <li><b>Contact surface</b>, moving right with the gas. Pressure and velocity are the same on both sides, but density and temperature jump.
+      It marks where the gas that started on the left meets the gas that started on the right.</li>
+    <li><b>Shock</b>, moving right into the low-pressure gas, faster than the contact. Pressure, density and temperature all jump.</li>
+  </ul>
+  <p>Between the fan and the shock lies the <b>star region</b>, where pressure p* and velocity u* are uniform. Finding p* is the whole problem:
+    it is where the left expansion and the right shock agree on the velocity they give the gas.</p>
+  <div class="eq">f<sub>L</sub>(p*) + f<sub>R</sub>(p*) + (u<sub>R</sub> − u<sub>L</sub>) = 0</div>
+  <p>Here f<sub>K</sub> is the shock relation if p* &gt; p<sub>K</sub>, or the isentropic expansion relation if p* ≤ p<sub>K</sub>. A few Newton iterations
+    find p* (Toro, Ch. 4). Then u* = ½(u<sub>L</sub> + u<sub>R</sub>) + ½(f<sub>R</sub> − f<sub>L</sub>), and the densities on either side of the contact
+    follow from the isentrope on the left and the shock relation on the right.</p>
+
+  <h2>Worked example: the exact solution at t = 0.2</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Star-region value</th><th class="num">Exact</th></tr></thead>
+      <tbody>
+        <tr><td>Pressure p*</td><td class="num">0.30313</td></tr>
+        <tr><td>Velocity u*</td><td class="num">0.92745</td></tr>
+        <tr><td>Density left of the contact, ρ*<sub>L</sub></td><td class="num">0.42632</td></tr>
+        <tr><td>Density right of the contact, ρ*<sub>R</sub></td><td class="num">0.26557</td></tr>
+        <tr><td>Shock speed (Mach 1.656 into the right gas)</td><td class="num">1.7522</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each wave started at x = 0.5, so at t = 0.2 each one sits at 0.5 + speed × 0.2:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Wave</th><th class="num">Speed</th><th class="num">Position at t = 0.2</th></tr></thead>
+      <tbody>
+        <tr><td>Head of the expansion fan, −a<sub>L</sub></td><td class="num">−1.1832</td><td class="num">0.2634</td></tr>
+        <tr><td>Tail of the expansion fan, u* − a*<sub>L</sub></td><td class="num">−0.0703</td><td class="num">0.4859</td></tr>
+        <tr><td>Contact surface, u*</td><td class="num">0.9275</td><td class="num">0.6855</td></tr>
+        <tr><td>Shock</td><td class="num">1.7522</td><td class="num">0.8504</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The tail of the fan moves slightly left: the gas there is accelerated, but not yet past its own sound speed.</p>
+
+  <h2>Try it in the lab</h2>
+  <p>The lab solves Sod with a second-order finite-volume scheme (MUSCL reconstruction, minmod limiter, SSP-RK2) and draws the exact solution
+    as a dashed line.</p>
+  <p class="try">
+    <a class="btn btn-primary" href="../lab.html?c=eyJraW5kIjoic2hvY2t0dWJlIiwibmFtZSI6InNvZCIsImdhcyI6eyJnYW1tYSI6MS40fSwibGVmdCI6eyJyaG8iOjEsInUiOjAsInAiOjF9LCJyaWdodCI6eyJyaG8iOjAuMTI1LCJ1IjowLCJwIjowLjF9LCJMIjoxLCJkaWFwaHJhZ20iOjAuNSwiYmMiOiJ0cmFuc21pc3NpdmUiLCJudW1lcmljcyI6eyJOIjo0MDAsImNmbCI6MC40LCJmbHV4IjoiSExMQyJ9LCJ0RW5kIjowLjJ9#shocktube">Open the Sod problem in the lab</a>
+  </p>
+  <p>Things to try:</p>
+  <ul>
+    <li>Switch the flux from HLLC to HLL. The shock barely changes, but the contact surface smears, because HLL doesn’t model the contact wave.</li>
+    <li>Try Rusanov, the most dissipative flux, and compare how many cells each wave is spread over.</li>
+    <li>Double the number of cells. The error only about halves, where a second-order scheme on smooth flow would cut it to a quarter:
+      discontinuities hold every shock-capturing scheme near first order, which the <a href="../validation.html">validation page</a> measures (L1 order ≈ 0.85).</li>
+  </ul>
+
+  <h2>Check yourself</h2>
+  <details class="q"><summary>Which quantities are continuous across the contact surface, and which jump?</summary>
+    <p>Pressure and velocity are continuous (p* and u* on both sides). Density, temperature and entropy jump:
+      0.42632 on the left and 0.26557 on the right.</p></details>
+  <details class="q"><summary>Why does the temperature behind the shock (right star region) exceed the temperature left of the contact?</summary>
+    <p>Gas on the left reached p* by an isentropic expansion, which cools it. Gas on the right was compressed by a shock, which heats it and
+      raises its entropy. With p = ρRT and the same p*: T*<sub>L</sub> ∝ 0.30313/0.42632 = 0.711, T*<sub>R</sub> ∝ 0.30313/0.26557 = 1.141.</p></details>
+  <details class="q"><summary>If you doubled the end time, where would the shock be?</summary>
+    <p>The solution is self-similar, so every wave position from x = 0.5 doubles: the shock would be at 0.5 + 1.7522 × 0.4 = 1.2009,
+      outside a tube of length 1. Run it in the lab with transmissive ends and watch it leave.</p></details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="normal-shock.html">The normal shock<span>The jump relations behind the right-going wave</span></a></li>
+    <li><a href="shock-tube-equation.html">The shock-tube equation<span>Real gases and the pressure ratio</span></a></li>
+    <li><a href="reflected-shock.html">Reflected shocks<span>What happens at the end wall</span></a></li>
+  </ul>
+  <p class="muted">References: G. A. Sod, <i>J. Comput. Phys.</i> 27 (1978); E. F. Toro, <i>Riemann Solvers and Numerical Methods for Fluid Dynamics</i>, 3rd ed., Ch. 4.</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Learn</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
