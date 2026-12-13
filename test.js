@@ -601,6 +601,34 @@ check("calc.js agrees with the real-gas code in the calorically perfect limit", 
   }
 });
 
+// ---- Cloud projects (account.js pure helpers) --------------------------------
+console.log("Cloud projects (account.js: validating saved cases):");
+
+const ACCT = require("./account");
+
+check("a saved project is a validated case, and only that comes back out", () => {
+  const sod = JSON.parse(JSON.stringify(require("./cases/sod.json")));
+  const row = ACCT.projectRowFromCase(sod, "  My Sod  ");
+  assert(row.name === "My Sod" && row.workspace === "shocktube" && row.case_json.kind === "shocktube", JSON.stringify(row).slice(0, 120));
+  assert(ACCT.caseFromProjectRow(row).kind === "shocktube");
+  assert(ACCT.projectRowFromCase(sod).name === (sod.name || "shocktube"), "default name");
+  // what the database could hand back must still pass normalizeCase before the lab uses it
+  for (const bad of [null, {}, { case_json: [1] }, { case_json: { kind: "warp-drive" } }, { workspace: "nozzle", case_json: sod },
+                     { case_json: Object.assign({}, sod, { numerics: { N: 100, cfl: 5 } }) }])
+    assert.throws(() => ACCT.caseFromProjectRow(bad), Error, JSON.stringify(bad).slice(0, 60));
+  assert.throws(() => ACCT.projectRowFromCase([1, 2]), /empty/);
+  assert.throws(() => ACCT.projectRowFromCase({ kind: "shocktube" }), Error);
+  assert.throws(() => ACCT.projectRowFromCase(sod, "x".repeat(201)), /too long/);
+});
+
+check("after sign-in, only same-site pages are allowed as the return address", () => {
+  const ok = ["projects.html", "account.html", "lab.html#nozzle", "lab.html?project=1a2b-3c#facility", "learn/sod-shock-tube.html"];
+  for (const n of ok) assert(ACCT.safeNext(n) === n, n);
+  const bad = ["https://evil.example/", "//evil.example/x.html", "javascript:alert(1)", "../secret.html", "lab.html\nx",
+               "/etc/passwd", "lab.html?x=<script>", "", null, "data:text/html,hi", "a..html"];
+  for (const n of bad) assert(ACCT.safeNext(n) === "projects.html", String(n));
+});
+
 // ---- summary ---------------------------------------------------------------
 
 console.log("");
