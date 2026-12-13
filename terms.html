@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Terms of use · Euler Lab</title>
+<meta name="description" content="Euler Lab's terms of use in plain language: free to use, results are for education and preliminary design, provided as is, with no warranty for safety-critical use.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20261213.2">
+<script src="site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="validation.html">Validation</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>Terms of use</h1>
+  <p class="lede">Euler Lab is free to use. Its results are for learning and for preliminary design estimates.
+    Check them before relying on them, and never use them on their own for anything safety-critical.</p>
+
+  <div class="callout warn">
+    <b>Draft</b>
+    <p>These terms have not yet been reviewed by a lawyer. They will be reviewed before accounts, paid features or an AI assistant are added.</p>
+  </div>
+
+  <h2>Using the site</h2>
+  <p>You may use Euler Lab for any lawful purpose, including teaching, coursework and research, at no cost. No account is needed.</p>
+
+  <h2>The source code</h2>
+  <p>The code is open source under the <a href="https://github.com/mehdiansari-cfd/cfdsolver/blob/main/LICENSE">MIT licence</a>.
+    You may copy, modify and redistribute it under that licence’s terms. The experimental data shipped with it (the NPARC Sajben files)
+    keep their original source and attribution.</p>
+
+  <h2>What the results are, and are not</h2>
+  <ul>
+    <li>The solvers model inviscid, compressible flow with frozen gas composition, plus an optional boundary-layer correction for ducts.
+      The <a href="validation.html">validation page</a> describes how far that holds and where it stops: for example separated flow,
+      dissociating gases above about 2500 K, viscous losses and three-dimensional effects.</li>
+    <li>Results are <b>educational and preliminary-design estimates</b>. Before you build, run or certify anything with them,
+      check them with appropriate methods and qualified people.</li>
+    <li>Do not use Euler Lab as the sole basis for decisions where an error could injure people or damage property.</li>
+  </ul>
+
+  <h2>No warranty</h2>
+  <p>The site and the software are provided “as is”, without warranty of any kind, express or implied, including fitness for a particular purpose
+    or the accuracy of any result. To the extent the law allows, the authors are not liable for any loss or damage arising from their use,
+    as also set out in the MIT licence.</p>
+
+  <h2>Acceptable use</h2>
+  <p>Don’t try to disrupt the site, overload it with automated traffic, or pass off modified results as the site’s own output.
+    Reusing the code under its licence is welcome.</p>
+
+  <h2>Changes</h2>
+  <p>These terms may change, especially when new features are added. The current version is always on this page.</p>
+
+  <h2>Questions</h2>
+  <p>See the <a href="contact.html">contact page</a>.</p>
+
+  <p class="muted">Last updated: 13 December 2026 (draft).</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html" aria-current="page">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
