@@ -75,6 +75,9 @@ cfdsolver/
 ├── index.html      Start page: static HTML, live Sod hero (gas.js + solver.js), links into the lab; redirects old index.html#tab links
 ├── lab.html        1D UI: shock tube, nozzle, facility, verify workspaces (React via Babel-standalone, canvas)
 ├── index2d.html    2D UI: heatmap + line-outs along movable cuts
+├── 404.html        Not-found page (shared site header/footer); see §13
+├── config.js       Public site config + feature flags (accounts, AI), all off; see §13
+├── _headers        Cloudflare Pages CSP / cache headers; see §13
 ├── labui.js        Shared UI layer: Player (time-budgeted compute + playback), canvas
 │                   plots, controls. Plain JS + React.createElement, no math, no JSX
 ├── lab.css         Shared stylesheet: light + dark colour tokens on :root (canvases read them via LabUI.THEME)
@@ -310,3 +313,25 @@ The books are the reference for the framework, equations, and conventions; the c
 - "Implement a finite-element solver in this file." → flag; this codebase is FVM by design.
 
 The goal is a clear, correct, extensible lab — not the most features, not the cleverest code. Optimize for the reader.
+
+---
+
+## 13. Website layer
+
+The lab is becoming a public website (`PRODUCT-PLAN.md`: phases, site map, backend design). That work sits **on top of** everything above and never changes it.
+
+- **The math files don't change for website reasons.** `gas.js`, `solver.js`, `nozzle.js`, `boundary.js`, `facility.js`, `verify.js`, `solver2d.js` and `case.js` are off-limits for site work. If a feature seems to need a change there, stop and ask. (A pure helper in `case.js`, such as `summarizeResults`, is the only planned exception, and only after asking.)
+- **Progressive enhancement.** Every page must still run a simulation when the user is logged out, when the backend is down and when it is opened over `file://`. Accounts and AI are add-ons.
+- **Files:**
+  - `config.js`: public config and feature flags, as one frozen global `EULERLAB_CONFIG` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ACCOUNTS_ENABLED`, `AI_ENABLED`, all empty or `false` until their phase). No page loads it yet.
+  - `404.html`: not-found page. Its `<base>` points at the site root (`/cfdsolver/` on GitHub Pages, `/` on a custom domain), because the host serves it for missing URLs at any depth.
+  - `_headers`: CSP, security headers and cache rules for **Cloudflare Pages** (GitHub Pages ignores it). The CSP allows only what the pages use today. When a phase adds an origin (Supabase, the AI endpoint, analytics), widen the CSP **in the same commit**, by that origin only.
+  - Shared site chrome: static pages copy one header/footer markup (`.site-head`, `.site-nav`, `.site-foot`, `.wrap`), styled in `lab.css`. Long-form pages put their text in `<article class="prose">` (with `.eq`, `.callout`, `.table-wrap`). The lab pages keep their React `TopBar`.
+  - Coming in later phases: `account.js` (the **only** file that talks to Supabase), `assistant.js`, `learn/`, `calculators/`, `supabase/`.
+- **The one flagged dependency.** Accounts (Phase 2) need the Supabase JS client. It loads from a CDN with an **exact pinned version**, in `account.js` only. No npm, no bundler, no build step. Raise it with the user before adding it (§0).
+- **Secrets never reach the browser or the repo.**
+  - The Supabase URL and **anon** key are public by design (Row Level Security protects the data), so they may sit in `config.js`.
+  - The `service_role` key and the Gemini key never appear in any committed file. The Gemini key lives in Supabase Edge Function secrets (`supabase secrets set`); for local work it goes in `supabase/.env.local`.
+  - `.gitignore` covers `.env*`, `supabase/.temp` and `supabase/.branches`. Never commit around it.
+- **Content pages are real HTML.** Tutorial and calculator text is static markup in the page, never rendered by React/Babel, so search engines can read it. Keep `?v=YYYYMMDD` cache-busting on every local `.js` / `.css` link (§10).
+- **`node test.js` stays green** after every commit. New pure logic (e.g. validating an AI-generated case) gets Node-built-ins-only tests.
