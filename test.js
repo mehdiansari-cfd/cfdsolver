@@ -553,6 +553,54 @@ check("malformed or out-of-range linked cases are rejected with a readable messa
   for (const c of bad) assert.throws(() => CASE.normalizeCase(LINK.parseCaseLink(enc(c)).data), Error);
 });
 
+// ---- Calculator relations (calc.js) ------------------------------------------
+console.log("Calculator relations (calc.js, calorically perfect):");
+
+const CALC = require("./calc");
+const near = (a, b, tol, what) => assert(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), what + ": " + a + " vs " + b);
+
+check("isentropic and normal-shock values match Anderson's tables at M = 2, γ = 1.4", () => {
+  const is = CALC.isentropic(2, 1.4), ns = CALC.normalShock(2, 1.4);
+  const TABLE = 5e-4;     // the tables print four significant figures
+  near(is.pp0, 0.1278, TABLE, "p/p0"); near(is.TT0, 0.5556, TABLE, "T/T0"); near(is.rr0, 0.2300, TABLE, "rho/rho0");
+  near(is.AAstar, 1.688, TABLE, "A/A*"); near(is.mu, 30.00, TABLE, "Mach angle"); near(is.nu, 26.38, TABLE, "Prandtl-Meyer nu");
+  near(ns.p21, 4.5, 1e-12, "p2/p1"); near(ns.r21, 2.667, TABLE, "rho2/rho1"); near(ns.T21, 1.687, TABLE, "T2/T1");
+  near(ns.M2, 0.5774, TABLE, "M2"); near(ns.p0ratio, 0.7209, TABLE, "p02/p01"); near(ns.p02p1, 5.640, TABLE, "p02/p1");
+  const one = CALC.normalShock(1, 1.4);
+  for (const k of ["p21", "r21", "T21", "M2", "p0ratio"]) near(one[k], 1, 1e-12, "M1 = 1 is no shock: " + k);
+});
+
+check("inverse relations round-trip, and agree with nozzle.js's area–Mach functions", () => {
+  for (const g of [1.1, 1.3, 1.4, 5 / 3]) {
+    for (const M of [0.05, 0.3, 0.8, 1.5, 2.5, 6]) {
+      const is = CALC.isentropic(M, g);
+      near(CALC.machFromAreaRatio(is.AAstar, g, M > 1), M, 1e-9, "M from A/A* (g " + g + ")");
+      near(CALC.machFromPressureRatio(is.pp0, g), M, 1e-9, "M from p/p0");
+      near(CALC.machFromTemperatureRatio(is.TT0, g), M, 1e-9, "M from T/T0");
+      near(is.AAstar, Z.areaMachRelation(M, g), 1e-12, "A/A* vs nozzle.js");
+      near(CALC.machFromAreaRatio(is.AAstar, g, M > 1), Z.machFromAreaRatio(is.AAstar, g, M > 1), 1e-6, "inverse vs nozzle.js");
+      if (M > 1) near(CALC.machFromShockPressureRatio(CALC.normalShock(M, g).p21, g), M, 1e-12, "M1 from p2/p1");
+    }
+  }
+  assert.throws(() => CALC.normalShock(0.9, 1.4), /M₁ ≥ 1/);
+  assert.throws(() => CALC.machFromAreaRatio(0.5, 1.4, true), /A\/A\*/);
+  assert.throws(() => CALC.isentropic(2, 1), /γ/);
+});
+
+check("calc.js agrees with the real-gas code in the calorically perfect limit", () => {
+  const air = G.gasModel("air", "calorically-perfect"), He = G.gasModel("He");
+  const g = G.gasGamma(air, 300);
+  // moving shock from the exact real-gas Riemann solver
+  const sol = S.riemannGasSolve(He, { p: 20e5, T: 300, u: 0 }, air, { p: 1e4, T: 300, u: 0 });
+  const ns = CALC.normalShock(sol.right.mach, g);
+  near(sol.pStar / 1e4, ns.p21, 1e-6, "p2/p1"); near(sol.right.T / 300, ns.T21, 1e-6, "T2/T1");
+  // stagnation state from gas.js
+  for (const M of [0.3, 1, 2.5]) {
+    const T = 250, u = M * Math.sqrt(g * air.R * T), st = G.gasStagnation(air, T, 1e5, u), is = CALC.isentropic(M, g);
+    near(T / st.T0, is.TT0, 1e-6, "T/T0 at M " + M); near(1e5 / st.p0, is.pp0, 1e-6, "p/p0 at M " + M);
+  }
+});
+
 // ---- summary ---------------------------------------------------------------
 
 console.log("");
