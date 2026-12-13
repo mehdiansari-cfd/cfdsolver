@@ -97,7 +97,7 @@ The solvers ship with a zero-dependency verification suite. Run it with:
 node test.js
 ```
 
-It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 27 checks in about a minute and a half:
+It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 35 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -110,6 +110,8 @@ It uses only Node's built-in modules — no test framework, no dev-dependencies 
 | Nozzle | choked mass flow vs theory; exact quasi-1D solution incl. the normal-shock position (within 2 cells) and an SI air M2 tunnel (ṁ to 0.2%); PCHIP area tables |
 | Facility | shock-tube equation, p₅/p₂ and the Mr–Mₛ relation to 10⁻⁶; a two-gas simulation reproduces the reflection time, p₅ and T₅ to < 1% and the under-tailored pressure rise |
 | Case files / CLI | validation messages; `node run.js` output, `--set`, `--sweep` |
+| Calculators | `calc.js` isentropic and normal-shock relations vs Anderson's tables, exact inverses, and agreement with the real-gas solver for constant γ |
+| Lab links | `caselink.js` decodes `?case=` / `?c=` links and refuses malformed, oversized or outside ones |
 | Verification | GCI recovers p = 2; smooth-wave L1 order > 1.8; GCI bands contain the exact answer |
 | Boundary layer | flat-plate θ(x) within 15% of the 1/7-power law and Hᵢ → 1.4; the coupled duct converges and the layer reduces the choked ṁ |
 | Validation | Sajben diffuser: pressure ahead of the shock and in the recovered flow match the NPARC data; the inviscid shock lies aft of the measured one, and the displacement correction brings the weak shock to within 0.4 H* of it; the separated strong case is flagged as unreliable |

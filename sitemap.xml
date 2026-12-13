@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/</loc><lastmod>2026-12-13</lastmod><priority>1.0</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/lab.html</loc><lastmod>2026-12-13</lastmod><priority>1.0</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/index2d.html</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/validation.html</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/about.html</loc><lastmod>2026-12-13</lastmod><priority>0.5</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/privacy.html</loc><lastmod>2026-12-13</lastmod><priority>0.3</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/terms.html</loc><lastmod>2026-12-13</lastmod><priority>0.3</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/contact.html</loc><lastmod>2026-12-13</lastmod><priority>0.5</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/learn/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/learn/normal-shock.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/learn/nozzle-flow-regimes.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/learn/reflected-shock.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/learn/shock-tube-equation.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/learn/sod-shock-tube.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/calculators/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/calculators/isentropic.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/calculators/normal-shock.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+  <url><loc>https://mehdiansari-cfd.github.io/cfdsolver/calculators/shock-tube.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
+</urlset>

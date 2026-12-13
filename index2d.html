@@ -4,12 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
-<title>Euler Lab · 2D</title>
+<title>2D compressible flow simulator · Euler Lab</title>
+<meta name="description" content="2D compressible Euler simulations in your browser: radial Sod, four-quadrant Riemann problems, a Sedov blast and Kelvin–Helmholtz, with HLLC, HLL, Roe and Rusanov fluxes.">
+<link rel="canonical" href="https://mehdiansari-cfd.github.io/cfdsolver/index2d.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Euler Lab">
+<meta property="og:title" content="2D compressible flow simulator">
+<meta property="og:description" content="2D compressible Euler simulations in your browser: radial Sod, four-quadrant Riemann problems, a Sedov blast and Kelvin–Helmholtz, with HLLC, HLL, Roe and Rusanov fluxes.">
+<meta property="og:url" content="https://mehdiansari-cfd.github.io/cfdsolver/index2d.html">
+<meta property="og:image" content="https://mehdiansari-cfd.github.io/cfdsolver/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Euler Lab: the exact Sod shock-tube solution, shown as a density strip and density, velocity and pressure plots">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "2D compressible flow simulator", "url": "https://mehdiansari-cfd.github.io/cfdsolver/index2d.html", "description": "2D compressible Euler simulations in your browser: radial Sod, four-quadrant Riemann problems, a Sedov blast and Kelvin–Helmholtz, with HLLC, HLL, Roe and Rusanov fluxes.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261213.4">
+<link rel="stylesheet" href="lab.css?v=20261213.5">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -31,7 +44,14 @@
 <script src="solver2d.js?v=20261213"></script>
 </head>
 <body>
-<div id="root"><div class="boot">Loading...</div></div>
+<div id="root"><div class="boot boot-intro">
+  <h1>Euler Lab: 2D compressible-flow simulator</h1>
+  <p>Two-dimensional Euler simulations in your browser: a radial Sod shock tube, four-quadrant Riemann problems, a Sedov blast
+    and the Kelvin–Helmholtz instability, with selectable Riemann solvers and line-outs along any cut.</p>
+  <p class="boot-status">Loading the lab…</p>
+  <noscript><p>The lab needs JavaScript to run simulations. Without it you can still read the
+    <a href="learn/index.html">tutorials</a> and the <a href="validation.html">validation report</a>.</p></noscript>
+</div></div>
 
 <!-- UI layer: React components only. Math comes from solver2d.js globals. -->
 <script type="text/babel" data-presets="react-classic">

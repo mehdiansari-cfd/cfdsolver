@@ -6,13 +6,25 @@
 <meta name="theme-color" content="#15181d">
 <title>Euler Lab</title>
 <meta name="description" content="A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.">
+<link rel="canonical" href="https://mehdiansari-cfd.github.io/cfdsolver/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Euler Lab">
+<meta property="og:title" content="Euler Lab">
+<meta property="og:description" content="A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.">
+<meta property="og:url" content="https://mehdiansari-cfd.github.io/cfdsolver/">
+<meta property="og:image" content="https://mehdiansari-cfd.github.io/cfdsolver/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Euler Lab: the exact Sod shock-tube solution, shown as a density strip and density, velocity and pressure plots">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Euler Lab", "url": "https://mehdiansari-cfd.github.io/cfdsolver/", "description": "A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
   // Old links to the solver (index.html#nozzle, …) now live at lab.html.
   if (/^#(shocktube|nozzle|facility|verify)$/.test(location.hash)) location.replace("lab.html" + location.hash);
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261213.4">
+<link rel="stylesheet" href="lab.css?v=20261213.5">
 <style>
   /* Landing-page layout; colours, type, controls and the shared site header/footer come from lab.css. */
   body { font-size: 15px; }
