@@ -511,6 +511,48 @@ check("Sajben: upstream & recovery match data; inviscid shock aft; displacement 
   assert(!r.strong.viscous[0].reliable && r.strong.viscous[0].separated, "strong: separation flagged, result marked unreliable");
 });
 
+// ---- Deep links into the lab (caselink.js) ---------------------------------
+console.log("Deep links (caselink.js: ?case= and ?c=):");
+
+const LINK = require("./caselink");
+
+check("?c= round-trips a case (UTF-8 included) and the result passes normalizeCase", () => {
+  const sod = JSON.parse(fs.readFileSync(path.join(__dirname, "cases", "sod.json"), "utf8"));
+  sod.name = "Sod — ρ, p₄/p₁ test";                       // non-ASCII must survive the round trip
+  const href = LINK.caseLinkHref(sod, "../");
+  assert(href.startsWith("../lab.html?c=") && href.endsWith("#shocktube"), "href " + href.slice(0, 40));
+  const link = LINK.parseCaseLink(href.slice(href.indexOf("?"), href.indexOf("#")));
+  assert.strictEqual(link.source, "inline");
+  assert.deepStrictEqual(link.data, sod);
+  assert.strictEqual(CASE.normalizeCase(link.data).kind, "shocktube");
+  assert.strictEqual(LINK.parseCaseLink(""), null);
+  assert.strictEqual(LINK.parseCaseLink("?foo=1"), null);
+});
+
+check("?case= accepts only same-site cases/*.json paths", () => {
+  assert.deepStrictEqual(LINK.parseCaseLink("?case=cases/sod.json"), { source: "file", path: "cases/sod.json" });
+  for (const bad of ["https://evil.example/x.json", "//evil.example/cases/x.json", "cases/../secret.json",
+                     "cases/sub/x.json", "/cases/sod.json", "cases/sod.js", "cases/.json", "javascript:alert(1)"])
+    assert.throws(() => LINK.parseCaseLink("?case=" + encodeURIComponent(bad)), /cases\//, "accepted " + bad);
+  assert.throws(() => LINK.parseCaseLink("?case=cases/sod.json&c=e30"), /not both/);
+});
+
+check("malformed or out-of-range linked cases are rejected with a readable message", () => {
+  const enc = obj => "?c=" + LINK.encodeCase(obj);
+  assert.throws(() => LINK.parseCaseLink("?c="), /empty/);
+  assert.throws(() => LINK.parseCaseLink("?c=not*base64"), /base64url/);
+  assert.throws(() => LINK.parseCaseLink("?c=" + Buffer.from("{oops").toString("base64url")), /valid JSON/);
+  assert.throws(() => LINK.parseCaseLink("?c=" + Buffer.from([0xff, 0xfe]).toString("base64url")), /UTF-8/);
+  assert.throws(() => LINK.parseCaseLink(enc([1, 2, 3])), /JSON object/);
+  assert.throws(() => LINK.parseCaseLink("?c=" + "A".repeat(LINK.MAX_INLINE_CHARS + 1)), /too large/);
+  // decoding succeeds but the case itself is invalid: normalizeCase must refuse it
+  const sod = JSON.parse(fs.readFileSync(path.join(__dirname, "cases", "sod.json"), "utf8"));
+  const bad = [Object.assign({}, sod, { kind: "rocket" }),
+               Object.assign({}, sod, { numerics: { N: 200, cfl: 5 } }),
+               Object.assign({}, sod, { left: undefined })];
+  for (const c of bad) assert.throws(() => CASE.normalizeCase(LINK.parseCaseLink(enc(c)).data), Error);
+});
+
 // ---- summary ---------------------------------------------------------------
 
 console.log("");
