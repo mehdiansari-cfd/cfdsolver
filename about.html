@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>About Euler Lab · methods, references and how to cite</title>
+<meta name="description" content="Who builds Euler Lab, the numerical methods and textbooks it follows, how it is built, and how to cite it in teaching material or research.">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20261213.2">
+<script src="site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="validation.html">Validation</a>
+      <a href="about.html" aria-current="page">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>About Euler Lab</h1>
+  <p class="lede">Euler Lab is a free, open-source gas-dynamics laboratory that runs in the browser. It is built for students learning
+    compressible flow, instructors teaching it, and small groups planning shock-tube experiments.</p>
+
+  <h2>Who builds it</h2>
+  <p>Euler Lab is written and maintained by Mehdi Ansari
+    (<a href="https://github.com/mehdiansari-cfd">mehdiansari-cfd on GitHub</a>). The code is public, and issues and pull requests are welcome.
+    To get in touch, see the <a href="contact.html">contact page</a>.</p>
+
+  <h2>Why it exists</h2>
+  <p>Shocks, expansion fans and nozzle flow are usually taught from equations and static textbook plots. Seeing the waves form,
+    and seeing a numerical solution sit on top of the exact one, makes them much easier to understand. Euler Lab puts a validated solver
+    one click away: no installation, no licence and no account. Every result can be compared with an exact solution or an experiment,
+    so it can also be used to check hand calculations and plan real runs.</p>
+
+  <h2>Methods</h2>
+  <ul>
+    <li>Explicit, second-order finite-volume solution of the compressible Euler equations on Cartesian grids.</li>
+    <li>MUSCL reconstruction with the minmod limiter, and SSP-RK2 (Shu–Osher) time integration with an adaptive, CFL-limited time step.</li>
+    <li>Four Riemann fluxes, selectable at runtime: HLLC (the default), HLL, Roe with Harten’s entropy fix, and Rusanov.</li>
+    <li>Real gases in SI units: calorically or thermally perfect, with γ(T) from NASA-7 polynomials, and two gases with a transported mass fraction.
+      Composition is frozen (no dissociation).</li>
+    <li>Exact references: the exact Riemann solution for real gases, the exact steady quasi-1D duct flow including the normal-shock position,
+      and classical reflected-shock theory.</li>
+    <li>A turbulent integral boundary layer whose displacement thickness corrects the quasi-1D duct area.</li>
+    <li>Verification by order-of-accuracy studies and the grid convergence index (GCI). Details are on the <a href="validation.html">validation page</a>.</li>
+  </ul>
+
+  <h2>References</h2>
+  <p>The framework follows the structure of Tom-Robin Teschner’s <i>Write Your First CFD Solver</i> (CFD.University, 2024). The methods follow:</p>
+  <ul>
+    <li>E. F. Toro, <i>Riemann Solvers and Numerical Methods for Fluid Dynamics</i>, 3rd ed., Springer, 2009.</li>
+    <li>J. D. Anderson, <i>Modern Compressible Flow</i>, 3rd ed., McGraw-Hill, 2003.</li>
+    <li>A. Harten, “High resolution schemes for hyperbolic conservation laws,” <i>J. Comput. Phys.</i> 49, 1983.</li>
+    <li>C.-W. Shu and S. Osher, “Efficient implementation of essentially non-oscillatory shock-capturing schemes,” <i>J. Comput. Phys.</i> 77, 1988.</li>
+    <li>G. A. Sod, “A survey of several finite difference methods for systems of nonlinear hyperbolic conservation laws,” <i>J. Comput. Phys.</i> 27, 1978.</li>
+    <li>B. J. McBride, S. Gordon and M. A. Reno, <i>Coefficients for Calculating Thermodynamic and Transport Properties of Individual Species</i>, NASA TM-4513, 1993.</li>
+    <li>I. B. Celik et&nbsp;al., “Procedure for estimation and reporting of uncertainty due to discretization in CFD applications,” <i>J. Fluids Eng.</i> 130, 078001, 2008.</li>
+    <li>A. G. Gaydon and I. R. Hurle, <i>The Shock Tube in High-Temperature Chemical Physics</i>, Chapman &amp; Hall, 1963.</li>
+    <li>R. Abgrall, “How to prevent pressure oscillations in multicomponent flow calculations,” <i>J. Comput. Phys.</i> 125, 1996.</li>
+    <li>F. N. Fritsch and R. E. Carlson, “Monotone piecewise cubic interpolation,” <i>SIAM J. Numer. Anal.</i> 17, 1980.</li>
+  </ul>
+  <p>Experimental data: the Sajben transonic diffuser measurements (Bogar, Sajben &amp; Kroutil) from the
+    <a href="https://www.grc.nasa.gov/www/wind/valid/transdif/transdif.html">NPARC Alliance Validation Archive</a>, used unmodified.</p>
+
+  <h2>How it is built</h2>
+  <p>Plain JavaScript with no build step and no dependencies. The solver files have no user-interface code, so the same files run in
+    the browser and in Node, for scripted runs, parameter sweeps and the <a href="validation.html">test suite</a>.
+    The lab pages load React from a CDN for the controls. Simulations run on your own computer: nothing you enter is sent anywhere.</p>
+  <p>The source code is under the MIT licence at <a href="https://github.com/mehdiansari-cfd/cfdsolver">github.com/mehdiansari-cfd/cfdsolver</a>.</p>
+
+  <h2>How to cite</h2>
+  <p>If Euler Lab helps your teaching material or research, please cite it. The repository has a
+    <a href="https://github.com/mehdiansari-cfd/cfdsolver/blob/main/CITATION.cff">CITATION.cff</a> file, and GitHub offers it as APA or BibTeX
+    under “Cite this repository”. For example:</p>
+<pre><code>@software{euler_lab,
+  author = {Ansari, Mehdi},
+  title  = {Euler Lab: a browser-based laboratory for compressible flow},
+  url    = {https://github.com/mehdiansari-cfd/cfdsolver},
+  note   = {MIT licence}
+}</code></pre>
+  <p>Please also cite the textbooks and data sources above for the methods and the experiment.</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

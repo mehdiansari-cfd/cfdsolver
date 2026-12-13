@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use Euler Lab in teaching material or research, please cite it as below."
+type: software
+title: "Euler Lab: a browser-based laboratory for compressible flow"
+abstract: >-
+  A second-order finite-volume solver for the compressible Euler equations that runs
+  in the browser and in Node: 1D shock tubes with real gases and two gases, quasi-1D
+  nozzles with an exact steady reference and a boundary-layer displacement correction,
+  shock-tube facility analysis, order-of-accuracy and GCI verification, and 2D Cartesian
+  flows. Validated against the NPARC Sajben transonic diffuser data.
+authors:
+  - family-names: Ansari
+    given-names: Mehdi
+    alias: mehdiansari-cfd
+repository-code: "https://github.com/mehdiansari-cfd/cfdsolver"
+url: "https://mehdiansari-cfd.github.io/cfdsolver/"
+license: MIT
+keywords:
+  - computational fluid dynamics
+  - compressible flow
+  - Euler equations
+  - Riemann solver
+  - shock tube
+  - nozzle flow
+  - finite volume
+  - gas dynamics
+  - education
