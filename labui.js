@@ -678,6 +678,7 @@
                                    "aria-current": t.id === active ? "page" : undefined }, t.label))),
       h("div", { className: "topbar-right" },
         scheme ? h("span", { className: "scheme" }, scheme) : null,
+        h(AccountButton, { next: active === "2d" ? "index2d.html" : "lab.html#" + active }),
         h("button", { className: "btn icon ghost", onClick: () => setSettingsOpen(true), title: "Settings", "aria-label": "Settings" },
           h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
             h("path", { d: GEAR_PATH }))),
@@ -789,10 +790,80 @@
     return () => { dead = true; if (raf) cancelAnimationFrame(raf); };
   }
 
+  // ---------------- Accounts (Phase 2): UI only, all calls go through EulerAccount (account.js) ----------------
+  const _acct = () => (window.EulerAccount && window.EulerAccount.isEnabled() ? window.EulerAccount : null);
+
+  // { enabled, ready, user }: enabled is false when accounts are off, so callers render nothing.
+  function useAccountUser() {
+    const A = _acct();
+    const [state, setState] = useState({ enabled: !!A, ready: false, user: null });
+    useEffect(() => {
+      if (!A) return undefined;
+      let off = () => {}, dead = false;
+      A.ready().then(() => {
+        if (dead) return;
+        setState({ enabled: true, ready: true, user: A.user() });
+        off = A.onChange(user => setState({ enabled: true, ready: true, user }));
+      }).catch(() => { if (!dead) setState({ enabled: false, ready: true, user: null }); });   // backend down: hide accounts
+      return () => { dead = true; off(); };
+    }, []);
+    return state;
+  }
+
+  // Top-bar link: "Sign in" when signed out, "Projects" when signed in. Nothing while accounts are off.
+  function AccountButton({ next }) {
+    const { enabled, ready, user } = useAccountUser();
+    if (!enabled || !ready) return null;
+    return user
+      ? h("a", { className: "btn ghost account-link", href: "projects.html", title: "Signed in as " + (user.email || "") }, "Projects")
+      : h("a", { className: "btn ghost account-link", href: "login.html?next=" + encodeURIComponent(next || "lab.html") }, "Sign in");
+  }
+
+  const WORKSPACE_LABELS = { shocktube: "Shock tube", nozzle: "Nozzle", facility: "Facility", verify: "Verify", "2d": "2D" };
+
+  // Pick a saved project. onPick(row) receives the full row, including case_json.
+  function CloudCaseDialog({ open, onClose, onPick }) {
+    const [list, setList] = useState(null);
+    const [err, setErr] = useState(null);
+    const [busy, setBusy] = useState(null);
+    useEffect(() => {
+      if (!open) return;
+      setList(null); setErr(null);
+      const A = _acct();
+      if (!A) { setErr("Accounts aren’t available here."); return; }
+      A.listProjects().then(setList).catch(e => setErr(e.message));
+    }, [open]);
+    useEffect(() => {
+      if (!open) return undefined;
+      const onKey = e => { if (e.key === "Escape") onClose(); };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }, [open]);
+    if (!open) return null;
+    const pick = p => {
+      setBusy(p.id);
+      _acct().getProject(p.id).then(row => { setBusy(null); onPick(row); }).catch(e => { setBusy(null); setErr(e.message); });
+    };
+    const when = iso => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    return h("div", { className: "drawer-backdrop", onClick: onClose },
+      h("div", { className: "dialog", role: "dialog", "aria-modal": true, "aria-label": "Open a saved project", onClick: e => e.stopPropagation() },
+        h("button", { className: "btn icon drawer-close", onClick: onClose, "aria-label": "Close" }, "×"),
+        h("h2", null, "Open from cloud"),
+        err ? h("div", { className: "alert" }, err) : null,
+        !list && !err ? h("p", { className: "note" }, "Loading your projects…") : null,
+        list && !list.length ? h("p", { className: "note" }, "No saved projects yet. Use ", h("b", null, "Save to cloud"), " to keep one.") : null,
+        list && list.length ? h("ul", { className: "project-list" },
+          list.map(p => h("li", { key: p.id },
+            h("button", { className: "project-item", onClick: () => pick(p), disabled: !!busy },
+              h("b", null, p.name),                                   // React escapes text: names are never HTML
+              h("span", null, (WORKSPACE_LABELS[p.workspace] || p.workspace) + " · " + when(p.updated_at) + (busy === p.id ? " · opening…" : "")))))) : null,
+        h("p", { className: "note" }, h("a", { href: "projects.html" }, "Manage projects"))));
+  }
+
   window.LabUI = {
     THEME, readTheme, setTheme, currentTheme, themePreference, useThemeVersion, fmt, niceTicks, CMAP, colormap,
     Player, usePlayer, fitCanvas, useCanvas, useSmoothRange, finiteRange, drawPlot, useShortcuts,
     NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, Colorbar, Probe,
-    downloadText, pickTextFile, numericTable, runSliced
+    downloadText, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog
   };
 })();
