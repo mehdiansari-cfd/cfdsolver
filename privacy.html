@@ -10,7 +10,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261213.3">
+<link rel="stylesheet" href="lab.css?v=20261213.4">
 <script src="site.js?v=20261213"></script>
 </head>
 <body>
@@ -20,6 +20,7 @@
     <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
     <nav class="site-nav" aria-label="Site">
       <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
       <a href="validation.html">Validation</a>
       <a href="about.html">About</a>
     </nav>
@@ -87,7 +88,7 @@
   <div class="wrap">
     <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
-      <a href="learn/index.html">Learn</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
     </nav>
   </div>

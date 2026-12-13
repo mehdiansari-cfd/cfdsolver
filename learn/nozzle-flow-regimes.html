@@ -10,7 +10,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="../lab.css?v=20261213.3">
+<link rel="stylesheet" href="../lab.css?v=20261213.4">
 <script src="../site.js?v=20261213"></script>
 </head>
 <body>
@@ -20,6 +20,7 @@
     <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
     <nav class="site-nav" aria-label="Site">
       <a href="index.html" aria-current="page">Learn</a>
+      <a href="../calculators/index.html">Calculators</a>
       <a href="../validation.html">Validation</a>
       <a href="../about.html">About</a>
     </nav>
@@ -113,6 +114,7 @@
 
   <h2>Related</h2>
   <ul class="related">
+    <li><a href="../calculators/isentropic.html">Isentropic flow calculator<span>p/p₀, T/T₀ and A/A* for any Mach number</span></a></li>
     <li><a href="normal-shock.html">The normal shock<span>The jump across the shock in the nozzle</span></a></li>
     <li><a href="../validation.html">Validation: Sajben diffuser<span>The same model against a real experiment</span></a></li>
   </ul>
@@ -124,7 +126,7 @@
   <div class="wrap">
     <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
-      <a href="index.html">Learn</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+      <a href="index.html">Learn</a><a href="../calculators/index.html">Calculators</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
       <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
     </nav>
   </div>
