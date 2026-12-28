@@ -467,6 +467,14 @@
     // },
   },
 
+  "functions": {
+    "ai-assist": {
+      // The function checks the token itself against the auth server, which also turns away
+      // the anon key (a valid JWT, but not a user) and works with any JWT signing-key type.
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
