@@ -656,6 +656,39 @@ check("the prompt carries the rules and the summary; replies drop the model's th
     assert(AICORE.readReply(none).blocked === true, JSON.stringify(none));
 });
 
+const AST = require("./assistant");
+const { runCase: runForAI } = require("./case");
+
+check("the results summary quotes the known answers, holds no fields, and passes the server's checks", () => {
+  const star = AST.idealStar({ rho: 1, u: 0, p: 1 }, { rho: 0.125, u: 0, p: 0.1 }, 1.4, S.exactRiemann);
+  near(star.pStar, 0.30313, 1e-4, "Sod p*"); near(star.uStar, 0.92745, 1e-4, "Sod u*");               // Toro Table 4.2
+  const send = (d, q) => { const r = AST.summarizeResults(d);
+    AICORE.checkRequest({ mode: "explain", question: q || "", case_json: AST.compactCase(d.case), results_summary: r }); return r; };
+
+  const tube = runForAI(Object.assign(JSON.parse(JSON.stringify(require("./cases/sod.json"))), { numerics: { N: 100, cfl: 0.4, flux: "HLLC" } }));
+  const t = send({ case: tube.case, sol: tube.final, exact: tube.exact, riemann: star, t: tube.t, tEnd: tube.case.tEnd });
+  assert(t.exactRiemann.leftWave.kind === "rarefaction" && t.exactRiemann.rightWave.kind === "shock" && t.time.finished === "yes", JSON.stringify(t));
+  near(t.exactRiemann.rightWave.shockMach, 1.6556, 1e-3, "Sod shock Mach number");
+
+  const noz = runForAI({ kind: "nozzle", gas: { gamma: 1.4 }, geometry: { type: "CD", AR: 2, L: 1 }, p0: 1, T0: 1, pb: 0.75, numerics: { N: 60 }, tEnd: 2 });
+  const n = send({ case: noz.case, sol: noz.final, exact: noz.exact, t: 1, tEnd: 2, viscous: { regime: "shock", xShock: 0.7, reliable: false } });
+  assert(n.exactQuasi1D.regime === "shock" && n.time.finished === "no" && n.warnings.length === 3, JSON.stringify(n));
+
+  const fac = runForAI({ kind: "facility", driver: "He", driven: "Ar", p4: 5e6, T4: 300, p1: 1e3, T1: 300, L4: 3, L1: 6 });
+  const f = send({ case: fac.case, analysis: fac.analysis, t: 0, tEnd: 1 });
+  near(f.analysis.state5.T, fac.summary.T5, 1e-3, "T5");
+  assert(fac.summary.T5 > 2500 && /dissociate/.test(JSON.stringify(f.warnings)), "warning above 2500 K, T5 = " + fac.summary.T5);
+});
+
+check("long area tables are thinned, and the chat history starts on a user turn", () => {
+  const x = Array.from({ length: 500 }, (_, i) => i), c = { kind: "nozzle", geometry: { type: "table", x, A: x.map(v => v + 1) }, output: { times: [1] } };
+  const k = AST.compactCase(c);
+  assert(k.geometry.x.length === 60 && k.geometry.x[0] === 0 && k.geometry.x[59] === 499 && k.geometry.A[59] === 500 && !k.output && c.geometry.x.length === 500);
+  const msgs = Array.from({ length: 9 }, (_, i) => ({ role: i % 2 ? "model" : "user", text: "m".repeat(5000) }));
+  const h = AST.historyFor(msgs);
+  assert(h[0].role === "user" && h.length === 5 && h[0].text.length === AICORE.HISTORY_TEXT_MAX);
+});
+
 // ---- summary ---------------------------------------------------------------
 
 console.log("");

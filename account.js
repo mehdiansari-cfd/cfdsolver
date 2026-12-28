@@ -11,6 +11,7 @@
      isEnabled()                       accounts configured and usable here
      ready()                           -> Promise<client>; loads the library once
      user(), onChange(cb)              current user / subscribe to sign-in changes
+     accessToken()                     the user's token, for assistant.js only
      sendMagicLink(email, { ageConfirmed, next })
      signOut()
      profile(), updateProfile(fields)  display_name, role, training_opt_in
@@ -127,6 +128,14 @@
     return c;
   }
 
+  // The signed-in user's token, for assistant.js. supabase-js refreshes it when it is about to expire.
+  async function accessToken() {
+    const c = await ready();
+    const { session } = _unwrap(await c.auth.getSession());
+    if (!session) throw new Error("Please sign in first.");
+    return session.access_token;
+  }
+
   function user() { return currentUser; }
   function onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); }
 
@@ -191,7 +200,7 @@
     await c.auth.signOut({ scope: "local" });   // the session no longer exists on the server
   }
 
-  root.EulerAccount = Object.assign({ isEnabled, ready, user, onChange, sendMagicLink, signOut, profile, updateProfile,
+  root.EulerAccount = Object.assign({ isEnabled, ready, user, accessToken, onChange, sendMagicLink, signOut, profile, updateProfile,
                                       listProjects, getProject, saveProject, renameProject, deleteProject,
                                       exportData, deleteAccount }, api);
 })(typeof globalThis !== "undefined" ? globalThis : this);
