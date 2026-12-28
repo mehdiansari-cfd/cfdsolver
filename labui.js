@@ -871,10 +871,32 @@
     { value: "tutor", label: "Tutor", hint: "Get hints and questions that help you work it out yourself. The tutor won’t give the final number.", placeholder: "What are you working on?" },
   ];
 
+  // "Bring your own key": the key stays in this browser (assistant.js).
+  function OwnKeyForm({ onDone }) {
+    const [key, setKey] = useState("");
+    const [age, setAge] = useState(false);
+    const [err, setErr] = useState(null);
+    const save = e => {
+      e.preventDefault();
+      try { _ai().setOwnKey(key, { ageConfirmed: age }); onDone(); } catch (e2) { setErr(e2.message); }
+    };
+    return h("form", { className: "own-key", onSubmit: save },
+      h("b", null, "Use your own Gemini key"),
+      h("p", { className: "note" }, "The key is stored in this browser only and sent only to Google, never to us. Don’t do this on a shared computer. On Google’s free tier, Google may use your questions to improve its products, and people may read them."),
+      h("input", { type: "password", autoComplete: "off", spellCheck: false, value: key, placeholder: "Gemini API key", "aria-label": "Gemini API key", onChange: e => setKey(e.target.value) }),
+      h("label", null, h("input", { type: "checkbox", checked: age, onChange: e => setAge(e.target.checked) }), h("span", null, "I am 18 or older")),
+      err ? h("div", { className: "alert" }, err) : null,
+      h("div", { className: "own-key-actions" },
+        h("button", { type: "submit", className: "btn btn-primary", disabled: !key.trim() }, "Save key"),
+        h("button", { type: "button", className: "btn", onClick: onDone }, "Cancel")));
+  }
+
   // Side panel beside the results. getContext() returns what the workspace shows now (see summarizeResults), or null.
   // onLoadCase(case) loads a validated case from "Set up"; it runs only when the user presses the button.
   function AssistantPanel({ open, onClose, getContext, onLoadCase, next }) {
-    const { ready, user } = useAccountUser();
+    const { enabled, ready, user } = useAccountUser();
+    const [ownKey, setOwnKey] = useState(() => !!_ai() && _ai().hasOwnKey());
+    const [keyForm, setKeyForm] = useState(false);
     const [mode, setMode] = useState("explain");
     const [chats, setChats] = useState({});                // per mode: { role: "user" | "model", text, truncated, setup }
     const [text, setText] = useState("");
@@ -923,10 +945,13 @@
         h("h2", null, "Ask AI"),
         messages.length ? h("button", { className: "btn ghost", onClick: () => { patch(() => []); setErr(null); }, disabled: busy }, "New chat") : null,
         h("button", { className: "btn icon ghost", onClick: onClose, "aria-label": "Close" }, "×")),
-      !ready ? h("p", { className: "note" }, "Loading…")
-      : !user ? h("div", { className: "assistant-log" },
-          h("p", null, "Sign in to ask questions about your runs. The assistant is for accounts of people aged 18 or older."),
-          h("a", { className: "btn", href: "login.html?next=" + encodeURIComponent(next || "lab.html") }, "Sign in"))
+      keyForm ? h("div", { className: "assistant-log" }, h(OwnKeyForm, { onDone: () => { setOwnKey(_ai().hasOwnKey()); setKeyForm(false); setErr(null); } }))
+      : enabled && !ready && !ownKey ? h("p", { className: "note" }, "Loading…")
+      : !user && !ownKey ? h("div", { className: "assistant-log" },
+          h("p", null, enabled ? "Sign in to ask questions about your runs, or use your own Gemini key. The assistant is for people aged 18 or older."
+                               : "Add your own Gemini key to ask questions about your runs. The assistant is for people aged 18 or older."),
+          enabled ? h("a", { className: "btn", href: "login.html?next=" + encodeURIComponent(next || "lab.html") }, "Sign in") : null,
+          h("button", { className: "btn", onClick: () => setKeyForm(true) }, "Use my own key"))
       : h(React.Fragment, null,
           h("div", { className: "assistant-modes" }, h(Segmented, { value: mode, onChange: switchMode, options: AI_MODES, label: "Assistant mode" })),
           h("div", { className: "assistant-log", "aria-live": "polite" },
@@ -944,7 +969,9 @@
             h("button", { type: "submit", className: "btn btn-primary", disabled: busy || !text.trim() }, "Send"),
             h("p", { className: "note" }, "Answers can be wrong; check them against the plots. Your question, this setup and a short summary of the results go to Google’s Gemini, so leave out anything confidential. ",
               h("a", { href: "privacy.html" }, "Privacy"),
-              usage ? " · " + usage.used + " of " + usage.limit + " used today" : ""))));
+              ownKey ? " · Using your own key, kept in this browser. " : usage ? " · " + usage.used + " of " + usage.limit + " used today · " : " · ",
+              ownKey ? h("button", { type: "button", className: "linklike", onClick: () => { _ai().clearOwnKey(); setOwnKey(false); } }, "Remove key")
+                     : h("button", { type: "button", className: "linklike", onClick: () => setKeyForm(true) }, "Use my own key")))));
   }
 
   window.LabUI = {

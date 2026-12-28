@@ -20,7 +20,6 @@ import "./core.js";
 // deno-lint-ignore no-explicit-any
 const core = (globalThis as any).EulerAICore;
 
-const DEFAULT_MODEL = "gemini-3.8-flash";
 const DEFAULT_LIMIT = 20;
 const BODY_MAX = 64_000;            // characters
 const GEMINI_TIMEOUT_MS = 60_000;
@@ -68,7 +67,7 @@ async function rpc(name: string, args: unknown) {
 
 async function askGemini(body: unknown): Promise<unknown> {
   const base = env("GEMINI_BASE_URL") || "https://generativelanguage.googleapis.com";
-  const model = env("GEMINI_MODEL") || DEFAULT_MODEL;
+  const model = env("GEMINI_MODEL") || core.DEFAULT_MODEL;
   const res = await fetch(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": env("GEMINI_API_KEY"), "Content-Type": "application/json" },

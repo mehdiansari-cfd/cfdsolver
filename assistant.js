@@ -1,13 +1,17 @@
 /* ============================================================
    assistant.js: the browser side of the AI assistant (PRODUCT-PLAN.md Phase 3).
 
-   The ONLY file that calls the ai-assist Edge Function. It does nothing
-   until someone asks a question, and only when AI_ENABLED is on in config.js.
-   With it off, the backend down, or the page opened over file://, the lab
-   works exactly as without it.
+   The ONLY browser file that calls the AI. It does nothing until someone asks
+   a question, and only when AI_ENABLED is on in config.js. With it off, the
+   backend down, or the page opened over file://, the lab works exactly as
+   without it. Two routes:
+     - signed in: the ai-assist Edge Function, with our key and a daily limit;
+     - own key:   the user's Gemini key, kept in this browser's local storage and
+                  sent only to Google. It never reaches our server.
 
    Browser global: EulerAssistant.
      isEnabled()                                switched on and usable here
+     hasOwnKey(), setOwnKey(key, { ageConfirmed }), clearOwnKey()
      ask({ mode, question, messages, context }) -> Promise<{ text, truncated, used, limit }>
 
    Pure helpers (also exported for Node; test.js checks them):
@@ -268,9 +272,41 @@
 
   // ---------- browser side ----------
   const cfg = root.EULERLAB_CONFIG || {};
+  const KEY_STORE = "eulerlab-gemini-key", KEY_SHAPE = /^[A-Za-z0-9._-]{20,300}$/;
+  const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/";   // also in _headers (connect-src)
 
   function isEnabled() {
-    return !!(cfg.AI_ENABLED && core && root.EulerAccount && root.EulerAccount.isEnabled());
+    return !!(cfg.AI_ENABLED && core) && location.protocol !== "file:";
+  }
+
+  // ---------- own key ----------
+  function _key() { try { return localStorage.getItem(KEY_STORE); } catch (e) { return null; } }
+  function hasOwnKey() { return !!_key(); }
+  function setOwnKey(key, opts) {
+    const k = String(key || "").trim();
+    if (!KEY_SHAPE.test(k)) throw new Error("That doesn’t look like a Gemini API key.");
+    if (!(opts && opts.ageConfirmed)) throw new Error("Please confirm that you are 18 or older.");   // Google's terms for the API
+    try { localStorage.setItem(KEY_STORE, k); } catch (e) { throw new Error("This browser doesn’t allow the site to store the key."); }
+  }
+  function clearOwnKey() { try { localStorage.removeItem(KEY_STORE); } catch (e) { /* nothing stored */ } }
+
+  async function _askGoogle(req) {
+    let res, data = null;
+    try {
+      res = await fetch(GEMINI_URL + core.DEFAULT_MODEL + ":generateContent", {
+        method: "POST", signal: AbortSignal.timeout(TIMEOUT_MS), referrerPolicy: "no-referrer", body: JSON.stringify(core.geminiBody(req)),
+        headers: { "x-goog-api-key": _key(), "Content-Type": "application/json" },
+      });
+      data = await res.json().catch(() => null);
+    } catch (e) {
+      throw new Error("Couldn’t reach Google’s Gemini service. Please try again in a minute.");
+    }
+    if (res.status === 429) throw new Error("Google says your key has reached its limit. Check your plan, or try again later.");
+    if (res.status === 400 || res.status === 401 || res.status === 403) throw new Error("Google refused the request (status " + res.status + "). Check that your key is valid and allowed to use the Gemini API.");
+    if (!res.ok) throw new Error("Google’s Gemini service didn’t answer (status " + res.status + "). Please try again in a minute.");
+    const out = core.readReply(data);
+    if (out.blocked) throw new Error("The AI service gave no answer to this question. Try wording it differently.");
+    return out;
   }
 
   async function ask({ mode, question, messages, context }) {
@@ -280,6 +316,8 @@
       case_json: context ? compactCase(context.case) : null,
       results_summary: context && context.sol ? summarizeResults(context) : null,
     });
+    if (hasOwnKey()) return _askGoogle(req);
+    if (!(root.EulerAccount && root.EulerAccount.isEnabled())) throw new Error("Add your own Gemini key to use the assistant here.");
     const token = await root.EulerAccount.accessToken();
     let res, data;
     try {
@@ -295,5 +333,5 @@
     return data;
   }
 
-  root.EulerAssistant = Object.assign({ isEnabled, ask }, api);
+  root.EulerAssistant = Object.assign({ isEnabled, ask, hasOwnKey, setOwnKey, clearOwnKey }, api);
 })(typeof globalThis !== "undefined" ? globalThis : this);
