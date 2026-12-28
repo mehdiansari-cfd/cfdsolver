@@ -13,6 +13,7 @@
    Pure helpers (also exported for Node; test.js checks them):
      summarizeResults(d)   a short, scalar-only summary of a run: the only results ever sent
      idealStar(...)        p*, u* of the ideal-gas exact Riemann solution
+     caseFromReply(text)   "set up" reply -> validated case; describeCase(c) previews it
      compactCase(c)        the case without output settings; long area tables thinned
      historyFor(messages)  the last few turns, in the shape core.js accepts
 
@@ -145,7 +146,123 @@
     return h;
   }
 
-  const api = { summarizeResults, idealStar, compactCase, historyFor };
+  // ---------- set up: AI reply -> validated case ----------
+  // An AI-written case is untrusted input. normalizeCase checks its structure; this adds physical
+  // ranges and run-time limits, and copies known fields only.
+  const GAS_MODELS = ["thermally-perfect", "calorically-perfect"], FLUX_NAMES = ["HLLC", "HLL", "Roe", "Rusanov"];
+  const LIMITS = { N: [50, 1000], cfl: [0.05, 0.5], L: [1e-3, 100], T: [100, 5000], p: [1, 1e9], u: [-5000, 5000],
+                   ndPositive: [1e-6, 1e6], ndU: [-100, 100], gamma: [1.05, 1.67], AR: [1, 100], Athroat: [1e-8, 10] };
+  const MAX_CROSSINGS = 300;        // longest run: tEnd in domain lengths over a sound speed
+  const NAME_MAX = 80, NOTE_MAX = 1500, SOLVE_ITERS = 40;
+
+  function _dep(name, file) {       // a math-layer function: a global in the browser, a module in Node
+    if (typeof root[name] !== "undefined") return root[name];
+    return typeof require === "function" ? require(file)[name] : undefined;
+  }
+  function _in(v, lim, what) {
+    if (typeof v !== "number" || !(v >= lim[0] && v <= lim[1])) throw new Error(what + " is outside the range the lab accepts (" + lim[0] + " to " + lim[1] + ").");
+    return v;
+  }
+  function _of(v, list, dflt, what) {
+    if (v == null) return dflt;
+    if (!list.includes(v)) throw new Error("Unknown " + what + ".");
+    return v;
+  }
+  // GASES is a top-level const in gas.js: visible by name to other scripts, but not a property of window.
+  const _gasNames = () => Object.keys(typeof GASES !== "undefined" ? GASES : require("./gas").GASES);
+
+  function checkedCase(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("The case is not an object.");
+    const c = _dep("normalizeCase", "./case")(input), o = { kind: c.kind, name: String(c.name).slice(0, NAME_MAX) };
+    const numerics = { N: Math.round(_in(c.numerics.N, LIMITS.N, "The number of cells")), cfl: _in(c.numerics.cfl, LIMITS.cfl, "CFL"),
+                       flux: _of(c.numerics.flux, FLUX_NAMES, "HLLC", "flux") };
+    const gasOf = g => {
+      const spec = typeof g === "string" ? { name: g } : g || {};
+      if (typeof spec.gamma === "number") return { gamma: _in(spec.gamma, LIMITS.gamma, "γ") };
+      return { name: _of(spec.name, _gasNames(), undefined, "gas"), model: _of(spec.model || c.thermo, GAS_MODELS, GAS_MODELS[0], "gas model") };
+    };
+    const duration = (t, L, a) => { if (!(t > 0) || t * a / L > MAX_CROSSINGS) throw new Error("The end time doesn’t suit this setup."); return t; };
+    const soundSI = T => 20 * Math.sqrt(T);                  // m/s, air; only sizes the run-time limit
+
+    if (c.kind === "shocktube") {
+      const two = !!c.gasLeft;
+      if (two) { o.gasLeft = gasOf(c.gasLeft); o.gasRight = gasOf(c.gasRight); } else o.gas = gasOf(c.gas);
+      const nd = !two && "gamma" in o.gas;
+      const state = (s, side) => nd
+        ? { rho: _in(s.rho, LIMITS.ndPositive, "Density " + side), u: _in(s.u, LIMITS.ndU, "Velocity " + side), p: _in(s.p, LIMITS.ndPositive, "Pressure " + side) }
+        : { p: _in(s.p, LIMITS.p, "Pressure " + side), T: _in(s.T, LIMITS.T, "Temperature " + side), u: _in(s.u, LIMITS.u, "Velocity " + side) };
+      o.left = state(c.left, "(left)"); o.right = state(c.right, "(right)");
+      o.L = _in(c.L, LIMITS.L, "The tube length");
+      if (!(c.diaphragm > 0 && c.diaphragm < o.L)) throw new Error("The diaphragm is not inside the tube.");
+      o.diaphragm = c.diaphragm; o.bc = _of(c.bc, ["transmissive", "reflective", "periodic"], "transmissive", "boundary condition");
+      const a = nd ? Math.max(...[o.left, o.right].map(s => Math.sqrt(o.gas.gamma * s.p / s.rho))) : soundSI(Math.max(o.left.T, o.right.T));
+      o.numerics = numerics; o.tEnd = duration(c.tEnd, o.L, a);
+    } else if (c.kind === "nozzle") {
+      o.gas = gasOf(c.gas);
+      const nd = "gamma" in o.gas, g = c.geometry;
+      o.geometry = { type: _of(g.type, ["CD", "convergent", "divergent"], "CD", "nozzle type"), AR: _in(g.AR, LIMITS.AR, "The area ratio"), L: _in(g.L, LIMITS.L, "The nozzle length"),
+                     Athroat: nd ? 1 : _in(g.Athroat == null ? 1e-3 : g.Athroat, LIMITS.Athroat, "The throat area") };
+      o.p0 = _in(c.p0, nd ? LIMITS.ndPositive : LIMITS.p, "Reservoir pressure"); o.T0 = _in(c.T0, nd ? LIMITS.ndPositive : LIMITS.T, "Reservoir temperature");
+      if (!(c.pb > 0 && c.pb <= o.p0)) throw new Error("The back pressure must be above zero and at most the reservoir pressure.");
+      o.pb = c.pb; o.numerics = numerics; o.tEnd = duration(c.tEnd, o.geometry.L, nd ? Math.sqrt(o.gas.gamma * o.T0) : soundSI(o.T0));
+    } else {
+      o.driver = _of(c.driver, _gasNames(), undefined, "driver gas"); o.driven = _of(c.driven, _gasNames(), undefined, "driven gas");
+      if (!o.driver || !o.driven) throw new Error("The driver or driven gas is missing.");
+      o.thermo = _of(c.thermo, GAS_MODELS, GAS_MODELS[0], "gas model");
+      for (const k of ["p4", "p1"]) o[k] = _in(c[k], LIMITS.p, k);
+      for (const k of ["T4", "T1"]) o[k] = _in(c[k], LIMITS.T, k);
+      for (const k of ["L4", "L1"]) o[k] = _in(c[k], LIMITS.L, k);
+      if (!(o.p4 > o.p1)) throw new Error("The driver pressure p4 must be above the driven pressure p1.");
+      o.simulate = true; o.numerics = Object.assign(numerics, { N: c.numerics.N === 400 ? 600 : numerics.N });
+    }
+    return _dep("normalizeCase", "./case")(o);
+  }
+
+  // Solve p4 for a wanted T5 or incident Ms with the lab's own analysis; the model's p4 is only a guess.
+  function _solveTarget(c, targets) {
+    const t = targets && typeof targets === "object" ? targets : {};
+    const key = typeof t.T5 === "number" ? "T5" : typeof t.Ms === "number" ? "Ms" : null;
+    if (c.kind !== "facility" || !key) return null;
+    const analysis = _dep("facilityAnalysis", "./facility"), want = t[key];
+    const value = p4 => { const a = analysis(Object.assign({}, c, { p4 })); return key === "T5" ? a.states[5].T : a.Ms; };
+    let lo = c.p1 * 1.05, hi = LIMITS.p[1];
+    if (!(value(lo) < want && value(hi) > want)) throw new Error("This driver gas can’t reach " + key + " = " + num(want) + " from p1 = " + num(c.p1) + " Pa. Try helium or hydrogen, or a hotter driver.");
+    for (let k = 0; k < SOLVE_ITERS; k++) { const mid = Math.sqrt(lo * hi); if (value(mid) < want) lo = mid; else hi = mid; }
+    c.p4 = Number(Math.sqrt(lo * hi).toPrecision(4));
+    return key + " = " + num(value(c.p4)) + (key === "T5" ? " K" : "") + " needs p4 = " + num(c.p4 / 1000) + " kPa (solved by the lab).";
+  }
+
+  // Reply text of mode "setup" -> { case | null, note, solved | null }. Throws a readable message.
+  function caseFromReply(text) {
+    let r;
+    try { r = JSON.parse(String(text).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "")); } catch (e) { r = null; }
+    if (!r || typeof r !== "object" || Array.isArray(r)) throw new Error("The assistant’s setup couldn’t be read. Please try again.");
+    const note = typeof r.note === "string" ? r.note.slice(0, NOTE_MAX) : "";
+    if (r.case == null) return { case: null, solved: null, note: note || "This can’t be set up in the lab. Try describing it another way." };
+    try {
+      const c = checkedCase(r.case);
+      return { case: c, solved: _solveTarget(c, r.targets), note };
+    } catch (e) {
+      throw new Error("The assistant’s setup wasn’t valid, so it wasn’t loaded. " + e.message);
+    }
+  }
+
+  // One line per important value, for the preview shown before a case is loaded.
+  function describeCase(c) {
+    const kPa = p => num(p / 1000) + " kPa", gas = g => (typeof g.gamma === "number" ? "γ = " + g.gamma : g.name);
+    if (c.kind === "facility") return ["Driver " + c.driver + ": " + kPa(c.p4) + ", " + num(c.T4) + " K, " + num(c.L4) + " m",
+                                       "Driven " + c.driven + ": " + kPa(c.p1) + ", " + num(c.T1) + " K, " + num(c.L1) + " m"];
+    if (c.kind === "nozzle") {
+      const nd = "gamma" in c.gas;
+      return [gas(c.gas) + ", " + c.geometry.type + ", area ratio " + num(c.geometry.AR) + ", L = " + num(c.geometry.L) + (nd ? "" : " m"),
+              nd ? "p₀ = " + num(c.p0) + ", T₀ = " + num(c.T0) + ", p_b = " + num(c.pb) : "p₀ = " + kPa(c.p0) + ", T₀ = " + num(c.T0) + " K, p_b = " + kPa(c.pb)];
+    }
+    const side = (s, g) => (s.rho != null ? "ρ = " + num(s.rho) + ", u = " + num(s.u) + ", p = " + num(s.p) : gas(g) + ", " + kPa(s.p) + ", " + num(s.T) + " K" + (s.u ? ", " + num(s.u) + " m/s" : ""));
+    return ["Left: " + side(c.left, c.gasLeft || c.gas), "Right: " + side(c.right, c.gasRight || c.gas),
+            "L = " + num(c.L) + (c.left.rho != null ? "" : " m") + ", end time " + num(c.tEnd) + (c.left.rho != null ? "" : " s")];
+  }
+
+  const api = { caseFromReply, checkedCase, describeCase, summarizeResults, idealStar, compactCase, historyFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
 
