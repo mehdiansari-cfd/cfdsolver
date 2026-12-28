@@ -117,6 +117,10 @@ const fn = "/functions/v1/ai-assist";
     const blocked = await ask(A, Object.assign({}, ASK, { question: "[blocked]" }));
     check("a blocked prompt gives a readable message", blocked.status === 422 && blocked.data.error === "blocked", JSON.stringify(blocked.data));
 
+    const setup = await ask(A, { mode: "setup", question: "He into Ar at 5 kPa, T5 = 1500 K" }), tutor = await ask(A, { mode: "tutor", question: "What is Ms?" });
+    const kase = setup.status === 200 ? require(path.join(ROOT, "assistant.js")).caseFromReply(setup.data.text) : {};
+    check("setup returns a case the lab accepts, and tutor answers", !!kase.case && kase.case.kind === "facility" && tutor.status === 200, JSON.stringify(setup.data).slice(0, 200));
+
     // Two slots left, six requests at once.
     await admin("PATCH", "/rest/v1/ai_usage?user_id=eq." + A.id, { count: LIMIT - 2 });
     const burst = await Promise.all(Array.from({ length: 6 }, () => ask(A)));

@@ -22,7 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261228">
+<link rel="stylesheet" href="lab.css?v=20261228.2">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -39,7 +39,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20261228"></script>
+<script src="labui.js?v=20261228.2"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -51,8 +51,8 @@
 <script src="caselink.js?v=20261213"></script>
 <script src="config.js?v=20261213"></script>
 <script src="account.js?v=20261228"></script>
-<script src="supabase/functions/ai-assist/core.js?v=20261228"></script>
-<script src="assistant.js?v=20261228"></script>
+<script src="supabase/functions/ai-assist/core.js?v=20261228.2"></script>
+<script src="assistant.js?v=20261228.2"></script>
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -1825,6 +1825,10 @@ function App() {
       {!loadErr && notice && <div className="alert toast notice" role="status" onClick={() => setNotice(null)}>{notice}</div>}
       <CloudCaseDialog open={cloudOpen} onClose={() => setCloudOpen(false)} onPick={openFromCloud} />
       <AssistantPanel open={askOpen && mode !== "verify"} onClose={() => setAskOpen(false)} next={"lab.html#" + mode}
+                      onLoadCase={c => { try {
+                        openCase(c); setNotice("Loaded “" + c.name + "”.");
+                        if (window.matchMedia("(max-width: 860px)").matches) setAskOpen(false);   // full screen on phones: show the lab
+                      } catch (e) { setLoadErr("Could not load the setup: " + e.message); } }}
                       getContext={() => (aiContext.current ? aiContext.current() : null)} />
       {mode === "nozzle" ? <NozzleApp {...props("nozzle")} />
         : mode === "facility" ? <FacilityApp {...props("facility")} />

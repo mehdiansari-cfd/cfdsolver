@@ -15,6 +15,13 @@ http.createServer((req, res) => {
     const text = JSON.stringify(body.contents || "");
     if (text.includes("[down]")) return send(503, { error: { message: "secret detail" } });
     if (text.includes("[blocked]")) return send(200, { promptFeedback: { blockReason: "SAFETY" } });
+    if (body.generationConfig && body.generationConfig.responseMimeType === "application/json") {
+      // [bad] = a setup the browser must refuse
+      const setup = text.includes("[bad]") ? { case: { kind: "facility", driver: "He", driven: "Ar", p4: -1, T4: 300, p1: 5e3, T1: 300, L4: 3, L1: 6 }, note: "x" }
+        : { case: { kind: "facility", name: "He to Ar", driver: "He", driven: "Ar", p4: 1e6, T4: 300, p1: 5e3, T1: 300, L4: 3, L1: 6 },
+            targets: { T5: 1500 }, note: "FAKE REPLY: assumed room temperature and a 3 m driver." };
+      return send(200, { candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(setup) }] } }] });
+    }
     send(200, { candidates: [{ finishReason: "STOP", content: { parts: [
       { text: "hidden thinking", thought: true }, { text: "FAKE REPLY: a shock runs right." }] } }] });
   });

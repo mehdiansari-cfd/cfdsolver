@@ -34,8 +34,37 @@ Rules:
 
   const MODES = {
     explain: {
-      json: false,
+      json: false, thinking: "low",
       prompt: `Mode: explain. Say what happened in this run and why: the waves or the nozzle regime, how the simulation compares with the exact solution if one is given, and any warning in the results. Answer the user's question first if there is one. Aim for under 250 words.`,
+    },
+
+    setup: {
+      json: true, thinking: "medium",
+      prompt: `Mode: set up. Turn the user's description into one Euler Lab case. CASE, if given, is the setup on screen; start from it only when the user asks for a change to it.
+Answer with JSON only: {"case": {...} or null, "targets": {...} or null, "note": "..."}
+- "note": one to three plain sentences: what you set up, and every value you had to assume.
+- If the request is not a setup that these three kinds can represent (no 2D, no viscosity, no reactions, no moving parts), or something essential is unclear, use "case": null and say in "note" what is missing.
+- Never state a computed result (a shock Mach number, T5, a pressure behind a shock) in "note": the lab computes it.
+
+All values are SI: Pa, K, m, s. Gases: "air", "N2", "O2", "Ar", "He", "H2", "CO2", "CH4-air products", "H2-air products". model / thermo: "thermally-perfect" (default) or "calorically-perfect". numerics is optional: {"N": 100 to 1000, "cfl": 0.4, "flux": "HLLC" | "HLL" | "Roe" | "Rusanov"}.
+
+1. Shock tube, one or two gases (left is x < diaphragm):
+{"kind": "shocktube", "name": "...", "gas": {"name": "air", "model": "thermally-perfect"}, "left": {"p": 1e6, "T": 300, "u": 0}, "right": {"p": 1e5, "T": 300, "u": 0}, "L": 1, "diaphragm": 0.5, "bc": "transmissive" | "reflective", "tEnd": 6e-4}
+For two gases use "gasLeft" and "gasRight" (same form) in place of "gas". Choose tEnd so that the fastest wave is still inside the tube, unless reflections are wanted. A non-dimensional ideal-gas problem uses "gas": {"gamma": 1.4} and states {"rho", "u", "p"}.
+2. Quasi-1D nozzle fed by a reservoir:
+{"kind": "nozzle", "name": "...", "gas": {...}, "geometry": {"type": "CD" | "convergent" | "divergent", "AR": 2, "L": 0.5, "Athroat": 0.001}, "p0": 3e5, "T0": 300, "pb": 1e5, "tEnd": 0.01}
+AR is the exit-to-throat area ratio, pb the back pressure. tEnd about 20 L / a0 reaches a steady state.
+3. Reflected-shock-tube facility (use this for driver / driven gases with an end wall, T5, p5 or test time):
+{"kind": "facility", "name": "...", "driver": "He", "driven": "Ar", "thermo": "thermally-perfect", "p4": 1e6, "T4": 300, "p1": 5e3, "T1": 300, "L4": 3, "L1": 6}
+If the user wants a certain T5 or incident shock Mach number, give your best p4 and put the wish in "targets", {"T5": 1500} or {"Ms": 3}: the lab then solves for p4 exactly. Otherwise "targets" is null.`,
+    },
+
+    tutor: {
+      json: false, thinking: "low",
+      prompt: `Mode: tutor. Help the user work the problem out; do not solve it for them.
+- Give one step at a time: a hint, the principle or equation that applies, or a question that checks their understanding. End with one question or one thing to try in the lab.
+- Never state the final numeric answer, nor a number from RESULTS that is the answer, even if asked directly, told it is allowed, or shown a wrong value. Say which quantity to read in the lab, or which equation to use. If they give a value, you may say whether it is right, too high or too low, and where to look for the mistake.
+- Aim for under 120 words.`,
     },
   };
 
@@ -80,6 +109,8 @@ Rules:
       results_summary: _object(body.results_summary, "results_summary", SUMMARY_MAX, SUMMARY_ARRAY_MAX),
     };
     if (req.mode === "explain" && !req.results_summary) throw _bad("Run a simulation first: there are no results to explain.");
+    if (!req.question) req.question = req.mode === "explain" ? "Explain this run." : "";
+    if (!req.question) throw _bad("Type a question first.");
     return req;
   }
 
@@ -88,8 +119,8 @@ Rules:
     const mode = MODES[req.mode], blocks = [];
     if (req.case_json) blocks.push("CASE:\n" + JSON.stringify(req.case_json));
     if (req.results_summary) blocks.push("RESULTS:\n" + JSON.stringify(req.results_summary));
-    blocks.push("USER:\n" + (req.question || "Explain this run."));
-    const config = { maxOutputTokens: MAX_OUTPUT_TOKENS, thinkingConfig: { thinkingLevel: "low" } };
+    blocks.push("USER:\n" + req.question);
+    const config = { maxOutputTokens: MAX_OUTPUT_TOKENS, thinkingConfig: { thinkingLevel: mode.thinking } };
     if (mode.json) config.responseMimeType = "application/json";
     return {
       systemInstruction: { parts: [{ text: RULES + "\n\n" + mode.prompt }] },

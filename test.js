@@ -689,6 +689,35 @@ check("long area tables are thinned, and the chat history starts on a user turn"
   assert(h[0].role === "user" && h.length === 5 && h[0].text.length === AICORE.HISTORY_TEXT_MAX);
 });
 
+check("an AI-written case is loaded only if it is well formed, in range and known field by known field", () => {
+  const fac = { kind: "facility", name: "He to Ar", driver: "He", driven: "Ar", p4: 1e6, T4: 300, p1: 5e3, T1: 300, L4: 3, L1: 6 };
+  const tube = { kind: "shocktube", gas: "air", left: { p: 1e6, T: 300, u: 0 }, right: { p: 1e5, T: 300, u: 0 }, L: 1, diaphragm: 0.5, tEnd: 6e-4 };
+  const noz = { kind: "nozzle", gas: { name: "air" }, geometry: { type: "CD", AR: 2, L: 0.5 }, p0: 3e5, T0: 300, pb: 1e5, tEnd: 0.01 };
+  const reply = (c, extra) => JSON.stringify(Object.assign({ case: c, targets: null, note: "n" }, extra));
+  const w = (o, extra) => Object.assign({}, o, extra);
+
+  for (const c of [fac, tube, noz, w(tube, { gas: undefined, gasLeft: { name: "He" }, gasRight: { name: "air" } }), JSON.parse(JSON.stringify(require("./cases/sod.json")))]) {
+    const got = AST.caseFromReply("```json\n" + reply(c) + "\n```").case;
+    assert(got.kind === c.kind && AST.describeCase(got).length >= 2 && !/undefined|null|NaN/.test(AST.describeCase(got).join()), JSON.stringify(got));
+  }
+  const extra = AST.caseFromReply(reply(w(tube, { evil: 1, output: { times: [1] } }))).case;
+  assert(!("evil" in extra) && !extra.output.times, "unknown fields are dropped");
+  assert(AST.caseFromReply(reply(null)).case === null && AST.caseFromReply(reply(null)).note === "n");
+
+  // "I want T5 = 1500 K": the lab solves for p4, not the model
+  const t = AST.caseFromReply(reply(fac, { targets: { T5: 1500 } }));
+  near(require("./facility").facilityAnalysis(t.case).states[5].T, 1500, 1e-3, "T5 at the solved p4");
+  assert(/^T5 = 1500 K needs p4 = /.test(t.solved), t.solved);
+  assert.throws(() => AST.caseFromReply(reply(w(fac, { driver: "CO2" }), { targets: { T5: 90000 } })), /can.t reach/);
+
+  for (const bad of ["", "null", "[]", "sorry", reply([]), reply({ kind: "warp-drive" }), reply(w(fac, { p4: -1 })), reply(w(fac, { p4: 1e3 })),
+                     reply(w(fac, { driver: "kryptonite" })), reply(w(fac, { T4: 1e6 })), reply(w(fac, { p1: "5000" })), reply(w(fac, { driver: undefined })),
+                     reply(w(tube, { diaphragm: 2 })), reply(w(tube, { tEnd: 100 })), reply(w(tube, { tEnd: -1 })), reply(w(tube, { numerics: { N: 1e7 } })),
+                     reply(w(tube, { numerics: { N: 400, cfl: 0.8 } })), reply(w(tube, { numerics: { flux: "constructor" } })), reply(w(tube, { bc: "sticky" })),
+                     reply(w(tube, { gas: "__proto__" })), reply(w(noz, { pb: 4e5 })), reply(w(noz, { geometry: { type: "table", x: [0, 1], A: [1, 2] } })), reply(w(noz, { geometry: { AR: 0.5, L: 1 } }))])
+    assert.throws(() => AST.caseFromReply(bad), Error, bad.slice(0, 90));
+});
+
 // ---- summary ---------------------------------------------------------------
 
 console.log("");

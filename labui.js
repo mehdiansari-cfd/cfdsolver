@@ -864,17 +864,27 @@
   // ---------------- AI assistant (Phase 3): UI only, all calls go through EulerAssistant (assistant.js) ----------------
   function _ai() { return window.EulerAssistant && window.EulerAssistant.isEnabled() ? window.EulerAssistant : null; }
 
+  const AI_MODES = [
+    { value: "explain", label: "Explain", hint: "Ask what happened in the run on screen and why.", placeholder: "Your question" },
+    { value: "setup", label: "Set up", hint: "Describe a case in plain words, for example: helium driver into argon at 5 kPa, I want T₅ of 1500 K. You see the setup before it is loaded.",
+      placeholder: "Describe the case" },
+    { value: "tutor", label: "Tutor", hint: "Get hints and questions that help you work it out yourself. The tutor won’t give the final number.", placeholder: "What are you working on?" },
+  ];
+
   // Side panel beside the results. getContext() returns what the workspace shows now (see summarizeResults), or null.
-  function AssistantPanel({ open, onClose, getContext, next }) {
+  // onLoadCase(case) loads a validated case from "Set up"; it runs only when the user presses the button.
+  function AssistantPanel({ open, onClose, getContext, onLoadCase, next }) {
     const { ready, user } = useAccountUser();
-    const [messages, setMessages] = useState([]);          // { role: "user" | "model", text, truncated }
+    const [mode, setMode] = useState("explain");
+    const [chats, setChats] = useState({});                // per mode: { role: "user" | "model", text, truncated, setup }
     const [text, setText] = useState("");
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState(null);
     const [usage, setUsage] = useState(null);
     const endRef = useRef(null), boxRef = useRef(null);
-    useEffect(() => { if (open && boxRef.current) boxRef.current.focus(); }, [open]);
-    useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ block: "nearest" }); }, [messages, busy, err]);
+    const messages = chats[mode] || [], M = AI_MODES.find(m => m.value === mode);
+    useEffect(() => { if (open && boxRef.current) boxRef.current.focus(); }, [open, mode]);
+    useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ block: "nearest" }); }, [chats, mode, busy, err]);
     useEffect(() => {
       if (!open) return undefined;
       const onKey = e => { if (e.key === "Escape") onClose(); };
@@ -883,42 +893,53 @@
     }, [open]);
     if (!open || !_ai()) return null;
 
+    const patch = f => setChats(c => Object.assign({}, c, { [mode]: f(c[mode] || []) }));
     const send = q => {
       if (busy) return;
-      const shown = q || "Explain this run.";
       setErr(null); setBusy(true); setText("");
-      setMessages(m => m.concat({ role: "user", text: shown }));
-      _ai().ask({ mode: "explain", question: shown, messages, context: getContext() })
+      patch(m => m.concat({ role: "user", text: q || "Explain this run." }));
+      _ai().ask({ mode, question: q, messages, context: getContext() })
         .then(r => {
-          setMessages(m => m.concat({ role: "model", text: r.text, truncated: r.truncated }));
           if (r.limit) setUsage({ used: r.used, limit: r.limit });
+          if (mode !== "setup") return patch(m => m.concat({ role: "model", text: r.text, truncated: r.truncated }));
+          const s = _ai().caseFromReply(r.text);           // throws if the case is not valid
+          return patch(m => m.concat({ role: "model", text: s.note || "Here is the setup.", setup: s.case && s }));
         })
-        .catch(e => { setMessages(m => m.slice(0, -1)); setText(q || ""); setErr(e.message); })   // give the question back
+        .catch(e => { patch(m => m.slice(0, -1)); setText(q); setErr(e.message); })   // give the question back
         .finally(() => setBusy(false));
     };
     const submit = e => { e.preventDefault(); if (text.trim()) send(text.trim()); };
     const onKeyDown = e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); };
+    const switchMode = v => { if (!busy) { setMode(v); setErr(null); } };
+
+    const setupCard = s => h("div", { className: "setup-card" },
+      h("b", null, s.case.name), h("span", { className: "note" }, WORKSPACE_LABELS[s.case.kind]),
+      _ai().describeCase(s.case).map((l, i) => h("div", { key: i }, l)),
+      s.solved ? h("div", null, s.solved) : null,
+      h("button", { className: "btn", onClick: () => onLoadCase(s.case) }, "Load in the lab"));
 
     return h("aside", { className: "assistant", role: "dialog", "aria-label": "AI assistant" },
       h("div", { className: "assistant-head" },
         h("h2", null, "Ask AI"),
-        messages.length ? h("button", { className: "btn ghost", onClick: () => { setMessages([]); setErr(null); }, disabled: busy }, "New chat") : null,
+        messages.length ? h("button", { className: "btn ghost", onClick: () => { patch(() => []); setErr(null); }, disabled: busy }, "New chat") : null,
         h("button", { className: "btn icon ghost", onClick: onClose, "aria-label": "Close" }, "×")),
       !ready ? h("p", { className: "note" }, "Loading…")
       : !user ? h("div", { className: "assistant-log" },
           h("p", null, "Sign in to ask questions about your runs. The assistant is for accounts of people aged 18 or older."),
           h("a", { className: "btn", href: "login.html?next=" + encodeURIComponent(next || "lab.html") }, "Sign in"))
       : h(React.Fragment, null,
+          h("div", { className: "assistant-modes" }, h(Segmented, { value: mode, onChange: switchMode, options: AI_MODES, label: "Assistant mode" })),
           h("div", { className: "assistant-log", "aria-live": "polite" },
-            !messages.length ? h("p", { className: "note" }, "Ask what happened in the run on screen and why.") : null,
+            !messages.length ? h("p", { className: "note" }, M.hint) : null,
             messages.map((m, i) => h("div", { key: i, className: "bubble " + m.role },     // plain text: React escapes it
-              m.text, m.truncated ? h("span", { className: "note" }, " (The answer was cut short.)") : null)),
+              m.text, m.truncated ? h("span", { className: "note" }, " (The answer was cut short.)") : null,
+              m.setup ? setupCard(m.setup) : null)),
             busy ? h("div", { className: "bubble model busy" }, "Thinking…") : null,
             err ? h("div", { className: "alert" }, err) : null,
             h("div", { ref: endRef })),
           h("form", { className: "assistant-form", onSubmit: submit },
-            !messages.length ? h("button", { type: "button", className: "btn", onClick: () => send(""), disabled: busy }, "Explain this run") : null,
-            h("textarea", { ref: boxRef, rows: 2, value: text, maxLength: 2000, placeholder: "Your question", "aria-label": "Your question",
+            mode === "explain" && !messages.length ? h("button", { type: "button", className: "btn", onClick: () => send(""), disabled: busy }, "Explain this run") : null,
+            h("textarea", { ref: boxRef, rows: 2, value: text, maxLength: 2000, placeholder: M.placeholder, "aria-label": M.placeholder,
                             onChange: e => setText(e.target.value), onKeyDown }),
             h("button", { type: "submit", className: "btn btn-primary", disabled: busy || !text.trim() }, "Send"),
             h("p", { className: "note" }, "Answers can be wrong; check them against the plots. Your question, this setup and a short summary of the results go to Google’s Gemini, so leave out anything confidential. ",
