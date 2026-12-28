@@ -21,7 +21,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261228.2">
+<link rel="stylesheet" href="lab.css?v=20261228.3">
 <script src="site.js?v=20261213"></script>
 </head>
 <body>
@@ -51,8 +51,8 @@
 
   <div class="callout warn">
     <b>Draft</b>
-    <p>This policy has not yet been reviewed by a lawyer. Accounts are built but <b>not yet switched on</b> on the live site; until they are,
-      the site collects no personal data at all. This policy will be reviewed before accounts or an AI assistant are switched on.</p>
+    <p>This policy has not yet been reviewed by a lawyer. Accounts and the AI assistant are built but <b>not yet switched on</b> on the live site; until they are,
+      the site collects no personal data at all. This policy will be reviewed before accounts or the AI assistant are switched on.</p>
   </div>
 
   <h2>Using the site without an account</h2>
@@ -83,9 +83,12 @@
     and don’t share it except with the service that stores it (below).</p>
 
   <h3>Training choice</h3>
-  <p>Your account page has a switch, off by default, that asks whether your saved cases (and, once it exists, your questions to the AI assistant)
+  <p>Your account page has a switch, off by default, that asks whether your saved cases
     may be used to improve Euler Lab. While it is off, they are not used for anything except showing them back to you. Today nothing is used for
     training even when it is on: the switch only records your choice. If that changes, this page will say how.</p>
+
+  <h3>How often you use the AI assistant</h3>
+  <p>For the daily limit we keep a count of your assistant requests per day. We don’t keep your questions or the answers.</p>
 
   <h3>In your browser</h3>
   <p>When you sign in, your session is kept in your browser’s local storage under a key starting with <code>sb-</code>, so you stay signed in.
@@ -98,7 +101,8 @@
 
   <h3>Your controls</h3>
   <ul>
-    <li><b>See and download your data</b>: <i>Export my data</i> on your account page gives you your profile and every saved project as one JSON file.</li>
+    <li><b>See and download your data</b>: <i>Export my data</i> on your account page gives you your profile, every saved project and your
+      daily assistant counts as one JSON file.</li>
     <li><b>Correct it</b>: edit your profile on the account page, and rename or delete projects on the projects page.</li>
     <li><b>Delete your account</b>: <i>Delete my account</i> on the account page immediately removes your sign-in, your profile and all your projects
       from the database. If database backups are turned on, deleted data leaves them when they expire; how long that takes will be stated here
@@ -108,6 +112,21 @@
   <p>We keep your data until you delete your account. If you can’t use these controls, ask through the <a href="contact.html">contact page</a>.
     Depending on where you live, laws such as India’s Digital Personal Data Protection Act and the EU’s GDPR give you these rights;
     the controls above are how you use them here.</p>
+
+  <h2>If you use the AI assistant</h2>
+  <p>The assistant is optional and does nothing until you send a question. It is for people aged 18 or older.</p>
+  <ul>
+    <li><b>What is sent:</b> your question, the earlier messages of that chat, the setup on screen with its name, and a short summary of its results
+      (for example the shock Mach number). Your name, email address and saved projects are not sent. Please leave out personal or confidential information.</li>
+    <li><b>Where it goes:</b> to Google’s Gemini service, which writes the answer. When you are signed in, it passes through our server, which adds
+      our key and doesn’t record the text. We will use Google’s paid service, where Google’s terms say it doesn’t use questions or answers
+      to improve its products, but keeps them for a limited time to detect misuse and may process them in any country where it operates
+      (<a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>).</li>
+    <li><b>If you use your own Gemini key:</b> the key is saved in this browser’s local storage under <code>eulerlab-gemini-key</code> and sent only to Google,
+      straight from your browser. We never receive the key or your questions. Your own agreement with Google applies: on its free tier,
+      Google may use your questions and answers to improve its products, and people may read them. <i>Remove key</i> in the assistant deletes it.</li>
+    <li><b>The chat itself</b> is kept only in the open page and disappears when you close or reload it.</li>
+  </ul>
 
   <h2>Services that see your visit</h2>
   <p>Like any website, loading the pages means your browser connects to the servers that deliver them. Those services can see
@@ -119,6 +138,7 @@
       (<a href="https://unpkg.com/">unpkg.com</a>) and, only when accounts are switched on, the Supabase sign-in library.
       The start page and the information pages don’t load React.</li>
     <li><b>Supabase</b>, only if you sign in or use an account page while accounts are switched on.</li>
+    <li><b>Google</b>, only if you use the AI assistant with your own key. With our key, Google sees our server’s address, not yours.</li>
   </ul>
   <p>We do not receive or keep the web host’s or unpkg’s logs.</p>
 
@@ -136,7 +156,7 @@
   <h2>Questions</h2>
   <p>See the <a href="contact.html">contact page</a>.</p>
 
-  <p class="muted">Last updated: 14 December 2026 (draft).</p>
+  <p class="muted">Last updated: 28 December 2026 (draft).</p>
 </article>
 </main>
 
