@@ -668,7 +668,7 @@
         open ? "Show results" : "Parameters"));
   }
 
-  function TopBar({ active, scheme, onHelp }) {
+  function TopBar({ active, scheme, onHelp, onAsk }) {
     const [settingsOpen, setSettingsOpen] = useState(false);
     return h("header", { className: "topbar" },
       h("a", { className: "brand", href: "index.html", title: "Back to the start page" },
@@ -678,6 +678,7 @@
                                    "aria-current": t.id === active ? "page" : undefined }, t.label))),
       h("div", { className: "topbar-right" },
         scheme ? h("span", { className: "scheme" }, scheme) : null,
+        onAsk && _ai() ? h("button", { className: "btn ghost ask-ai", onClick: onAsk, title: "Ask the AI assistant about this run" }, "Ask AI") : null,
         h(AccountButton, { next: active === "2d" ? "index2d.html" : "lab.html#" + active }),
         h("button", { className: "btn icon ghost", onClick: () => setSettingsOpen(true), title: "Settings", "aria-label": "Settings" },
           h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
@@ -860,10 +861,75 @@
         h("p", { className: "note" }, h("a", { href: "projects.html" }, "Manage projects"))));
   }
 
+  // ---------------- AI assistant (Phase 3): UI only, all calls go through EulerAssistant (assistant.js) ----------------
+  function _ai() { return window.EulerAssistant && window.EulerAssistant.isEnabled() ? window.EulerAssistant : null; }
+
+  // Side panel beside the results. getContext() returns what the workspace shows now (see summarizeResults), or null.
+  function AssistantPanel({ open, onClose, getContext, next }) {
+    const { ready, user } = useAccountUser();
+    const [messages, setMessages] = useState([]);          // { role: "user" | "model", text, truncated }
+    const [text, setText] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState(null);
+    const [usage, setUsage] = useState(null);
+    const endRef = useRef(null), boxRef = useRef(null);
+    useEffect(() => { if (open && boxRef.current) boxRef.current.focus(); }, [open]);
+    useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ block: "nearest" }); }, [messages, busy, err]);
+    useEffect(() => {
+      if (!open) return undefined;
+      const onKey = e => { if (e.key === "Escape") onClose(); };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }, [open]);
+    if (!open || !_ai()) return null;
+
+    const send = q => {
+      if (busy) return;
+      const shown = q || "Explain this run.";
+      setErr(null); setBusy(true); setText("");
+      setMessages(m => m.concat({ role: "user", text: shown }));
+      _ai().ask({ mode: "explain", question: shown, messages, context: getContext() })
+        .then(r => {
+          setMessages(m => m.concat({ role: "model", text: r.text, truncated: r.truncated }));
+          if (r.limit) setUsage({ used: r.used, limit: r.limit });
+        })
+        .catch(e => { setMessages(m => m.slice(0, -1)); setText(q || ""); setErr(e.message); })   // give the question back
+        .finally(() => setBusy(false));
+    };
+    const submit = e => { e.preventDefault(); if (text.trim()) send(text.trim()); };
+    const onKeyDown = e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); };
+
+    return h("aside", { className: "assistant", role: "dialog", "aria-label": "AI assistant" },
+      h("div", { className: "assistant-head" },
+        h("h2", null, "Ask AI"),
+        messages.length ? h("button", { className: "btn ghost", onClick: () => { setMessages([]); setErr(null); }, disabled: busy }, "New chat") : null,
+        h("button", { className: "btn icon ghost", onClick: onClose, "aria-label": "Close" }, "×")),
+      !ready ? h("p", { className: "note" }, "Loading…")
+      : !user ? h("div", { className: "assistant-log" },
+          h("p", null, "Sign in to ask questions about your runs. The assistant is for accounts of people aged 18 or older."),
+          h("a", { className: "btn", href: "login.html?next=" + encodeURIComponent(next || "lab.html") }, "Sign in"))
+      : h(React.Fragment, null,
+          h("div", { className: "assistant-log", "aria-live": "polite" },
+            !messages.length ? h("p", { className: "note" }, "Ask what happened in the run on screen and why.") : null,
+            messages.map((m, i) => h("div", { key: i, className: "bubble " + m.role },     // plain text: React escapes it
+              m.text, m.truncated ? h("span", { className: "note" }, " (The answer was cut short.)") : null)),
+            busy ? h("div", { className: "bubble model busy" }, "Thinking…") : null,
+            err ? h("div", { className: "alert" }, err) : null,
+            h("div", { ref: endRef })),
+          h("form", { className: "assistant-form", onSubmit: submit },
+            !messages.length ? h("button", { type: "button", className: "btn", onClick: () => send(""), disabled: busy }, "Explain this run") : null,
+            h("textarea", { ref: boxRef, rows: 2, value: text, maxLength: 2000, placeholder: "Your question", "aria-label": "Your question",
+                            onChange: e => setText(e.target.value), onKeyDown }),
+            h("button", { type: "submit", className: "btn btn-primary", disabled: busy || !text.trim() }, "Send"),
+            h("p", { className: "note" }, "Answers can be wrong; check them against the plots. Your question, this setup and a short summary of the results go to Google’s Gemini, so leave out anything confidential. ",
+              h("a", { href: "privacy.html" }, "Privacy"),
+              usage ? " · " + usage.used + " of " + usage.limit + " used today" : ""))));
+  }
+
   window.LabUI = {
     THEME, readTheme, setTheme, currentTheme, themePreference, useThemeVersion, fmt, niceTicks, CMAP, colormap,
     Player, usePlayer, fitCanvas, useCanvas, useSmoothRange, finiteRange, drawPlot, useShortcuts,
     NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, Colorbar, Probe,
-    downloadText, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog
+    downloadText, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog, AssistantPanel
   };
 })();

@@ -7,7 +7,8 @@
 #   script-src https://unpkg.com  React, ReactDOM, Babel-standalone (exact versions pinned in the pages)
 #   style-src 'unsafe-inline'   page <style> blocks, React style props
 #   img-src data: blob:         the inline-SVG select arrow in lab.css; canvas exports
-#   connect-src 'self'          nothing else yet. Phase 2 adds the Supabase URL; Phase 3 the AI endpoint.
+#   connect-src 'self'          nothing else yet. Phase 2 adds the Supabase URL, which also
+#                               serves the AI function (Phase 3).
 # Widen it in the same commit that adds a new origin, and only by that origin.
 
 /*

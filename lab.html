@@ -22,7 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261213.7">
+<link rel="stylesheet" href="lab.css?v=20261228">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -39,7 +39,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20261213.2"></script>
+<script src="labui.js?v=20261228"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -50,7 +50,9 @@
 <script src="verify.js?v=20261213"></script>
 <script src="caselink.js?v=20261213"></script>
 <script src="config.js?v=20261213"></script>
-<script src="account.js?v=20261213.2"></script>
+<script src="account.js?v=20261228"></script>
+<script src="supabase/functions/ai-assist/core.js?v=20261228"></script>
+<script src="assistant.js?v=20261228"></script>
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -70,7 +72,7 @@ const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, niceTicks, useCanvas, useSmoothRange, finiteRange, usePlayer, useShortcuts,
   NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, Colorbar, Probe,
-  downloadText, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog
+  downloadText, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog, AssistantPanel
 } = LabUI;
 
 // n significant figures (exponent form for very large / small magnitudes)
@@ -299,7 +301,7 @@ function stFromCase(c) {
   });
 }
 
-function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }) {
+function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
   const init = useMemo(() => (initialCase ? stFromCase(initialCase) : stDefaults()), []);
   const [preset, setPreset]       = useState(init.preset);
   const [gasL, setGasL]           = useState(init.gasL);
@@ -458,6 +460,9 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
   };
   const saveCase = () => downloadText(safeName(preset) + ".json", JSON.stringify(toCase(spec), null, 2) + "\n", "application/json");
   const saveCloud = () => onSaveCloud(toCase(spec), preset);
+  // What the assistant may see: the solved setup (not unsolved edits) and the frame on screen.
+  aiContext.current = () => sol && ({ case: toCase(SP), sol, t: frame.t, tEnd: SP.tEnd, exact,
+                                      riemann: SP.legacy ? EulerAssistant.idealStar(SP.left, SP.right, SP.gamma, exactRiemann) : exactSolved });
   const exportCSV = () => {
     if (!sol) return;
     const header = ["case: " + (preset || "shocktube") + " (shocktube)", "t = " + frame.t + " s"];
@@ -490,7 +495,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
 
   return (
     <div className="app">
-      <TopBar active="shocktube" scheme={flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} />
+      <TopBar active="shocktube" scheme={flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} onAsk={onAsk} />
       <div className="workspace">
         <aside className="rail">
           <p className="rail-intro">
@@ -722,7 +727,7 @@ function resample(X, Y, xs) {
   });
 }
 
-function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }) {
+function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
   const init = useMemo(() => (initialCase ? nzFromCase(initialCase) : nzFromPreset(NOZZLE_PRESETS["Choked CD"])), []);
   const [preset, setPreset]     = useState(initialCase ? (initialCase.name || null) : "Choked CD");
   const [gas, setGas]           = useState(init.gas);
@@ -895,6 +900,8 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }
   };
   const saveCase = () => downloadText(safeName(preset) + ".json", JSON.stringify(toCase(spec), null, 2) + "\n", "application/json");
   const saveCloud = () => onSaveCloud(toCase(spec), preset);
+  aiContext.current = () => sol && ({ case: toCase(SP), sol, t: frame.t, tEnd: SP.tEnd, exact,
+                                      viscous: vres && { regime: vres.solution.regime, xShock: vres.xShock, reliable: vres.reliable } });
   const exportCSV = () => {
     if (!sol) return;
     const header = ["case: " + (preset || "nozzle") + " (nozzle)", "t = " + frame.t + " s", "regime (exact): " + (exact ? exact.regime : "")];
@@ -914,7 +921,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }
 
   return (
     <div className="app">
-      <TopBar active="nozzle" scheme={flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} />
+      <TopBar active="nozzle" scheme={flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} onAsk={onAsk} />
       <div className="workspace">
         <aside className="rail">
           <p className="rail-intro">
@@ -1206,7 +1213,7 @@ function facFromCase(c) {
            L4: c.L4, L1: c.L1, N: n.N || 600, cfl: n.cfl || 0.4, flux: n.flux || "HLLC" };
 }
 
-function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud }) {
+function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
   const firstPreset = Object.keys(FACILITY_PRESETS)[0];
   const init = useMemo(() => initialCase ? facFromCase(initialCase)
     : Object.assign({ thermo: "thermally-perfect", N: 600, cfl: 0.4, flux: "HLLC" }, FACILITY_PRESETS[firstPreset]), []);
@@ -1315,11 +1322,13 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
     return [0, 1];
   }, [A, xtField]);
 
-  const facilityCase = () => ({
-    kind: "facility", name: preset || "facility", driver, driven, thermo, p4, T4, p1, T1, L4, L1,
-    simulate: true, numerics: { N, cfl, flux }, output: { probes: [L4 + L1 - 1e-3] } });
-  const saveCase = () => downloadText(safeName(preset || "facility") + ".json", JSON.stringify(facilityCase(), null, 2) + "\n", "application/json");
-  const saveCloud = () => onSaveCloud(facilityCase(), preset || "facility");
+  const facilityCase = S => ({
+    kind: "facility", name: preset || "facility", driver: S.driver, driven: S.driven, thermo: S.thermo,
+    p4: S.p4, T4: S.T4, p1: S.p1, T1: S.T1, L4: S.L4, L1: S.L1,
+    simulate: true, numerics: { N: S.N, cfl: S.cfl, flux: S.flux }, output: { probes: [S.L4 + S.L1 - 1e-3] } });
+  aiContext.current = () => sol && ({ case: facilityCase(SP), sol, t: frame.t, tEnd: player.tEnd, analysis: A });
+  const saveCase = () => downloadText(safeName(preset || "facility") + ".json", JSON.stringify(facilityCase(spec), null, 2) + "\n", "application/json");
+  const saveCloud = () => onSaveCloud(facilityCase(spec), preset || "facility");
   const exportCSV = () => {
     if (!sol) return;
     const header = ["case: " + (preset || "facility") + " (facility simulation)", "t = " + frame.t + " s",
@@ -1337,7 +1346,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
 
   return (
     <div className="app">
-      <TopBar active="facility" scheme={"two-gas " + flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} />
+      <TopBar active="facility" scheme={"two-gas " + flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} onAsk={onAsk} />
       <div className="workspace">
         <aside className="rail">
           <p className="rail-intro">
@@ -1739,6 +1748,8 @@ function App() {
   const [loadErr, setLoadErr] = useState(null);
   const [notice, setNotice] = useState(null);                  // short success message
   const [cloudOpen, setCloudOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+  const aiContext = useRef(null);                              // set by the workspace on screen
   useEffect(() => {
     const onHash = () => setMode(routeFromHash());
     const onKey = e => { if (e.key === "Escape") setHelp(false); };
@@ -1806,12 +1817,15 @@ function App() {
 
   const caseFor = kind => (loaded.c && loaded.c.kind === kind ? loaded.c : null);
   const props = kind => ({ key: kind + loaded.n, onHelp: toggleHelp, onLoadCase: loadCase, initialCase: caseFor(kind),
-                           onSaveCloud: saveToCloud, onOpenCloud: () => setCloudOpen(true) });
+                           onSaveCloud: saveToCloud, onOpenCloud: () => setCloudOpen(true),
+                           onAsk: () => setAskOpen(o => !o), aiContext });
   return (
     <React.Fragment>
       {loadErr && <div className="alert toast" onClick={() => setLoadErr(null)}>{loadErr}</div>}
       {!loadErr && notice && <div className="alert toast notice" role="status" onClick={() => setNotice(null)}>{notice}</div>}
       <CloudCaseDialog open={cloudOpen} onClose={() => setCloudOpen(false)} onPick={openFromCloud} />
+      <AssistantPanel open={askOpen && mode !== "verify"} onClose={() => setAskOpen(false)} next={"lab.html#" + mode}
+                      getContext={() => (aiContext.current ? aiContext.current() : null)} />
       {mode === "nozzle" ? <NozzleApp {...props("nozzle")} />
         : mode === "facility" ? <FacilityApp {...props("facility")} />
         : mode === "verify" ? <VerifyApp key="verify" onHelp={toggleHelp} />
