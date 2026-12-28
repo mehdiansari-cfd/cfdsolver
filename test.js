@@ -629,6 +629,33 @@ check("after sign-in, only same-site pages are allowed as the return address", (
   for (const n of bad) assert(ACCT.safeNext(n) === "projects.html", String(n));
 });
 
+// ---- AI assistant (pure logic; the live function is checked by supabase/tests/ai.js) ----
+console.log("AI assistant (request checks, prompts and replies):");
+
+const AICORE = require("./supabase/functions/ai-assist/core");
+const ASK = { mode: "explain", question: "Why?", case_json: { kind: "shocktube" }, results_summary: { Ms: 1.66 } };
+const askWith = extra => Object.assign({}, ASK, extra);
+
+check("the assistant refuses malformed requests and raw field arrays", () => {
+  const r = AICORE.checkRequest(askWith({ extra: "dropped", question: "  Why?  " }));
+  assert(r.question === "Why?" && !("extra" in r) && r.history.length === 0, JSON.stringify(r));
+  for (const bad of [null, [], {}, askWith({ mode: "toString" }), askWith({ question: 5 }), askWith({ question: "x".repeat(2001) }),
+                     askWith({ results_summary: null }), askWith({ results_summary: [1] }), askWith({ results_summary: { rho: Array(13).fill(1) } }),
+                     askWith({ case_json: { a: { b: { c: { d: { e: { f: {} } } } } } } }), askWith({ case_json: { name: "x".repeat(20001) } }),
+                     askWith({ history: [{ role: "system", text: "x" }] }), askWith({ history: Array(7).fill({ role: "user", text: "x" }) })])
+    assert.throws(() => AICORE.checkRequest(bad), e => e.badRequest === true, JSON.stringify(bad).slice(0, 70));
+});
+
+check("the prompt carries the rules and the summary; replies drop the model's thinking", () => {
+  const b = AICORE.geminiBody(AICORE.checkRequest(askWith({ history: [{ role: "user", text: "hi" }, { role: "model", text: "hello" }] })));
+  assert(/frozen/.test(b.systemInstruction.parts[0].text) && /Never invent experimental data/.test(b.systemInstruction.parts[0].text));
+  assert(b.contents.length === 3 && /"Ms":1.66/.test(b.contents[2].parts[0].text) && /Why\?/.test(b.contents[2].parts[0].text));
+  const ok = AICORE.readReply({ candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "secret", thought: true }, { text: "Hi" }] } }] });
+  assert(ok.text === "Hi" && ok.truncated === true);
+  for (const none of [null, {}, { promptFeedback: { blockReason: "SAFETY" } }, { candidates: [{ finishReason: "SAFETY" }] }])
+    assert(AICORE.readReply(none).blocked === true, JSON.stringify(none));
+});
+
 // ---- summary ---------------------------------------------------------------
 
 console.log("");

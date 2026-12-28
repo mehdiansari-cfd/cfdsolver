@@ -97,7 +97,7 @@ The solvers ship with a zero-dependency verification suite. Run it with:
 node test.js
 ```
 
-It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 37 checks in about a minute and a half:
+It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 39 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -112,6 +112,7 @@ It uses only Node's built-in modules — no test framework, no dev-dependencies 
 | Case files / CLI | validation messages; `node run.js` output, `--set`, `--sweep` |
 | Calculators | `calc.js` isentropic and normal-shock relations vs Anderson's tables, exact inverses, and agreement with the real-gas solver for constant γ |
 | Cloud projects | `account.js` validates every saved or loaded case with `normalizeCase`; post-sign-in redirects stay on the site |
+| AI assistant | malformed or oversized requests are refused, raw field arrays never leave the browser, the system prompt is always sent |
 | Lab links | `caselink.js` decodes `?case=` / `?c=` links and refuses malformed, oversized or outside ones |
 | Verification | GCI recovers p = 2; smooth-wave L1 order > 1.8; GCI bands contain the exact answer |
 | Boundary layer | flat-plate θ(x) within 15% of the 1/7-power law and Hᵢ → 1.4; the coupled duct converges and the layer reduces the choked ṁ |
@@ -353,7 +354,7 @@ cfdsolver/
 ├── account.js          Optional accounts: the only file that talks to Supabase
 ├── learn/, calculators/  Static tutorials and calculators
 ├── login.html, account.html, projects.html   Optional account pages
-├── supabase/           Database schema with Row Level Security, and an RLS check
+├── supabase/           Database schema with Row Level Security, the ai-assist function, and local checks for both
 ├── cases/              Example case files and an area-profile CSV
 ├── validation/         Sajben diffuser comparison with the NPARC data
 ├── test.js             Zero-dependency Node verification suite (see Validation)
