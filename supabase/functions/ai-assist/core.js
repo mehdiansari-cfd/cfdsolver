@@ -11,6 +11,7 @@
 (function (root) {
   "use strict";
 
+  const DEFAULT_MODEL = "gemini-3.8-flash";
   const QUESTION_MAX = 2000;          // characters
   const CASE_MAX = 20000;             // characters of JSON
   const SUMMARY_MAX = 6000;           // characters of JSON
@@ -139,7 +140,7 @@ If the user wants a certain T5 or incident shock Mach number, give your best p4 
     return { text, truncated: cand.finishReason === "MAX_TOKENS" };
   }
 
-  const api = { MODES, RULES, QUESTION_MAX, SUMMARY_MAX, SUMMARY_ARRAY_MAX, CASE_MAX, CASE_ARRAY_MAX, HISTORY_MAX, HISTORY_TEXT_MAX,
+  const api = { DEFAULT_MODEL, MODES, RULES, QUESTION_MAX, SUMMARY_MAX, SUMMARY_ARRAY_MAX, CASE_MAX, CASE_ARRAY_MAX, HISTORY_MAX, HISTORY_TEXT_MAX,
                 checkRequest, geminiBody, readReply };
   root.EulerAICore = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

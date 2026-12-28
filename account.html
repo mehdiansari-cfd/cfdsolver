@@ -10,10 +10,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261228.2">
+<link rel="stylesheet" href="lab.css?v=20261228.3">
 <script src="site.js?v=20261213"></script>
 <script src="config.js?v=20261213"></script>
-<script src="account.js?v=20261228"></script>
+<script src="account.js?v=20261228.2"></script>
 </head>
 <body>
 
@@ -53,8 +53,8 @@
           <select id="role"><option value="">Prefer not to say</option><option value="student">Student</option><option value="instructor">Instructor</option>
             <option value="researcher">Researcher</option><option value="other">Other</option></select></label>
       </div>
-      <label class="toggle"><input type="checkbox" id="training"> <span>Allow my saved cases and AI questions to be used to improve Euler Lab</span></label>
-      <p class="note">Off unless you turn it on. While it is off, nothing you save or ask is used for anything except showing it back to you.
+      <label class="toggle"><input type="checkbox" id="training"> <span>Allow my saved cases to be used to improve Euler Lab</span></label>
+      <p class="note">Off unless you turn it on. While it is off, nothing you save is used for anything except showing it back to you.
         You can change this at any time.</p>
       <p class="msg" id="profileMsg" hidden></p>
       <div class="row"><button class="btn btn-primary" type="submit" id="saveProfile">Save</button></div>

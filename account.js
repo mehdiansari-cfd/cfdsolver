@@ -17,7 +17,7 @@
      profile(), updateProfile(fields)  display_name, role, training_opt_in
      listProjects(), getProject(id), saveProject(caseObj, name, id?),
      renameProject(id, name), deleteProject(id)
-     exportData()                      -> { profile, projects } for "export my data"
+     exportData()                      -> { profile, projects, ai_usage } for "export my data"
      deleteAccount()                   deletes the user; the database cascades the rest
 
    Pure helpers (also exported for Node; test.js checks them):
@@ -192,7 +192,8 @@
     const c = await _signedIn();
     const prof = await profile();
     const projects = _unwrap(await c.from("projects").select("id, name, workspace, case_json, created_at, updated_at").order("created_at"));
-    return { exported_at: new Date().toISOString(), email: currentUser.email, profile: prof, projects };
+    const ai_usage = _unwrap(await c.from("ai_usage").select("day, count").order("day"));   // counts only: questions are never stored
+    return { exported_at: new Date().toISOString(), email: currentUser.email, profile: prof, projects, ai_usage };
   }
   async function deleteAccount() {
     const c = await _signedIn();

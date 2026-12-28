@@ -21,7 +21,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261228.2">
+<link rel="stylesheet" href="lab.css?v=20261228.3">
 <script src="site.js?v=20261213"></script>
 </head>
 <body>
@@ -50,8 +50,8 @@
 
   <div class="callout warn">
     <b>Draft</b>
-    <p>These terms have not yet been reviewed by a lawyer. Accounts are built but not yet switched on on the live site. These terms will be
-      reviewed before accounts, paid features or an AI assistant are switched on.</p>
+    <p>These terms have not yet been reviewed by a lawyer. Accounts and the AI assistant are built but not yet switched on on the live site. These terms will be
+      reviewed before accounts, paid features or the AI assistant are switched on.</p>
   </div>
 
   <h2>Using the site</h2>
@@ -65,6 +65,17 @@
     <li>Don’t save confidential or export-controlled information in a project, and don’t turn on the training option for work you can’t share.</li>
     <li>Each account can save up to 500 projects. We may suspend accounts used to abuse the service, and you can delete yours at any time
       from your account page.</li>
+  </ul>
+
+  <h2>The AI assistant</h2>
+  <ul>
+    <li>You must be <b>18 or older</b> to use it.</li>
+    <li>Its answers are written by an AI model and <b>can be wrong</b>, even when they sound sure. Check them against the plots, the exact solutions
+      and your own sources. They are not professional engineering advice.</li>
+    <li>Don’t send personal, confidential or export-controlled information. Questions go to Google, as the <a href="privacy.html">privacy notice</a> explains.</li>
+    <li>There is a daily limit per account. Don’t try to get around it, or use the assistant for anything unrelated to Euler Lab.</li>
+    <li>If you add your own Gemini key, you are responsible for it, for any charges, and for following Google’s terms.</li>
+    <li>If your course has rules about AI tools, they apply here too.</li>
   </ul>
 
   <h2>The source code</h2>
@@ -97,7 +108,7 @@
   <h2>Questions</h2>
   <p>See the <a href="contact.html">contact page</a>.</p>
 
-  <p class="muted">Last updated: 14 December 2026 (draft).</p>
+  <p class="muted">Last updated: 28 December 2026 (draft).</p>
 </article>
 </main>
 

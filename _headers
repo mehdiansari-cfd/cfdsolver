@@ -7,12 +7,14 @@
 #   script-src https://unpkg.com  React, ReactDOM, Babel-standalone (exact versions pinned in the pages)
 #   style-src 'unsafe-inline'   page <style> blocks, React style props
 #   img-src data: blob:         the inline-SVG select arrow in lab.css; canvas exports
-#   connect-src 'self'          nothing else yet. Phase 2 adds the Supabase URL, which also
+#   connect-src https://generativelanguage.googleapis.com  the assistant's "own key" option calls Google
+#                               straight from the browser (assistant.js; only when AI_ENABLED is on)
+#   connect-src, later          turning accounts on adds the Supabase URL, which also
 #                               serves the AI function (Phase 3).
 # Widen it in the same commit that adds a new origin, and only by that origin.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
