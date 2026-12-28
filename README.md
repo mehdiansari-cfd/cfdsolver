@@ -97,7 +97,7 @@ The solvers ship with a zero-dependency verification suite. Run it with:
 node test.js
 ```
 
-It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 39 checks in about a minute and a half:
+It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 41 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -350,8 +350,9 @@ cfdsolver/
 ├── solver2d.js         2D Cartesian Euler: 2D-aware HLLC/HLL/Roe/Rusanov, MUSCL, SSP-RK2
 ├── calc.js             Closed-form isentropic and normal-shock relations (calculator pages)
 ├── caselink.js         ?case= / ?c= links that open a case in the lab
-├── config.js           Public site config and feature flags (accounts off by default)
+├── config.js           Public site config and feature flags (accounts and AI off by default)
 ├── account.js          Optional accounts: the only file that talks to Supabase
+├── assistant.js        Optional AI assistant: short run summaries and calls to the ai-assist function
 ├── learn/, calculators/  Static tutorials and calculators
 ├── login.html, account.html, projects.html   Optional account pages
 ├── supabase/           Database schema with Row Level Security, the ai-assist function, and local checks for both
