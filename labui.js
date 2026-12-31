@@ -765,7 +765,8 @@
           h("dt", null, "← →"),   h("dd", null, "step one frame"),
           h("dt", null, "Home End"), h("dd", null, "jump to start / end"),
           h("dt", null, "Tab, then ← →"), h("dd", null, "on the 1D field view: move the probe"),
-          h("dt", null, "?"),     h("dd", null, "toggle this panel"))));
+          h("dt", null, "?"),     h("dd", null, "toggle this panel")),
+        h("p", { style: { marginTop: 22 } }, "Found a wrong number, or something confusing? ", h("a", { href: "contact.html" }, "Tell us"), ".")));
   }
 
   // Global keyboard shortcuts (ignored while typing in a field).
