@@ -22,7 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20270101">
+<link rel="stylesheet" href="lab.css?v=20270102">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -39,7 +39,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270101"></script>
+<script src="labui.js?v=20270102"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -70,7 +70,7 @@
 window.__eulerBooted = true;
 const { useState, useEffect, useMemo, useRef } = React;
 const {
-  THEME, fmt, CMAP, niceTicks, useCanvas, useSmoothRange, finiteRange, usePlayer, useShortcuts,
+  THEME, fmt, CMAP, niceTicks, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, usePlayer, useShortcuts,
   NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, Colorbar, Probe,
   downloadText, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog, AssistantPanel
 } = LabUI;
@@ -163,7 +163,7 @@ function useTracers(sol, frame, L, runId, maxJump) {
 // ============================================================
 // Shock tube view: field strip + tracers + probe line
 // ============================================================
-function TubeView({ sol, field, lo, hi, L, diaphragm, showDiaphragm, tracers, hoverX, onHover }) {
+function TubeView({ fieldLabel, sol, field, lo, hi, L, diaphragm, showDiaphragm, tracers, hoverX, onHover }) {
   const geo = useRef(null);
   const ref = useCanvas((ctx, W, H) => {
     const padX = 14, padT = 12, padB = 20;
@@ -217,6 +217,7 @@ function TubeView({ sol, field, lo, hi, L, diaphragm, showDiaphragm, tracers, ho
     onHover(f < 0 || f > 1 ? null : f * L);
   };
   return <canvas ref={ref} className="stage-canvas" style={{ height: 132 }}
+                 {...probeSlider({ hoverX, L, onHover, label: "Inside the tube: " + fieldLabel + ". Probe position", valueText: probeText(hoverX, L, field, fieldLabel) })}
                  onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={e => e.pointerType !== "touch" && onHover(null)} />;
 }
 
@@ -557,7 +558,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
           <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="shocktube" />
         </aside>
 
-        <main className="main">
+        <main className="main" id="main" tabIndex={-1}>
           <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
                      onSolve={() => run("solve")} onPlay={() => run("play")}
                      info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
@@ -575,7 +576,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
                 Ms {sig(exactSolved.right.mach, 3)} · p* {sig(exactSolved.pStar * KPA, 4)} kPa · T₂ {sig(exactSolved.right.T, 4)} K</span>}
             </div>
             <div className="stage-body">
-              <TubeView sol={sol} field={field} lo={lo} hi={hi} L={SP ? SP.L : 1}
+              <TubeView fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} L={SP ? SP.L : 1}
                         diaphragm={SP ? SP.diaphragm : 0.5} showDiaphragm={!!frame && frame.t === 0}
                         tracers={showTracers ? tracers : null} hoverX={hoverX} onHover={setHoverX} />
             </div>
@@ -607,7 +608,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
 }
 
 // xShock: exact quasi-1D shock position, drawn as a dotted line.
-function NozzleView({ sol, field, lo, hi, geom, hoverX, onHover, xThroat, xShock }) {
+function NozzleView({ fieldLabel, sol, field, lo, hi, geom, hoverX, onHover, xThroat, xShock }) {
   const geo = useRef(null);
   const ref = useCanvas((ctx, W, H) => {
     ctx.fillStyle = THEME.stage; ctx.fillRect(0, 0, W, H);
@@ -664,7 +665,9 @@ function NozzleView({ sol, field, lo, hi, geom, hoverX, onHover, xThroat, xShock
     const f = (e.clientX - r.left - g.padX) / g.pw;
     onHover(f < 0 || f > 1 ? null : f * g.L);
   };
+  const nozL = geom ? geom.L : 1;
   return <canvas ref={ref} className="stage-canvas" style={{ height: 190 }}
+                 {...probeSlider({ hoverX, L: nozL, onHover, label: "Inside the nozzle: " + fieldLabel + ". Probe position", valueText: probeText(hoverX, nozL, field, fieldLabel) })}
                  onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={e => e.pointerType !== "touch" && onHover(null)} />;
 }
 
@@ -1035,7 +1038,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
           <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="nozzle" />
         </aside>
 
-        <main className="main">
+        <main className="main" id="main" tabIndex={-1}>
           <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
                      onSolve={() => run("solve")} onPlay={() => run("play")}
                      info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
@@ -1052,7 +1055,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
                 {exact ? " · exact: " + REGIME_TEXT[exact.regime] + (exact.xShock != null ? " at x = " + sig(exact.xShock, 4) : "") : ""}</span>}
             </div>
             <div className="stage-body">
-              <NozzleView sol={sol} field={field} lo={lo} hi={hi} geom={meta} hoverX={hoverX} onHover={setHoverX}
+              <NozzleView fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} geom={meta} hoverX={hoverX} onHover={setHoverX}
                           xThroat={exact ? exact.xThroat : null} xShock={exact && showIso ? exact.xShock : null} />
             </div>
             <div className="stage-foot">
@@ -1191,6 +1194,7 @@ function XTDiagram({ player, meta, analysis, fieldKey, range, L4, L1, runId, cur
   return (
     <div>
       <canvas ref={ref} className="stage-canvas" style={{ height: "min(56vh, 520px)" }}
+              role="img" aria-label={"x–t wave diagram: " + XT_FIELDS[fieldKey].label + " over position and time, with the shock, contact and expansion from ideal theory. Use the time slider to move through it."}
               onPointerMove={e => setHover(toXT(e))} onPointerLeave={e => e.pointerType !== "touch" && setHover(null)}
               onClick={e => { const p = toXT(e); if (p) onSeek(p.t); }} />
       <div className="stage-foot">
@@ -1399,7 +1403,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
           <button className="btn" onClick={exportHistory} disabled={!H.t.length} style={{ width: "100%" }}>Export end-wall history CSV</button>
         </aside>
 
-        <main className="main">
+        <main className="main" id="main" tabIndex={-1}>
           {live.error ? <div className="alert">{live.error}</div> : (
             <section className="stage">
               <div className="stage-head">
@@ -1532,7 +1536,7 @@ function OrderPlot({ result }) {
     const last = rows[rows.length - 1];
     keys.forEach(k => ctx.fillText(NORM_LABELS[k], X(lh[lh.length - 1]) + 10, Y(Math.log10(last[k]))));
   }, [result]);
-  return <canvas ref={ref} className="plot-canvas" style={{ height: 300 }} />;
+  return <canvas ref={ref} className="plot-canvas" style={{ height: 300 }} role="img" aria-label="Error against grid spacing on log axes, with slopes 1 and 2 for reference. The table lists the values." />;
 }
 
 // f vs h with the Richardson-extrapolated value at h = 0, the GCI band on the
@@ -1582,7 +1586,7 @@ function GCIPlot({ result }) {
     ctx.fillText("f_ext", X(0) + 8, Y(g.fExt));
     ctx.fillText("GCI band", X(hf) + 10, Y(result.band[1]));
   }, [result]);
-  return <canvas ref={ref} className="plot-canvas" style={{ height: 300 }} />;
+  return <canvas ref={ref} className="plot-canvas" style={{ height: 300 }} role="img" aria-label="Result against grid spacing, with the extrapolated value and its GCI band. The table lists the values." />;
 }
 
 const VERIFY_STUDIES = Object.assign(
@@ -1657,7 +1661,7 @@ function VerifyApp({ onHelp }) {
           </Section>
         </aside>
 
-        <main className="main">
+        <main className="main" id="main" tabIndex={-1}>
           {err && <div className="alert">{err}</div>}
           {progress && (
             <div className="transport">

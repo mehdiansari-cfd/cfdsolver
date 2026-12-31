@@ -24,7 +24,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20270101">
+<link rel="stylesheet" href="lab.css?v=20270102">
 <style>
   /* Landing-page layout; colours, type, controls and the shared site header/footer come from lab.css. */
   body { font-size: 15px; }
@@ -115,6 +115,7 @@
 <script src="site.js?v=20261213"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to the content</a>
 
 <header class="site-head">
   <div class="wrap">
@@ -132,7 +133,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main id="main" tabindex="-1" class="wrap">
   <section class="hero">
     <div>
       <span class="eyebrow"><i></i>Runs in the browser · no install</span>
@@ -149,8 +150,8 @@
 
     <figure class="demo" aria-label="Live Sod shock-tube simulation">
       <div class="demo-head"><b>Sod shock tube</b><span class="muted">computed live</span><span class="chip" id="clock">t = 0.000</span></div>
-      <canvas id="tube"></canvas>
-      <canvas id="plot"></canvas>
+      <canvas id="tube" role="img" aria-label="Density along the tube, shown as colour"></canvas>
+      <canvas id="plot" role="img" aria-label="Density against position: the computed solution over the exact one"></canvas>
       <div class="demo-foot">
         <span><i style="border-top: 2px solid var(--series)"></i>density, HLLC + MUSCL (200 cells)</span>
         <span><i style="border-top: 1.5px dashed var(--ref)"></i>exact Riemann solution</span>

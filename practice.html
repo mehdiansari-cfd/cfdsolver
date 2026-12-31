@@ -10,7 +10,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20270101">
+<link rel="stylesheet" href="lab.css?v=20270102">
 <script src="site.js?v=20261213"></script>
 <!-- the lab's own math files: they compute the answers -->
 <script src="gas.js?v=20261213"></script>
@@ -23,6 +23,7 @@
 <script src="teaching.js?v=20270101"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to the content</a>
 
 <header class="site-head">
   <div class="wrap">
@@ -40,7 +41,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main id="main" tabindex="-1" class="wrap">
 <article class="prose">
   <p class="crumbs"><a href="teach.html">Teaching modules</a></p>
   <h1 id="title">Practice questions</h1>
