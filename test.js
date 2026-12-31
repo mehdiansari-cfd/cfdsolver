@@ -602,6 +602,24 @@ check("calc.js agrees with the real-gas code in the calorically perfect limit", 
 });
 
 // ---- Site headers ------------------------------------------------------------
+console.log("Third-party scripts:");
+
+check("every script from another site is pinned to an exact version and an integrity hash", () => {
+  const fs = require("fs"), path = require("path");
+  const pages = ["", "learn", "calculators"].flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /\.html$/.test(f)).map(f => path.join(d, f)));
+  let n = 0;
+  for (const p of pages) {
+    for (const [tag, src] of fs.readFileSync(path.join(__dirname, p), "utf8").matchAll(/<script[^>]*\ssrc="(https?:[^"]+)"[^>]*>/g)) {
+      n++;
+      assert(/^https:\/\/unpkg\.com\/(@[\w-]+\/)?[\w-]+@\d+\.\d+\.\d+\//.test(src), p + ": " + src);
+      assert(/integrity="sha384-[A-Za-z0-9+/]{64}"/.test(tag) && /crossorigin="anonymous"/.test(tag), p + ": no integrity on " + src);
+    }
+  }
+  assert(n === 6, n + " third-party scripts");
+  const acct = fs.readFileSync(path.join(__dirname, "account.js"), "utf8");
+  assert(/unpkg\.com\/@supabase\/supabase-js@\d+\.\d+\.\d+\//.test(acct) && /integrity: "sha384-/.test(acct), "account.js");
+});
+
 console.log("Accessibility (colours and page structure):");
 
 // WCAG 2.1 contrast ratio between two colours; rgba() is laid over a backdrop first.
