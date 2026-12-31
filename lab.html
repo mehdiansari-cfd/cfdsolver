@@ -39,7 +39,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20261228.3"></script>
+<script src="labui.js?v=20270101"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -50,7 +50,7 @@
 <script src="verify.js?v=20261213"></script>
 <script src="caselink.js?v=20261213"></script>
 <script src="config.js?v=20261213"></script>
-<script src="account.js?v=20261228.2"></script>
+<script src="account.js?v=20270101"></script>
 <script src="supabase/functions/ai-assist/core.js?v=20261228.3"></script>
 <script src="assistant.js?v=20261228.3"></script>
 </head>
@@ -1750,6 +1750,7 @@ function App() {
   const [cloudOpen, setCloudOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
   const aiContext = useRef(null);                              // set by the workspace on screen
+  const [assignment] = useState(() => new URLSearchParams(location.search).get("assignment"));   // opened from an assignment: tutor only
   useEffect(() => {
     const onHash = () => setMode(routeFromHash());
     const onKey = e => { if (e.key === "Escape") setHelp(false); };
@@ -1798,6 +1799,19 @@ function App() {
       .catch(e => setLoadErr("Could not open this project. " + e.message));
   }, []);
 
+  // Assignment links (assignment.html): lab.html?assignment=<uuid>.
+  useEffect(() => {
+    if (assignment == null) return;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(assignment)) { setLoadErr("This assignment link is not valid."); return; }
+    if (!(window.EulerAccount && EulerAccount.isEnabled())) { setLoadErr("Assignments need an account, and accounts aren’t available here."); return; }
+    EulerAccount.ready()
+      .then(() => {
+        if (!EulerAccount.user()) { location.assign("login.html?next=" + encodeURIComponent("lab.html?assignment=" + assignment + location.hash)); return null; }
+        return EulerAccount.getAssignment(assignment).then(a => { openCase(a.case_json); setNotice("Opened the case for “" + a.title + "”."); });
+      })
+      .catch(e => setLoadErr("Could not open this assignment. " + e.message));
+  }, []);
+
   // Deep links (caselink.js): lab.html?case=cases/x.json or lab.html?c=<base64url JSON>, read once on load.
   useEffect(() => {
     let link;
@@ -1824,7 +1838,8 @@ function App() {
       {loadErr && <div className="alert toast" onClick={() => setLoadErr(null)}>{loadErr}</div>}
       {!loadErr && notice && <div className="alert toast notice" role="status" onClick={() => setNotice(null)}>{notice}</div>}
       <CloudCaseDialog open={cloudOpen} onClose={() => setCloudOpen(false)} onPick={openFromCloud} />
-      <AssistantPanel open={askOpen && mode !== "verify"} onClose={() => setAskOpen(false)} next={"lab.html#" + mode}
+      <AssistantPanel open={askOpen && mode !== "verify"} onClose={() => setAskOpen(false)} only={assignment != null ? "tutor" : null}
+                      next={"lab.html" + (assignment != null ? "?assignment=" + encodeURIComponent(assignment) : "") + "#" + mode}
                       onLoadCase={c => { try {
                         openCase(c); setNotice("Loaded “" + c.name + "”.");
                         if (window.matchMedia("(max-width: 860px)").matches) setAskOpen(false);   // full screen on phones: show the lab
