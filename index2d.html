@@ -22,6 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="lab.css?v=20270102">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
@@ -355,7 +356,7 @@ function App() {
           <Transport player={player} stale={stale}
                      onSolve={() => run("solve")} onPlay={() => run("play")}
                      info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
-          {stale && <div className="note">Parameters changed — press <b>Solve</b> (Enter) to recompute.</div>}
+          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
           {err && <div className="alert">{err}</div>}
           {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov or a lower CFL.</div>}
 
@@ -397,9 +398,9 @@ function App() {
         <h2>2D field</h2>
         <p>Full 2D compressible Euler on a Cartesian grid, solved dimension by dimension with the same Riemann
           solvers as the 1D lab.</p>
-        <p>Presets: a radial Sod problem (should stay circular — any anisotropy is numerical), the Lax–Liu
+        <p>Presets: a radial Sod problem (should stay circular; any anisotropy is numerical), the Lax–Liu
           four-quadrant Riemann problem (configuration 3), the Sedov point blast (a positivity stress test), and a
-          Kelvin–Helmholtz shear layer (sensitive to numerical dissipation — compare fluxes).</p>
+          Kelvin–Helmholtz shear layer (sensitive to numerical dissipation, so compare fluxes).</p>
         <h3>Workflow</h3>
         <p>Pick a preset (it solves immediately) or edit and press <b>Solve</b>. Computation runs in small slices
           between animation frames, so the page stays responsive; afterwards <b>Play</b> replays the run and the

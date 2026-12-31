@@ -22,6 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="lab.css?v=20270102">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
@@ -562,7 +563,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
           <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
                      onSolve={() => run("solve")} onPlay={() => run("play")}
                      info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
-          {stale && <div className="note">Parameters changed — press <b>Solve</b> (Enter) to recompute.</div>}
+          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
           {err && <div className="alert">{err}</div>}
           {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov, a lower CFL, or a finer grid.</div>}
           {hotWarning && <div className="note" style={{ color: "var(--accent-2)" }}>
@@ -1022,7 +1023,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
                        + (vres.xShock != null ? " · shock at x = " + sig(vres.xShock, 4) + " m (inviscid " + sig(vres.xShockInviscid, 4) + ")" : "")
                        + " · ṁ " + sig(vres.solution.mdot[0], 4) + " kg/s."}
                   </div>
-                  <div className="note">Teal dashed curves: exact quasi-1D on A − δ*. θ₀ is the momentum thickness entering the duct — usually unknown; vary it.</div>
+                  <div className="note">Teal dashed curves: exact quasi-1D on A − δ*. θ₀ is the momentum thickness entering the duct. It is usually unknown, so vary it.</div>
                 </React.Fragment>
               )}
             </Section>
@@ -1042,7 +1043,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
           <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
                      onSolve={() => run("solve")} onPlay={() => run("play")}
                      info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
-          {stale && <div className="note">Parameters changed — press <b>Solve</b> (Enter) to recompute.</div>}
+          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
           {err && <div className="alert">{err}</div>}
           {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov or a lower CFL.</div>}
 
@@ -1443,7 +1444,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
           <Transport player={player} stale={stale} tUnit={{ scale: MS, label: "ms" }}
                      onSolve={() => run("solve")} onPlay={() => run("play")}
                      info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
-          {stale && <div className="note">Inputs changed — the theory above is live; press <b>Solve</b> (Enter) to rerun the simulation.</div>}
+          {stale && <div className="note">Inputs changed. The theory above is already updated; press <b>Solve</b> (Enter) to rerun the simulation.</div>}
           {err && <div className="alert">{err}</div>}
           {player && player.error && <div className="alert">{player.error} Try a finer grid or a lower CFL.</div>}
 

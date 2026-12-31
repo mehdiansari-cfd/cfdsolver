@@ -21,16 +21,12 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="lab.css?v=20270102">
 <script src="site.js?v=20261213"></script>
 <style>
   .prose .figs { display: grid; grid-template-columns: 1fr; gap: 20px; }
   .prose .figs img { width: 100%; border: 1px solid var(--line); }
-  .prose .at-a-glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0 8px; }
-  .prose .at-a-glance div { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
-  .prose .at-a-glance b { display: block; font-size: 22px; letter-spacing: -0.02em; }
-  .prose .at-a-glance span { font-size: 13.5px; color: var(--muted); line-height: 1.45; display: block; }
-  @media (max-width: 600px) { .prose .at-a-glance { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -55,16 +51,18 @@
 <main id="main" tabindex="-1" class="wrap">
 <article class="prose">
   <h1>Verification and validation</h1>
-  <p class="lede">A simulation is only useful if you know how far to trust it. Euler Lab checks its answers three ways:
-    against exact solutions, against its own grid convergence, and against a wind-tunnel experiment.</p>
+  <p class="lede">This page lists what Euler Lab’s results have been compared with, how close they came, and where the model stops working.</p>
 
-  <div class="at-a-glance">
-    <div><b>49</b><span>automated checks, run on every change to the code</span></div>
-    <div><b>1.89</b><span>measured order of accuracy on a smooth wave (2 by design)</span></div>
-    <div><b>0.02 p₀</b><span>RMS wall-pressure error against the Sajben diffuser, ahead of the shock</span></div>
-  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Quantity</th><th>Euler Lab</th><th>Reference</th></tr></thead>
+    <tbody>
+      <tr><td>Order of accuracy, smooth wave (L1)</td><td>1.89</td><td>2 by design</td></tr>
+      <tr><td>Wall pressure ahead of the Sajben shock</td><td>0.02 p₀ RMS error</td><td>NPARC measurements</td></tr>
+      <tr><td>Automated checks on every change</td><td>49</td><td></td></tr>
+    </tbody>
+  </table></div>
 
-  <p>The three questions are different, and so are the checks:</p>
+  <p>There are three kinds of check:</p>
   <ul>
     <li><b>Code verification:</b> are the equations solved correctly? Compare with exact solutions.</li>
     <li><b>Solution verification:</b> how large is the discretisation error in this particular answer? Refine the grid and estimate it.</li>
@@ -187,7 +185,7 @@ node validation/sajben.js     # the Sajben comparison and plots</code></pre>
 
 <footer class="site-foot">
   <div class="wrap">
-    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <span>Euler Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
       <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
