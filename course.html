@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<meta name="robots" content="noindex">
+<title>Course · Euler Lab</title>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20270101">
+<script src="site.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="account.js?v=20270101"></script>
+<script src="coursekit.js?v=20270101"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="projects.html">Projects</a>
+      <a href="courses.html">Courses</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="courses.html">Courses</a></p>
+  <h1 id="title">Course</h1>
+  <div data-view="off" hidden><div class="callout"><b>Not available</b><p id="offText"></p></div></div>
+  <div data-view="loading"><p class="msg">Loading…</p></div>
+  <div data-view="out" hidden><p>You’re not signed in. <a id="signin" href="login.html">Sign in</a> to see this course.</p></div>
+
+  <div data-view="in" hidden>
+    <p class="msg" id="pageMsg" role="status" hidden></p>
+
+    <div class="panel" id="joinBox" hidden>
+      <h2>Invite students</h2>
+      <p id="joinText">Send this link to your students. They sign in with an email address and choose the name you will see.</p>
+      <input type="text" id="joinLink" readonly aria-label="Join link">
+      <div class="row"><button class="btn btn-primary" type="button" id="copy">Copy link</button>
+        <button class="btn" type="button" id="reset">Make a new link</button>
+        <button class="btn" type="button" id="toggleJoin"></button></div>
+    </div>
+
+    <h2>Assignments</h2>
+    <div class="table-wrap" id="aWrap"><table>
+      <thead><tr><th>Assignment</th><th>Due</th><th class="num" id="scoreHead">Questions</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody id="aRows"></tbody></table></div>
+    <p id="noA" hidden>No assignments yet.</p>
+    <p class="try" id="newWrap" hidden><a class="btn btn-primary" id="newA">New assignment</a></p>
+
+    <div id="scores" hidden>
+      <h2>Scores</h2>
+      <div class="table-wrap" id="sWrap"><table><thead><tr id="sHead"></tr></thead><tbody id="sRows"></tbody></table></div>
+      <p id="noS" hidden>No students have joined yet.</p>
+      <p class="note">Right answers per assignment. “–” means not started. Scores show practice, not exam results: students work unsupervised.</p>
+      <div class="row"><button class="btn" type="button" id="csv">Download scores (CSV)</button></div>
+      <div class="panel danger-zone">
+        <h2>Delete this course</h2>
+        <p>Deletes its assignments and every student’s answers and scores. This can’t be undone.</p>
+        <div class="row"><button class="btn btn-danger" type="button" id="del">Delete course</button></div>
+      </div>
+    </div>
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const A = window.EulerAccount, { el, msg, when, start, scoreTable, scoresCSV } = EulerCourse, $ = id => document.getElementById(id);
+  const id = new URLSearchParams(location.search).get("id") || "";
+  let course = null;
+  const attempt = fn => async () => { try { msg("pageMsg", ""); await fn(); } catch (e) { msg("pageMsg", e.message, "err"); } };
+  const button = (text, fn) => el("button", { class: "btn", type: "button", onclick: attempt(fn) }, text);
+  const past = a => a.due_at && Date.now() > Date.parse(a.due_at);
+  const dueText = a => (a.due_at ? when(a.due_at) + (past(a) ? " (closed)" : "") : "No due date");
+
+  function assignmentRow(a) {
+    const mine = course.submissions.find(s => s.assignment_id === a.id);
+    const link = el("a", { href: "assignment.html?id=" + encodeURIComponent(a.id) }, a.title);
+    const act = el("td", { class: "actions" });
+    if (course.teaches) act.append(
+      button("Due date", async () => {
+        const t = prompt("Due date and time, as YYYY-MM-DD HH:MM in your time zone. Leave empty for none.", a.due_at ? localText(a.due_at) : "");
+        if (t == null) return;
+        const d = t.trim() ? new Date(t.trim().replace(" ", "T")) : null;
+        if (d && isNaN(d)) throw new Error("That date can’t be read. Use for example 2027-03-15 23:59.");
+        await A.updateAssignment(a.id, { due_at: d && d.toISOString() }); await refresh();
+      }),
+      button("Delete", async () => {
+        if (!confirm("Delete “" + a.title + "” with every student’s answers to it? This can’t be undone.")) return;
+        await A.deleteAssignment(a.id); await refresh();
+      }));
+    return el("tr", null, el("td", null, link), el("td", null, dueText(a)),
+              el("td", { class: "num" }, course.teaches ? String(a.questions.length) : (mine ? mine.correct_count : 0) + " / " + a.questions.length), act);
+  }
+  function localText(iso) { const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace("T", " "); }
+
+  function scores() {
+    const t = scoreTable(course);
+    $("sHead").replaceChildren(el("th", null, "Student"), ...t.heads.map(h => el("th", { class: "num" }, h.title)), el("th", { class: "num" }, "Total"), el("th", null, el("span", { class: "visually-hidden" }, "Actions")));
+    $("sRows").replaceChildren(...t.rows.map(r => el("tr", null, el("td", null, r.name),
+      ...r.cells.map((c, i) => el("td", { class: "num" }, c == null ? "–" : c + " / " + t.heads[i].of)), el("td", { class: "num" }, r.sum + " / " + t.total),
+      el("td", { class: "actions" }, button("Remove", async () => {
+        if (!confirm("Remove " + r.name + " from the course, with all their answers? This can’t be undone.")) return;
+        await A.removeStudent(course.id, r.student); await refresh();
+      })))));
+    $("sWrap").hidden = !t.rows.length; $("noS").hidden = !!t.rows.length; $("csv").disabled = !t.rows.length;
+  }
+  function showCode(code) { $("joinLink").value = new URL("courses.html?join=" + code, location.href).href; }
+
+  async function refresh() {
+    course = await A.getCourse(id);
+    document.title = course.name + " · Euler Lab"; $("title").textContent = course.name;
+    $("aRows").replaceChildren(...course.assignments.map(assignmentRow));
+    $("aWrap").hidden = !course.assignments.length; $("noA").hidden = !!course.assignments.length;
+    $("scoreHead").textContent = course.teaches ? "Questions" : "Your score";
+    for (const x of ["joinBox", "newWrap", "scores"]) $(x).hidden = !course.teaches;
+    if (!course.teaches) return;
+    $("newA").href = "assign.html?course=" + encodeURIComponent(course.id);
+    for (const x of ["joinLink", "copy", "reset"]) $(x).hidden = !course.join_open;
+    $("joinText").textContent = course.join_open ? "Send this link to your students. They sign in with an email address and choose the name you will see."
+                                                 : "Joining is closed. Students who have already joined keep their access.";
+    $("toggleJoin").textContent = course.join_open ? "Close joining" : "Open joining";
+    showCode(await A.joinCode(course.id));
+    scores();
+  }
+  $("copy").addEventListener("click", attempt(async () => {
+    try { await navigator.clipboard.writeText($("joinLink").value); msg("pageMsg", "Link copied.", "ok"); }
+    catch (e) { $("joinLink").select(); msg("pageMsg", "Press Ctrl+C (or ⌘C) to copy the selected link."); }
+  }));
+  $("reset").addEventListener("click", attempt(async () => {
+    if (!confirm("Make a new link? The old one stops working. Students who have joined stay in the course.")) return;
+    showCode(await A.resetJoinCode(course.id)); msg("pageMsg", "New link ready.", "ok");
+  }));
+  $("toggleJoin").addEventListener("click", attempt(async () => { await A.updateCourse(course.id, { join_open: !course.join_open }); await refresh(); }));
+  $("csv").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob(["\ufeff" + scoresCSV(course)], { type: "text/csv" }));      // the BOM makes Excel read UTF-8
+    el("a", { href: url, download: "scores.csv" }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $("del").addEventListener("click", attempt(async () => {
+    if (prompt("This deletes the course, its assignments and all scores. Type the course name to confirm:") !== course.name) return;
+    await A.deleteCourse(course.id); location.assign("courses.html");
+  }));
+  start(refresh);
+})();
+</script>
+</body>
+</html>
