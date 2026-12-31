@@ -601,6 +601,21 @@ check("calc.js agrees with the real-gas code in the calorically perfect limit", 
   }
 });
 
+// ---- Site headers ------------------------------------------------------------
+console.log("Site headers (vercel.json and _headers):");
+
+check("Vercel and Cloudflare send the same security and cache headers", () => {
+  const rules = [];
+  for (const line of require("fs").readFileSync(require("path").join(__dirname, "_headers"), "utf8").split("\n")) {
+    if (!line.trim() || line[0] === "#") continue;
+    if (line[0] === "/") { rules.push({ source: line.trim().replace(/\./g, "\\.").replace("*", "(.*)"), headers: [] }); continue; }
+    const i = line.indexOf(":");
+    rules[rules.length - 1].headers.push({ key: line.slice(0, i).trim(), value: line.slice(i + 1).trim() });
+  }
+  assert(rules.length > 0 && rules[0].headers.some(h => h.key === "Content-Security-Policy"));
+  assert.deepStrictEqual(require("./vercel.json").headers, rules);
+});
+
 // ---- Cloud projects (account.js pure helpers) --------------------------------
 console.log("Cloud projects (account.js: validating saved cases):");
 
