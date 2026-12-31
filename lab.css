@@ -24,26 +24,26 @@
   --stage:      #efede8;   /* field-view backdrop (canvas) */
 
   --ink:        #1c1e22;
-  --muted:      #6a707a;
+  --muted:      #60666f;
   --faint:      #dcd8d0;   /* control borders              */
   --line:       #e8e5df;   /* hairlines                    */
 
-  --accent:     #c9562f;   /* rust, darkened for contrast on white */
-  --accent-hi:  #b44a26;
+  --accent:     #ab4320;   /* rust; text tokens keep 4.5:1 (test.js checks) */
+  --accent-hi:  #933817;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(201,86,47,0.10);
-  --accent-2:   #a8780f;   /* amber: live / cursor          */
-  --ok:         #2f8a55;
-  --danger:     #c23b3b;
+  --accent-soft: rgba(171,67,32,0.10);
+  --accent-2:   #80590a;   /* amber: live / cursor          */
+  --ok:         #25734a;
+  --danger:     #b53333;
   --danger-bg:  #fbeeee;
 
   /* plot ink (read by canvases) */
   --grid:       #efece6;
   --axis:       #d6d1c8;
-  --tick:       #7a7f88;
+  --tick:       #646a73;
   --series:     #d0552c;
   --data:       #2f6fc4;
-  --ref:        #8a9099;
+  --ref:        #6b717a;
   --ref2:       #23907c;
   --wall:       #5d636c;
 
@@ -730,6 +730,11 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
 .prose [hidden] { display: none !important; }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
 .btn-danger:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: var(--r-sm);
+  background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 10px; outline: 2px solid var(--ink); outline-offset: 2px; }
+.main:focus { outline: none; }                       /* the skip link's target, not a control */
+.stage-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 900px) {

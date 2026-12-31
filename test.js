@@ -602,6 +602,51 @@ check("calc.js agrees with the real-gas code in the calorically perfect limit", 
 });
 
 // ---- Site headers ------------------------------------------------------------
+console.log("Accessibility (colours and page structure):");
+
+// WCAG 2.1 contrast ratio between two colours; rgba() is laid over a backdrop first.
+const parseColour = c => (c[0] === "#" ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).concat(1) : c.match(/[\d.]+/g).map(Number));
+const overlay = (f, b) => [0, 1, 2].map(i => f[i] * f[3] + b[i] * (1 - f[3])).concat(1);
+const luminance = c => {
+  const [r, g, b] = c.slice(0, 3).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
+
+check("text colours reach 4.5:1 and plot lines 3:1 in both themes; the two dark blocks match", () => {
+  const css = require("fs").readFileSync(require("path").join(__dirname, "lab.css"), "utf8");
+  near(contrast(parseColour("#000000"), parseColour("#ffffff")), 21, 1e-9, "black on white");
+  const tokens = re => Object.fromEntries([...re.exec(css)[1].matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6}|rgba\([^)]*\))/g)].map(m => [m[1], m[2]]));
+  const light = tokens(/^:root \{([\s\S]*?)\n\}/m), dark = tokens(/^:root\[data-theme="dark"\] \{([\s\S]*?)\n\}/m);
+  assert.deepStrictEqual(tokens(/:root:not\(\[data-theme="light"\]\) \{([\s\S]*?)\n {2}\}/), dark);
+  for (const [theme, t] of [["light", light], ["dark", dark]]) {
+    const c = k => parseColour(t[k]);
+    const need = (f, b, min, what) => { const r = contrast(f, b); assert(r >= min, theme + " " + what + ": " + r.toFixed(2)); };
+    for (const f of ["ink", "muted", "accent", "accent-2", "ok", "danger"]) {
+      for (const b of ["bg", "surface", "surface-2"]) need(c(f), c(b), 4.5, f + " on " + b);
+    }
+    for (const b of ["bg", "surface"]) need(c("accent"), overlay(c("accent-soft"), c(b)), 4.5, "accent on accent-soft over " + b);
+    need(c("danger"), c("danger-bg"), 4.5, "danger on danger-bg");
+    for (const b of ["accent", "accent-hi"]) need(c("accent-ink"), c(b), 4.5, "button text on " + b);
+    for (const b of ["plot", "stage"]) need(c("tick"), c(b), 4.5, "tick on " + b);
+    for (const f of ["series", "ref", "ref2", "data"]) need(c(f), c("plot"), 3, f + " on plot");
+  }
+});
+
+check("every page has a language, one main region and a skip link to it", () => {
+  const fs = require("fs"), path = require("path");
+  const pages = ["", "learn", "calculators"].flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /\.html$/.test(f)).map(f => path.join(d, f)));
+  assert(pages.length >= 28, pages.length + " pages");
+  for (const p of pages) {
+    const s = fs.readFileSync(path.join(__dirname, p), "utf8"), lab = /^(lab|index2d)\.html$/.test(p);
+    assert(/<html lang="en"/.test(s), p + ": lang");
+    const mains = s.match(/<main [^>]*id="main"/g) || [];
+    assert(lab ? mains.length >= 1 : mains.length === 1, p + ": main");
+    // The labs get theirs from labui.js; 404.html has a <base>, so "#main" would leave the page.
+    if (!lab && p !== "404.html") assert(/<body>\s*<a class="skip-link" href="#main">/.test(s), p + ": skip link");
+  }
+});
+
 console.log("Site headers (vercel.json and _headers):");
 
 check("Vercel and Cloudflare send the same security and cache headers", () => {

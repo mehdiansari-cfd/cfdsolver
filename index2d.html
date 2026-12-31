@@ -22,7 +22,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20270101">
+<link rel="stylesheet" href="lab.css?v=20270102">
 
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
@@ -39,7 +39,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270101"></script>
+<script src="labui.js?v=20270102"></script>
 <script src="config.js?v=20261213"></script>
 <script src="account.js?v=20270101"></script>
 <!-- 2D CFD solver (math layer, no DOM). Self-contained. -->
@@ -124,7 +124,7 @@ function schlieren2D(sol) {
 // smoothing; dashed cut lines show where the line-outs are taken.
 // Click to move the cuts; hover to probe.
 // ============================================================
-function Heatmap({ sol, field, lo, hi, Lx, Ly, smooth, cut, hover, onHover, onCut }) {
+function Heatmap({ fieldLabel, sol, field, lo, hi, Lx, Ly, smooth, cut, hover, onHover, onCut }) {
   const geo = useRef(null);
   const off = useRef(null);
   const ref = useCanvas((ctx, W, H) => {
@@ -177,6 +177,7 @@ function Heatmap({ sol, field, lo, hi, Lx, Ly, smooth, cut, hover, onHover, onCu
     return { x: fx * Lx, y: (1 - fy) * Ly };
   };
   return <canvas ref={ref} className="stage-canvas" style={{ height: "min(68vh, 720px, calc(100vw - 32px))" }}
+                 role="img" aria-label={"2D field: " + fieldLabel + (field ? ", from " + fmt(lo, 3) + " to " + fmt(hi, 3) : "") + ". The cuts can be set in the Display section."}
                  onPointerMove={e => onHover(toDomain(e))} onPointerLeave={e => e.pointerType !== "touch" && onHover(null)}
                  onClick={e => { const p = toDomain(e); if (p) onCut(p); }} />;
 }
@@ -336,6 +337,10 @@ function App() {
                                  { value: "pressure", label: "p" }, { value: "Mach", label: "M" }]} />
             <Toggle checked={smooth} onChange={setSmooth} label="smooth interpolation" />
             <Toggle checked={showSlices} onChange={setShowSlices} label="line-outs along the cuts" />
+            <div className="grid-3">
+              <NumField label="cut at x" value={+cut.x.toFixed(3)} step={0.05} onChange={v => setCutF(c => ({ x: Math.max(0, Math.min(1, v / SLx)), y: c.y }))} />
+              <NumField label="cut at y" value={+cut.y.toFixed(3)} step={0.05} onChange={v => setCutF(c => ({ x: c.x, y: Math.max(0, Math.min(1, v / SLy)) }))} />
+            </div>
             <button className="btn" onClick={() => setCutF({ x: 0.5, y: 0.5 })}>Reset cuts to centre</button>
           </Section>
           <Section title="Export">
@@ -346,7 +351,7 @@ function App() {
           </Section>
         </aside>
 
-        <main className="main">
+        <main className="main" id="main" tabIndex={-1}>
           <Transport player={player} stale={stale}
                      onSolve={() => run("solve")} onPlay={() => run("play")}
                      info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
@@ -362,7 +367,7 @@ function App() {
                 cuts at x = {fmt(cut.x, 3)}, y = {fmt(cut.y, 3)}</span>
             </div>
             <div className="stage-body">
-              <Heatmap sol={sol} field={field} lo={lo} hi={hi} Lx={SLx} Ly={SLy} smooth={smooth}
+              <Heatmap fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} Lx={SLx} Ly={SLy} smooth={smooth}
                        cut={cut} hover={hover} onHover={setHover}
                        onCut={p => setCutF({ x: p.x / SLx, y: p.y / SLy })} />
             </div>

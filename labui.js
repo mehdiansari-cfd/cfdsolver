@@ -467,6 +467,57 @@
   // Components
   // ============================================================
 
+  // Dialogs: focus moves in when one opens, Tab stays inside, Escape closes it,
+  // and focus returns to the control that opened it.
+  const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)";
+  function useDialogFocus(open, onClose) {
+    const ref = useRef(null), close = useRef(onClose); close.current = onClose;
+    useEffect(() => {
+      if (!open || !ref.current) return undefined;
+      const box = ref.current, opener = document.activeElement;
+      const items = () => Array.from(box.querySelectorAll(FOCUSABLE)).filter(el => el.tabIndex >= 0 && el.offsetParent !== null);
+      if (items()[0]) items()[0].focus();
+      const onKey = e => {
+        if (e.key === "Escape") return close.current();
+        if (e.key !== "Tab") return;
+        const list = items(), first = list[0], last = list[list.length - 1];
+        const at = document.activeElement, outside = !box.contains(at);
+        if (e.shiftKey ? at === first || outside : at === last || outside) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      };
+      window.addEventListener("keydown", onKey);
+      return () => {
+        window.removeEventListener("keydown", onKey);
+        if (opener && opener.isConnected && opener.focus) opener.focus();
+      };
+    }, [open]);
+    return ref;
+  }
+
+  // Keyboard probing for a field view over 0…L: spread onto its canvas. It acts as a
+  // slider, so the arrow keys move the probe that every linked plot shows.
+  const PROBE_STEPS = 100;
+  function probeSlider({ hoverX, L, onHover, label, valueText }) {
+    const at = hoverX == null ? 0.5 * L : hoverX, d = L / PROBE_STEPS;
+    const moves = { ArrowLeft: at - d, ArrowDown: at - d, ArrowRight: at + d, ArrowUp: at + d,
+                    PageDown: at - 10 * d, PageUp: at + 10 * d, Home: 0, End: L };
+    return {
+      role: "slider", tabIndex: 0, "aria-label": label, "aria-valuemin": 0, "aria-valuemax": L, "aria-valuenow": +at.toPrecision(4),
+      "aria-valuetext": hoverX == null ? "no probe; use the arrow keys" : valueText,
+      onKeyDown: e => {
+        if (e.key === "Escape") return onHover(null);
+        if (!(e.key in moves)) return;
+        e.preventDefault(); e.stopPropagation();           // not the "step one frame" shortcut
+        onHover(Math.max(0, Math.min(L, moves[e.key])));
+      }
+    };
+  }
+  // The field's value at x, for the probe's spoken text.
+  function probeText(x, L, field, name) {
+    if (x == null || !field) return "";
+    const i = Math.max(0, Math.min(field.length - 1, Math.floor(x / L * field.length)));
+    return "x = " + fmt(x, 3) + ", " + name + " " + fmt(field[i], 3);
+  }
+
   // Number input that keeps the user's text while typing ("0.", "-", "1e")
   // and only reports finite numbers upward.
   function NumField({ label, value, onChange, step, title }) {
@@ -503,10 +554,19 @@
 
   function Segmented({ value, onChange, options, label }) {
     return h("div", { className: "segmented", role: "radiogroup", "aria-label": label },
-      options.map(o => {
+      options.map((o, i) => {
         const v = typeof o === "string" ? o : o.value;
+        // One Tab stop per group; the arrow keys move the choice, as with native radios.
+        const onKeyDown = e => {
+          const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+          if (!step) return;
+          e.preventDefault(); e.stopPropagation();
+          const k = (i + step + options.length) % options.length, next = options[k];
+          e.currentTarget.parentNode.children[k].focus();
+          onChange(typeof next === "string" ? next : next.value);
+        };
         return h("button", {
-          key: v, type: "button", role: "radio", "aria-checked": v === value,
+          key: v, type: "button", role: "radio", "aria-checked": v === value, tabIndex: v === value ? 0 : -1, onKeyDown,
           className: v === value ? "on" : "", onClick: () => onChange(v)
         }, typeof o === "string" ? o : o.label);
       }));
@@ -552,6 +612,10 @@
         refArr && Number.isFinite(refArr[i]) ? h("span", { className: "muted" }, " · ref " + fmt(refArr[i])) : null,
         ref2 && Number.isFinite(ref2[i]) ? h("span", { className: "muted" }, " · " + (ref2Label || "ref 2") + " " + fmt(ref2[i])) : null);
     }
+    const label = "Plot of " + title + (x && x.length && Number.isFinite(rlo) && Number.isFinite(rhi)
+      ? ". Horizontal axis from " + fmt(x[0], 3) + " to " + fmt(x[x.length - 1], 3) + "; values from " + fmt(rlo, 3) + " to " + fmt(rhi, 3)
+        + (refArr ? ", with the " + (refLabel || "exact") + " solution dashed" : "") + "."
+      : ".");
     return h("figure", { className: "plot-card" + (wide ? " wide" : "") },
       h("figcaption", null,
         h("span", { className: "plot-title" }, title),
@@ -561,7 +625,7 @@
           refArr ? h("i", { className: "sw-ref" }) : null, refArr ? (refLabel || "exact") : null,
           ref2 ? h("i", { className: "sw-ref2" }) : null, ref2 ? (ref2Label || "ref 2") : null,
           points ? h("i", { className: "sw-data" }) : null, points ? (pointsLabel || "data") : null) : null),
-      h("canvas", { ref: cvRef, className: "plot-canvas", onPointerMove: onMove, onPointerDown: onMove,
+      h("canvas", { ref: cvRef, className: "plot-canvas", role: "img", "aria-label": label, onPointerMove: onMove, onPointerDown: onMove,
                     onPointerLeave: e => onHover && e.pointerType !== "touch" && onHover(null) }));
   }
 
@@ -598,14 +662,14 @@
           disabled: !p,
           onChange: e => p && (p.pause(), p.seek(tEnd * e.target.value / 1000))
         })),
-      h("select", { className: "speed", value: p ? p.speed : 1, title: "Playback speed",
+      h("select", { className: "speed", value: p ? p.speed : 1, title: "Playback speed", "aria-label": "Playback speed",
                     onChange: e => p && p.setSpeed(parseFloat(e.target.value)) },
         SPEEDS.map(s => h("option", { key: s, value: s }, s + "×"))),
       h("div", { className: "clock" },
         h("span", null, h("span", { className: "muted" }, "t "), fmt(cursor * ts, 4)),
         h("span", { className: "muted" }, " / " + fmt(tEnd * ts, 3) + tl)),
       info ? h("div", { className: "meta" }, info) : null,
-      h("span", { className: "chip chip-" + status }, STATUS_TEXT[status] || status));
+      h("span", { className: "chip chip-" + status, role: "status" }, STATUS_TEXT[status] || status));
   }
 
   // ---------- Top bar with page tabs ----------
@@ -628,15 +692,10 @@
       window.addEventListener(THEME_EVENT, f);
       return () => window.removeEventListener(THEME_EVENT, f);
     }, []);
-    useEffect(() => {
-      if (!open) return;
-      const onKey = e => { if (e.key === "Escape") onClose(); };
-      window.addEventListener("keydown", onKey);
-      return () => window.removeEventListener("keydown", onKey);
-    }, [open]);
+    const boxRef = useDialogFocus(open, onClose);
     if (!open) return null;
     return h("div", { className: "drawer-backdrop", onClick: onClose },
-      h("aside", { className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-label": "Settings" },
+      h("aside", { ref: boxRef, className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-modal": true, "aria-label": "Settings" },
         h("button", { className: "btn icon drawer-close", onClick: onClose, "aria-label": "Close" }, "×"),
         h("h2", null, "Settings"),
         h("h3", null, "Appearance"),
@@ -670,7 +729,11 @@
 
   function TopBar({ active, scheme, onHelp, onAsk }) {
     const [settingsOpen, setSettingsOpen] = useState(false);
+    // The lab's #hash picks the workspace, so the skip link moves focus itself.
+    const skip = e => { e.preventDefault(); const m = document.getElementById("main"); if (m) m.focus(); };
     return h("header", { className: "topbar" },
+      h("a", { className: "skip-link", href: "#main", onClick: skip }, "Skip to the results"),
+      h("h1", { className: "visually-hidden" }, (LAB_TABS.find(t => t.id === active) || LAB_TABS[0]).label + " simulator"),
       h("a", { className: "brand", href: "index.html", title: "Back to the start page" },
         h("span", { className: "brand-mark", "aria-hidden": true }), "Euler Lab"),
       h("nav", { className: "tabs", "aria-label": "Workspaces" },
@@ -689,9 +752,10 @@
   }
 
   function HelpDrawer({ open, onClose, children }) {
+    const boxRef = useDialogFocus(open, onClose);
     if (!open) return null;
     return h("div", { className: "drawer-backdrop", onClick: onClose },
-      h("aside", { className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-label": "Help" },
+      h("aside", { ref: boxRef, className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-modal": true, "aria-label": "Help" },
         h("button", { className: "btn icon drawer-close", onClick: onClose, "aria-label": "Close" }, "×"),
         children,
         h("h3", null, "Shortcuts"),
@@ -700,6 +764,7 @@
           h("dt", null, "Space"), h("dd", null, "play / pause"),
           h("dt", null, "← →"),   h("dd", null, "step one frame"),
           h("dt", null, "Home End"), h("dd", null, "jump to start / end"),
+          h("dt", null, "Tab, then ← →"), h("dd", null, "on the 1D field view: move the probe"),
           h("dt", null, "?"),     h("dd", null, "toggle this panel"))));
   }
 
@@ -710,6 +775,9 @@
       const onKey = e => {
         const tag = (e.target.tagName || "").toLowerCase();
         if (tag === "input" || tag === "select" || tag === "textarea" || e.metaKey || e.ctrlKey || e.altKey) return;
+        // Enter and Space belong to a focused button, link or section heading.
+        if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("button, a, summary")) return;
+        if (document.querySelector("[aria-modal='true']") && e.key !== "?") return;
         const fn = ref.current[e.key];
         if (fn) { e.preventDefault(); fn(e); }
       };
@@ -834,12 +902,7 @@
       if (!A) { setErr("Accounts aren’t available here."); return; }
       A.listProjects().then(setList).catch(e => setErr(e.message));
     }, [open]);
-    useEffect(() => {
-      if (!open) return undefined;
-      const onKey = e => { if (e.key === "Escape") onClose(); };
-      window.addEventListener("keydown", onKey);
-      return () => window.removeEventListener("keydown", onKey);
-    }, [open]);
+    const boxRef = useDialogFocus(open, onClose);
     if (!open) return null;
     const pick = p => {
       setBusy(p.id);
@@ -847,7 +910,7 @@
     };
     const when = iso => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
     return h("div", { className: "drawer-backdrop", onClick: onClose },
-      h("div", { className: "dialog", role: "dialog", "aria-modal": true, "aria-label": "Open a saved project", onClick: e => e.stopPropagation() },
+      h("div", { ref: boxRef, className: "dialog", role: "dialog", "aria-modal": true, "aria-label": "Open a saved project", onClick: e => e.stopPropagation() },
         h("button", { className: "btn icon drawer-close", onClick: onClose, "aria-label": "Close" }, "×"),
         h("h2", null, "Open from cloud"),
         err ? h("div", { className: "alert" }, err) : null,
@@ -978,7 +1041,7 @@
 
   window.LabUI = {
     THEME, readTheme, setTheme, currentTheme, themePreference, useThemeVersion, fmt, niceTicks, CMAP, colormap,
-    Player, usePlayer, fitCanvas, useCanvas, useSmoothRange, finiteRange, drawPlot, useShortcuts,
+    Player, usePlayer, fitCanvas, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, drawPlot, useShortcuts,
     NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, Colorbar, Probe,
     downloadText, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog, AssistantPanel
   };
