@@ -12,6 +12,7 @@
 //   GEMINI_API_KEY    required
 //   GEMINI_MODEL      optional
 //   AI_DAILY_LIMIT    optional, requests per user per UTC day
+//   AI_DAILY_LIMIT_PRO  optional, the same for accounts on the Pro plan (default: AI_DAILY_LIMIT)
 //   GEMINI_BASE_URL   tests only: a stand-in for Google
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 // ============================================================
@@ -36,9 +37,9 @@ const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const fail = (status: number, error: string, message: string) => reply(status, { error, message });
 
-function dailyLimit(): number {
-  const n = Number(env("AI_DAILY_LIMIT") || DEFAULT_LIMIT);
-  return Number.isInteger(n) && n >= 0 ? n : DEFAULT_LIMIT;
+function dailyLimit(name: string, fallback: number): number {
+  const n = Number(env(name) || fallback);
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
 }
 
 // Ask the auth server who this token belongs to. The anon key is a valid JWT but not a user.
@@ -104,8 +105,9 @@ Deno.serve(async (req: Request) => {
       return fail(503, "unavailable", "The assistant isn’t set up yet.");
     }
 
-    const limit = dailyLimit();
-    const quota = await rpc("take_ai_quota", { p_user: uid, p_limit: limit });
+    const free = dailyLimit("AI_DAILY_LIMIT", DEFAULT_LIMIT);
+    const quota = await rpc("take_ai_quota_by_plan", { p_user: uid, p_free: free, p_pro: dailyLimit("AI_DAILY_LIMIT_PRO", free) });
+    const limit = quota.limit;
     if (!quota.allowed && quota.reason === "age") {
       return fail(403, "age", "The assistant is only for accounts confirmed as 18 or older.");
     }

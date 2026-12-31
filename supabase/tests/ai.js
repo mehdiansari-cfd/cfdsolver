@@ -19,6 +19,7 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
 const CLI = ["-y", "supabase@3.6.0"];
 const LIMIT = 20;                                  // the function's default; not set in the env below
+const PRO_LIMIT = 25;                              // set in the env below
 const FAKE_KEY = "fake-key-for-local-tests";
 
 const status = JSON.parse((t => t.slice(t.indexOf("{")))(
@@ -67,7 +68,7 @@ const fn = "/functions/v1/ai-assist";
 (async function main() {
   startFake();
   const envFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "eulerlab-ai-")), "test.env");
-  fs.writeFileSync(envFile, "GEMINI_API_KEY=" + FAKE_KEY + "\nGEMINI_BASE_URL=http://" + FAKE + ":8080\n");
+  fs.writeFileSync(envFile, "GEMINI_API_KEY=" + FAKE_KEY + "\nGEMINI_BASE_URL=http://" + FAKE + ":8080\nAI_DAILY_LIMIT_PRO=" + PRO_LIMIT + "\n");
   let log = "";
   const serve = spawn("npx", CLI.concat(["functions", "serve", "--env-file", envFile]), { cwd: ROOT, detached: true });
   serve.stdout.on("data", d => { log += d; }); serve.stderr.on("data", d => { log += d; });
@@ -137,6 +138,13 @@ const fn = "/functions/v1/ai-assist";
       await api("POST", "/rest/v1/rpc/refund_ai_quota", { body: { p_user: A.id } }),
     ];
     check("users can't change their count or call the quota functions", tamper.every(r => r.status >= 400) && await used(A) === LIMIT, tamper.map(r => r.status).join(","));
+    const promote = await api("PATCH", "/rest/v1/profiles?id=eq." + A.id, { token: A.token, body: { plan: "pro" } });
+    const claim = await api("POST", "/rest/v1/rpc/take_ai_quota_by_plan", { token: A.token, body: { p_user: A.id, p_free: 999, p_pro: 999 } });
+    check("users can't make themselves Pro or call the plan-aware quota", promote.status >= 400 && claim.status >= 400 && (await ask(A)).status === 429,
+          promote.status + " / " + claim.status);
+    await admin("PATCH", "/rest/v1/profiles?id=eq." + A.id, { plan: "pro" });
+    const pro = await ask(A);
+    check("a Pro account gets the Pro limit", pro.status === 200 && pro.data.used === LIMIT + 1 && pro.data.limit === PRO_LIMIT, JSON.stringify(pro.data));
     check("the log shows the failure's status, but no question, answer or key",
           /Gemini answered with status 503/.test(log) && !log.includes(ASK.question) && !log.includes("a shock runs right") && !log.includes(FAKE_KEY) && !log.includes("secret detail"));
   } finally {

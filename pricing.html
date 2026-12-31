@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Plans · Euler Lab</title>
+<meta name="description" content="What is free in Euler Lab and what a paid plan might add.">
+<!-- Draft: not linked from anywhere until the plan, price and refund policy are decided. -->
+<meta name="robots" content="noindex">
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="lab.css?v=20270102">
+<script src="site.js?v=20261213"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="validation.html">Validation</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1" class="wrap">
+<div class="bento">
+  <section class="tile w2 key">
+    <h1>Plans</h1>
+    <p>Everything on this site is free today. A paid Pro plan is being considered. It is not on sale and has no price yet.</p>
+  </section>
+  <section class="tile w2">
+    <h2>What stays free</h2>
+    <p>The solvers, the exact solutions, the calculators, the tutorials, the practice questions and the command-line runner. The code is MIT-licensed.</p>
+  </section>
+  <section class="tile w4">
+    <h2>What Pro might add</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Feature</th><th>Free</th><th>Pro (planned)</th></tr></thead>
+      <tbody>
+        <tr><td>Shock tube, nozzle, facility and 2D solvers</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Case files, CSV export, printed report</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>AI assistant, when it is switched on</td><td>Daily limit</td><td>Higher daily limit</td></tr>
+        <tr><td>Courses with assignments and scores</td><td>To be decided</td><td>Yes</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

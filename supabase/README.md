@@ -30,6 +30,7 @@ Secrets never go in this folder: the `service_role` key stays in the Supabase da
 | `GEMINI_API_KEY` | none (required) | From Google AI Studio |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | |
 | `AI_DAILY_LIMIT` | `20` | Requests per user per UTC day |
+| `AI_DAILY_LIMIT_PRO` | same as `AI_DAILY_LIMIT` | The same, for accounts whose `profiles.plan` is `pro` |
 
 To try real answers locally, put `GEMINI_API_KEY=...` in `supabase/.env.local` (gitignored) and run
 `npx supabase@3.6.0 functions serve --env-file supabase/.env.local`. On the hosted project:
