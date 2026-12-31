@@ -1,5 +1,5 @@
 /* ============================================================
-   account.js: accounts and cloud-saved projects (PRODUCT-PLAN.md Phase 2).
+   account.js: accounts, cloud-saved projects (PRODUCT-PLAN.md Phase 2) and courses (Phase 4).
 
    The ONLY file that talks to Supabase. It loads the Supabase JS client
    from unpkg at one exact, integrity-checked version, and only when
@@ -17,7 +17,10 @@
      profile(), updateProfile(fields)  display_name, role, training_opt_in
      listProjects(), getProject(id), saveProject(caseObj, name, id?),
      renameProject(id, name), deleteProject(id)
-     exportData()                      -> { profile, projects, ai_usage } for "export my data"
+     courses: listCourses, createCourse, updateCourse, deleteCourse, joinCode, resetJoinCode,
+              courseForCode, joinCourse, getCourse, removeStudent
+     assignments: createAssignment, updateAssignment, deleteAssignment, getAssignment, submitAnswer
+     exportData()                      -> everything the account holds, for "export my data"
      deleteAccount()                   deletes the user; the database cascades the rest
 
    Pure helpers (also exported for Node; test.js checks them):
@@ -188,12 +191,88 @@
     _unwrap(await c.from("projects").delete().eq("id", id));
   }
 
+  // ---------- courses (PRODUCT-PLAN.md Phase 4). The database enforces who may do what. ----------
+  const NOT_FOUND = "This doesn’t exist, or you don’t have access to it.";
+  async function _rpc(fn, args) { const c = await _signedIn(); return _unwrap(await c.rpc(fn, args)); }
+
+  // Every course the user teaches or has joined; `teaches` tells which.
+  async function listCourses() {
+    const c = await _signedIn();
+    return _unwrap(await c.from("courses").select("id, owner, name, join_open, created_at").order("created_at", { ascending: false }))
+      .map(x => Object.assign(x, { teaches: x.owner === currentUser.id }));
+  }
+  async function createCourse(name) {
+    const c = await _signedIn(), title = String(name || "").trim();
+    if (!title || title.length > NAME_MAX) throw new Error("A course name needs 1 to " + NAME_MAX + " characters.");
+    return _unwrap(await c.from("courses").insert({ name: title }).select("id, name").single());
+  }
+  async function updateCourse(id, fields) {                       // name, join_open
+    const c = await _signedIn();
+    _unwrap(await c.from("courses").update(fields).eq("id", id));
+  }
+  async function deleteCourse(id) { const c = await _signedIn(); _unwrap(await c.from("courses").delete().eq("id", id)); }
+  const joinCode = id => _rpc("course_join_code", { p_course: id });
+  const resetJoinCode = id => _rpc("reset_join_code", { p_course: id });
+  const courseForCode = code => _rpc("course_for_code", { p_code: code });          // null: wrong or closed
+  const joinCourse = (code, name) => _rpc("join_course", { p_code: code, p_name: name });
+
+  // The course with its assignments. An instructor also gets the roster and everyone's results; a student only their own.
+  async function getCourse(id) {
+    const c = await _signedIn();
+    const course = _unwrap(await c.from("courses").select("id, owner, name, join_open").eq("id", id).maybeSingle());
+    if (!course) throw new Error(NOT_FOUND);
+    const [assignments, members, submissions] = (await Promise.all([
+      c.from("assignments").select("id, title, workspace, questions, max_attempts, due_at, created_at").eq("course_id", id).order("created_at"),
+      c.from("course_members").select("student, display_name, joined_at").eq("course_id", id).order("display_name"),
+      c.from("submissions").select("assignment_id, student, results, correct_count, updated_at").eq("course_id", id),
+    ])).map(_unwrap);
+    return Object.assign(course, { teaches: course.owner === currentUser.id, assignments, members, submissions });
+  }
+  async function removeStudent(courseId, student) {
+    const c = await _signedIn();
+    _unwrap(await c.from("course_members").delete().eq("course_id", courseId).eq("student", student));
+  }
+
+  // a: { title, instructions, case, questions, answers, maxAttempts, dueAt }; questions and answers from EulerTeach.splitAssignment.
+  async function createAssignment(courseId, a) {
+    const row = projectRowFromCase(a.case, a.title);             // validates the case, and its size
+    return _rpc("create_assignment", { p_course: courseId, p_title: row.name, p_instructions: a.instructions || "", p_workspace: row.workspace,
+      p_case: row.case_json, p_questions: a.questions, p_answers: a.answers, p_max_attempts: a.maxAttempts, p_due_at: a.dueAt || null });
+  }
+  async function updateAssignment(id, fields) {                   // title, instructions, due_at
+    const c = await _signedIn();
+    _unwrap(await c.from("assignments").update(fields).eq("id", id));
+  }
+  async function deleteAssignment(id) { const c = await _signedIn(); _unwrap(await c.from("assignments").delete().eq("id", id)); }
+  // An assignment with the caller's own results; `teaches` and the answers too for the instructor.
+  async function getAssignment(id) {
+    const c = await _signedIn();
+    const a = _unwrap(await c.from("assignments").select("id, course_id, title, instructions, workspace, case_json, questions, max_attempts, due_at, courses(name, owner)").eq("id", id).maybeSingle());
+    if (!a) throw new Error(NOT_FOUND);
+    const teaches = a.courses.owner === currentUser.id;
+    const [sub, key] = (await Promise.all([
+      c.from("submissions").select("results").eq("assignment_id", id).eq("student", currentUser.id).maybeSingle(),
+      teaches ? c.from("answer_keys").select("answers").eq("assignment_id", id).maybeSingle() : { data: null },
+    ])).map(_unwrap);
+    return Object.assign(a, { teaches, results: sub ? sub.results : {}, answers: key ? key.answers : null });
+  }
+  const submitAnswer = (assignmentId, questionId, answer) => _rpc("submit_answer", { p_assignment: assignmentId, p_question: questionId, p_answer: answer });
+
   async function exportData() {
     const c = await _signedIn();
     const prof = await profile();
     const projects = _unwrap(await c.from("projects").select("id, name, workspace, case_json, created_at, updated_at").order("created_at"));
     const ai_usage = _unwrap(await c.from("ai_usage").select("day, count").order("day"));   // counts only: questions are never stored
-    return { exported_at: new Date().toISOString(), email: currentUser.email, profile: prof, projects, ai_usage };
+    // Courses: what the user created, and their own work as a student. Their students' data is not theirs to export here.
+    const [courses, assignments, answer_keys, memberships, submissions] = (await Promise.all([
+      c.from("courses").select("id, name, join_open, created_at").eq("owner", currentUser.id),
+      c.from("assignments").select("id, course_id, title, instructions, case_json, questions, max_attempts, due_at, created_at, courses!inner(owner)").eq("courses.owner", currentUser.id),
+      c.from("answer_keys").select("assignment_id, answers"),
+      c.from("course_members").select("course_id, display_name, joined_at, courses(name)").eq("student", currentUser.id),
+      c.from("submissions").select("assignment_id, course_id, results, correct_count, updated_at").eq("student", currentUser.id),
+    ])).map(_unwrap);
+    return { exported_at: new Date().toISOString(), email: currentUser.email, profile: prof, projects, ai_usage,
+             teaching: { courses, assignments: assignments.map(({ courses: _c, ...a }) => a), answer_keys }, learning: { memberships, submissions } };
   }
   async function deleteAccount() {
     const c = await _signedIn();
@@ -203,5 +282,7 @@
 
   root.EulerAccount = Object.assign({ isEnabled, ready, user, accessToken, onChange, sendMagicLink, signOut, profile, updateProfile,
                                       listProjects, getProject, saveProject, renameProject, deleteProject,
+                                      listCourses, createCourse, updateCourse, deleteCourse, joinCode, resetJoinCode, courseForCode, joinCourse,
+                                      getCourse, removeStudent, createAssignment, updateAssignment, deleteAssignment, getAssignment, submitAnswer,
                                       exportData, deleteAccount }, api);
 })(typeof globalThis !== "undefined" ? globalThis : this);
