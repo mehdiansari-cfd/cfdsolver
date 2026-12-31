@@ -31,8 +31,8 @@
   // the lab.css tokens: readTheme() refreshes it, and a theme switch fires
   // THEME_EVENT so every useCanvas redraws. Defaults are the dark theme.
   const THEME = {
-    plotBg: "#15181d", stage: "#0f1114", grid: "#1f242a", axis: "#343a43", tick: "#7d8794", ink: "#e8eaed",
-    series: "#d9653f", data: "#4a8fe0", ref: "#98a0ab", ref2: "#5fb3a3", cursor: "#d7a33c", accent: "#e2724b",
+    plotBg: "#121417", stage: "#0b0d0f", grid: "#23282e", axis: "#5d656f", tick: "#969ea8", ink: "#e6e8eb",
+    series: "#6ea3e0", data: "#e58a52", ref: "#98a0ab", ref2: "#5fb3a3", cursor: "#d7a33c", accent: "#8ab4e8",
     wall: "#c8ccd2",
     font: "10px ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace"
   };
