@@ -10,7 +10,7 @@ suggestions to apply there so the project is more discoverable and shares well.
 
 ## About → Website
 
-> https://mehdiansari-cfd.github.io/cfdsolver/
+> https://eulerslab.vercel.app/
 
 ## Topics
 

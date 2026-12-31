@@ -13,7 +13,7 @@ authors:
     given-names: Mehdi
     alias: mehdiansari-cfd
 repository-code: "https://github.com/mehdiansari-cfd/cfdsolver"
-url: "https://mehdiansari-cfd.github.io/cfdsolver/"
+url: "https://eulerslab.vercel.app/"
 license: MIT
 keywords:
   - computational fluid dynamics

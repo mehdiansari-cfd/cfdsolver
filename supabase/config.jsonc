@@ -191,7 +191,7 @@
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     // Local dev serves the static site on 8766 (CSP) or 8765. The hosted project needs the live site
-    // (https://mehdiansari-cfd.github.io/cfdsolver/**) added in the dashboard: this file only drives the local stack.
+    // (https://eulerslab.vercel.app/**) added in the dashboard: this file only drives the local stack.
     "additional_redirect_urls": ["http://localhost:8766/**", "http://localhost:8765/**", "http://127.0.0.1:8766/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
