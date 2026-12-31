@@ -24,7 +24,18 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="lab.css?v=20270102">
+</head>
+<body>
+<div id="root"><div class="boot boot-intro">
+  <h1>Euler Lab: 2D compressible-flow simulator</h1>
+  <p>Two-dimensional Euler simulations in your browser: a radial Sod shock tube, four-quadrant Riemann problems, a Sedov blast
+    and the Kelvin–Helmholtz instability, with selectable Riemann solvers and line-outs along any cut.</p>
+  <p class="boot-status">Loading the lab…</p>
+  <noscript><p>The lab needs JavaScript to run simulations. Without it you can still read the
+    <a href="learn/index.html">tutorials</a> and the <a href="validation.html">validation report</a>.</p></noscript>
+</div></div>
 
+<!-- Scripts sit below the intro, not in <head>, so the page shows text while they load. -->
 <!-- React + Babel from CDN (UI rendering only). Versions are pinned so an
      upstream release can never change or break the page. -->
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -45,16 +56,6 @@
 <script src="account.js?v=20270101"></script>
 <!-- 2D CFD solver (math layer, no DOM). Self-contained. -->
 <script src="solver2d.js?v=20261213"></script>
-</head>
-<body>
-<div id="root"><div class="boot boot-intro">
-  <h1>Euler Lab: 2D compressible-flow simulator</h1>
-  <p>Two-dimensional Euler simulations in your browser: a radial Sod shock tube, four-quadrant Riemann problems, a Sedov blast
-    and the Kelvin–Helmholtz instability, with selectable Riemann solvers and line-outs along any cut.</p>
-  <p class="boot-status">Loading the lab…</p>
-  <noscript><p>The lab needs JavaScript to run simulations. Without it you can still read the
-    <a href="learn/index.html">tutorials</a> and the <a href="validation.html">validation report</a>.</p></noscript>
-</div></div>
 
 <!-- UI layer: React components only. Math comes from solver2d.js globals. -->
 <script type="text/babel" data-presets="react-classic">
@@ -85,6 +86,11 @@ const CFL_SAFE = 0.5;
 // Cap their total memory so big grids get fewer (not slower) frames.
 const FRAME_MEMORY_BYTES = 96e6;
 const MAX_FRAMES_2D = 200, MIN_FRAMES_2D = 24;
+
+// Phones start presets on a coarser grid (cost grows as N³); Nx and Ny can still be raised.
+const PHONE_N_MAX = 100;
+const PHONE = window.matchMedia("(max-width: 860px)").matches;
+const presetN = N => (PHONE ? Math.min(N, PHONE_N_MAX) : N);
 
 function framesFor(Nx, Ny) {
   const bytes = 4 * 4 * (Nx + 4) * (Ny + 4);
@@ -189,8 +195,8 @@ function Heatmap({ fieldLabel, sol, field, lo, hi, Lx, Ly, smooth, cut, hover, o
 function App() {
   const P0 = PRESETS2D["Sod-radial"];
   const [preset, setPreset]   = useState("Sod-radial");
-  const [Nx, setNx]           = useState(P0.N);
-  const [Ny, setNy]           = useState(P0.N);
+  const [Nx, setNx]           = useState(presetN(P0.N));
+  const [Ny, setNy]           = useState(presetN(P0.N));
   const [gamma, setGamma]     = useState(P0.gamma);
   const [cfl, setCfl]         = useState(P0.cfl);
   const [tEnd, setTEnd]       = useState(P0.tEnd);
@@ -237,9 +243,9 @@ function App() {
   };
 
   const loadPreset = name => {
-    const q = PRESETS2D[name];
-    setPreset(name); setNx(q.N); setNy(q.N); setGamma(q.gamma); setCfl(q.cfl); setTEnd(q.tEnd);
-    run("solve", { preset: name, Nx: q.N, Ny: q.N, Lx: q.Lx, Ly: q.Ly, gamma: q.gamma, cfl: q.cfl, tEnd: q.tEnd, flux });
+    const q = PRESETS2D[name], N = presetN(q.N);
+    setPreset(name); setNx(N); setNy(N); setGamma(q.gamma); setCfl(q.cfl); setTEnd(q.tEnd);
+    run("solve", { preset: name, Nx: N, Ny: N, Lx: q.Lx, Ly: q.Ly, gamma: q.gamma, cfl: q.cfl, tEnd: q.tEnd, flux });
   };
 
   useEffect(() => { run("solve"); /* eslint-disable-next-line */ }, []);
@@ -330,7 +336,7 @@ function App() {
             </div>
             {cfl > CFL_SAFE && <div className="note" style={{ color: "var(--accent-2)" }}>
               CFL above {CFL_SAFE} is past the usual MUSCL + RK2 margin.</div>}
-            <div className="note">{framesFor(Nx, Ny)} recorded frames at this grid size.</div>
+            <div className="note">{framesFor(Nx, Ny)} recorded frames at this grid size.{PHONE ? " Presets start at " + PHONE_N_MAX + " cells a side on small screens." : ""}</div>
           </Section>
           <Section title="Display">
             <Segmented label="Field" value={viewMode} onChange={setViewMode}

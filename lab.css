@@ -570,7 +570,7 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
   .transport .btn.icon[aria-label$="frame"] { display: none; }
   .transport .speed { width: 76px; }
   .transport .chip { margin-left: auto; }
-  .transport .scrub { order: 10; flex: 1 1 120px; min-width: 0; margin: 0 2px; }
+  .transport .scrub { order: 10; flex: 1 1 60%; min-width: 0; margin: 0 2px; }   /* always its own row: no jump when the status changes */
   .transport .clock { order: 11; font-size: 12px; }
   .transport .meta { display: none; }
 
