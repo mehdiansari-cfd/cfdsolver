@@ -24,14 +24,6 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="lab.css?v=20270102">
 <script src="site.js?v=20261213"></script>
-<style>
-  .prose .ways { display: block; margin: 28px 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); font-family: var(--font-ui); }
-  .prose .ways li { margin: 0; border-top: 1px solid var(--line); }
-  .ways a { display: flex; flex-direction: column; gap: 2px; padding: 11px 0; text-decoration: none; }
-  .ways a:hover b { text-decoration: underline; }
-  .ways b { color: var(--accent); font-size: 15.5px; }
-  .ways span { font-size: 14px; line-height: 1.5; color: var(--muted); }
-</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
@@ -53,29 +45,17 @@
 </header>
 
 <main id="main" tabindex="-1" class="wrap">
-<article class="prose">
-  <h1>Contact</h1>
-  <p class="lede">Euler Lab is developed in the open on GitHub, so that is the place to reach us.
-    A free GitHub account lets you open an issue or comment on one.</p>
-
-  <ul class="ways">
-    <li><a href="https://github.com/mehdiansari-cfd/cfdsolver/issues/new?labels=bug&amp;title=Bug%3A%20">
-      <b>Report a bug</b><span>A wrong number, a crash or a page that looks broken. Say what you did and, if you can, attach the case file (Save case).</span></a></li>
-    <li><a href="https://github.com/mehdiansari-cfd/cfdsolver/issues/new?labels=enhancement">
-      <b>Suggest a feature</b><span>A workspace, a gas, a plot or a tutorial you’d like to see.</span></a></li>
-    <li><a href="https://github.com/mehdiansari-cfd/cfdsolver/issues/new?labels=teaching&amp;title=Teaching%3A%20">
-      <b>Use it in a course</b><span>Tell us what you teach and which modules would help. Early instructor feedback shapes the teaching features.</span></a></li>
-    <li><a href="https://github.com/mehdiansari-cfd/cfdsolver/blob/main/CONTRIBUTING.md">
-      <b>Contribute</b><span>Code, test cases or experimental data with a clear source. The contributing guide explains how.</span></a></li>
-  </ul>
-
-  <div class="callout">
-    <b>Before you post</b>
-    <p>Issues on GitHub are public. Don’t include anything confidential, such as unpublished data or your personal contact details.</p>
-  </div>
-
-  <p>To browse existing reports and discussions, see the <a href="https://github.com/mehdiansari-cfd/cfdsolver/issues">issue list</a>.</p>
-</article>
+<div class="bento">
+  <section class="tile w2 key">
+    <h1>Contact</h1>
+    <p>Euler Lab is developed in the open on GitHub, so that is the place to reach us. A free GitHub account lets you open an issue or comment on one.</p>
+  </section>
+  <a class="tile" href="https://github.com/mehdiansari-cfd/cfdsolver/issues/new?labels=bug&amp;title=Bug%3A%20"><h2>Report a bug</h2><p>A wrong number, a crash or a page that looks broken. Say what you did and, if you can, attach the case file (Save case).</p></a>
+  <a class="tile" href="https://github.com/mehdiansari-cfd/cfdsolver/issues/new?labels=enhancement"><h2>Suggest a feature</h2><p>A workspace, a gas, a plot or a tutorial you’d like to see.</p></a>
+  <a class="tile w2" href="https://github.com/mehdiansari-cfd/cfdsolver/issues/new?labels=teaching&amp;title=Teaching%3A%20"><h2>Use it in a course</h2><p>Tell us what you teach and which modules would help. Early instructor feedback shapes the teaching features.</p></a>
+  <a class="tile w2" href="https://github.com/mehdiansari-cfd/cfdsolver/blob/main/CONTRIBUTING.md"><h2>Contribute</h2><p>Code, test cases or experimental data with a clear source. The contributing guide explains how.</p></a>
+  <section class="tile w4"><h2>Before you post</h2><p>Issues on GitHub are public. Don’t include anything confidential, such as unpublished data or your personal contact details.</p><p>To browse existing reports and discussions, see the <a href="https://github.com/mehdiansari-cfd/cfdsolver/issues">issue list</a>.</p></section>
+</div>
 </main>
 
 <footer class="site-foot">

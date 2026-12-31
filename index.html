@@ -27,50 +27,30 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="lab.css?v=20270102">
 <style>
-  /* Start-page layout; colours, type, controls and the shared site header/footer come from lab.css. */
-  body { font-size: 15px; }
-  .intro { padding: 40px 0 26px; max-width: 44rem; }
-  h1 { font-size: clamp(27px, 3.4vw, 34px); line-height: 1.18; letter-spacing: -0.015em; font-weight: 700; margin: 0 0 14px; }
-  .intro p { font-family: var(--font-text); font-size: 18.5px; line-height: 1.55; margin: 0 0 20px; }
-  .intro .btn { height: 40px; padding: 0 20px; font-size: 15px; }
-
-  .live { margin: 0 0 44px; border-top: 1px solid var(--ink); }
-  .live canvas { display: block; width: 100%; }
-  #tube { height: 56px; }
-  #plot { height: 250px; margin-top: 10px; }
-  .live figcaption { font-family: var(--font-text); font-size: 15px; line-height: 1.5; margin-top: 8px; max-width: 48rem; }
-  .live figcaption i { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin: 0 2px; }
-  .live .clock { display: block; font-size: 13px; color: var(--muted); padding: 8px 0; }
-
-  section { padding: 0 0 44px; }
-  h2 { font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 650; margin: 0 0 10px; }
-  section p { font-family: var(--font-text); font-size: 17px; line-height: 1.6; margin: 0 0 14px; max-width: 44rem; }
-  main a:not(.btn) { color: var(--accent); text-underline-offset: 2px; }
-  .scroll { overflow-x: auto; position: relative; border: solid var(--ink); border-width: 1px 0; margin: 16px 0 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.45; }
-  th, td { text-align: left; vertical-align: top; padding: 9px 20px 9px 0; border-bottom: 1px solid var(--line); }
-  thead th { border-bottom-color: var(--ink); font-weight: 600; }
-  tbody th { font-weight: 600; white-space: nowrap; }
-  tbody tr:last-child > * { border-bottom: 0; }
-  pre { margin: 0 0 14px; padding: 14px 16px; background: var(--surface-2); font-family: var(--font-mono); font-size: 13px; line-height: 1.7; overflow-x: auto; }
-  pre .c { color: var(--muted); }
-
-  @media (max-width: 620px) {
-    .intro { padding: 26px 0 20px; }
-    .intro p { font-size: 17px; }
-    #plot { height: 190px; }
-    /* each row becomes a small block, so nothing scrolls sideways */
-    .stack thead { display: none; }
-    .stack tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .stack tr:last-child { border-bottom: 0; }
-    .stack th, .stack td { display: block; padding: 1px 0; border: 0; }
-    .stack td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
-    pre { font-size: 12px; }
-  }
+  /* Start-page tiles; the grid, tiles, colours and header/footer come from lab.css. */
+  .bento { grid-auto-rows: minmax(264px, auto); padding-top: 4px; }
+  .tile canvas { display: block; width: 100%; border-radius: 6px; }
+  .live { margin: 0; }
+  #tube { height: 48px; margin-top: 8px; }
+  #plot { flex: 1; min-height: 220px; height: 220px; margin-top: 12px; border-radius: 0; }
+  #duct { height: 132px; border-radius: 0; }
+  #field { flex: 1; min-height: 170px; height: 170px; margin-top: 8px; }
+  #xt { flex: 1; min-height: 150px; height: 150px; border-radius: 0; margin-top: 12px; }
+  .key-line { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin: 0 3px 0 0; }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .row label { white-space: nowrap; color: var(--muted); font-size: 13.5px; }
+  .row input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+  .row input[type=number], .row select { width: auto; flex: 1; font-size: 15px; }
+  .row output { font-weight: 600; min-width: 2.6em; text-align: right; }
+  .scale { width: 100%; height: auto; margin: auto 0; padding-top: 10px; font: 12px var(--font-ui); }
+  .scale text { fill: var(--muted); } .scale .v { fill: var(--ink); font-weight: 600; }
+  .tile ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .tile li { border-top: 1px solid var(--line); }
+  .tile li a { display: block; padding: 7px 0; }
+  .tile pre { margin: auto 0 0; padding: 14px 0 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75; overflow-x: auto; }
+  .tile pre .c { color: var(--muted); }
+  @media (max-width: 620px) { .bento { grid-auto-rows: auto; } }
 </style>
-<!-- Math layer only (no React): the hero animation runs the real solver. -->
-<script src="gas.js?v=20261213"></script>
-<script src="solver.js?v=20261213"></script>
 <script src="site.js?v=20261213"></script>
 </head>
 <body>
@@ -92,74 +72,124 @@
 </header>
 
 <main id="main" tabindex="-1" class="wrap">
-  <div class="intro">
-    <h1>Compressible-flow simulations you can check</h1>
-    <p>Euler Lab solves the Euler equations for shock tubes, nozzles and 2D flows in your browser, and plots each 1D result
-      against its exact solution. It is free, and there is nothing to install.</p>
-    <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
-  </div>
+<div class="bento">
 
-  <figure class="live" aria-label="Live Sod shock-tube simulation">
-    <div class="clock" id="clock">t = 0.000</div>
+  <section class="tile w2 key">
+    <h1>Compressible-flow simulations you can check</h1>
+    <p>Shock tubes, nozzles and 2D flows, solved in your browser and plotted against exact solutions. Free, with nothing to install.</p>
+    <a class="btn push" href="lab.html#shocktube">Open the lab</a>
+  </section>
+
+  <figure class="tile w2 h2 live">
+    <h2>Sod’s shock tube, being solved now</h2>
+    <p id="clock">t = 0.000</p>
     <canvas id="tube" role="img" aria-label="Density along the tube, shown as colour"></canvas>
     <canvas id="plot" role="img" aria-label="Density against position: the computed solution over the exact one"></canvas>
-    <figcaption>Sod’s shock tube, being solved on this page. A diaphragm at the middle bursts at t = 0; an expansion runs left, and a
-      contact surface and a shock run right. Computed density <i style="border-top: 2px solid var(--series)"></i> (200 cells, HLLC flux, MUSCL)
-      over the exact Riemann solution <i style="border-top: 1.5px dashed var(--ref)"></i>; the error above is the difference between the two.
-      <a href="lab.html#shocktube">Change the case</a> or <a href="learn/sod-shock-tube.html">read how it works</a>.</figcaption>
+    <p style="margin-top: 10px"><span class="key-line" style="border-top: 2px solid var(--series)"></span>computed density, 200 cells
+      &nbsp; <span class="key-line" style="border-top: 1.5px dashed var(--ref)"></span>exact Riemann solution. The error above is the difference between them.
+      <a href="lab.html#shocktube">Change the case</a> or <a href="learn/sod-shock-tube.html">read how it works</a>.</p>
   </figure>
 
-  <section id="workspaces">
-    <h2>What it solves</h2>
-    <div class="scroll"><table class="stack">
-      <thead><tr><th>Workspace</th><th>Problem</th><th>Compared with</th></tr></thead>
-      <tbody>
-        <tr><th><a href="lab.html#shocktube">Shock tube</a></th><td>Riemann problems with one gas or two, ideal or thermally perfect</td><td data-label="Compared with">Exact Riemann solution, including real gases</td></tr>
-        <tr><th><a href="lab.html#nozzle">Nozzle</a></th><td>Quasi-1D ducts from a reservoir to a back pressure, with choking, normal shocks and a boundary-layer correction</td><td data-label="Compared with">Exact steady duct flow; your own p/p₀ measurements</td></tr>
-        <tr><th><a href="lab.html#facility">Facility</a></th><td>Reflected-shock tube design: Mₛ, p₅, T₅, tailoring, test time and the x–t diagram</td><td data-label="Compared with">Ideal shock-tube theory</td></tr>
-        <tr><th><a href="lab.html#verify">Verify</a></th><td>Order of accuracy, and the grid convergence index for a quantity you choose</td><td data-label="Compared with">Exact values where they exist</td></tr>
-        <tr><th><a href="index2d.html">2D field</a></th><td>Radial Sod, four-quadrant Riemann, Sedov blast, Kelvin–Helmholtz</td><td data-label="Compared with">No exact solution; look for symmetry and compare fluxes</td></tr>
-      </tbody>
-    </table></div>
-    <p>Gases are air, N₂, O₂, Ar, He, H₂, CO₂ and combustion products in SI units, with cₚ constant or from NASA-7 polynomials.
-      Composition is frozen, so results drift from reality above about 2500 K.</p>
+  <section class="tile">
+    <h2>Normal shock</h2>
+    <p id="machNote">Air, γ = 1.4</p>
+    <div class="row" style="margin-top: 2px"><label for="mach">Mach number</label><input type="number" id="mach" value="2" min="1" max="50" step="0.1" inputmode="decimal"></div>
+    <dl class="nums">
+      <div><dt>p₂/p₁</dt><dd id="cP">–</dd></div><div><dt>T₂/T₁</dt><dd id="cT">–</dd></div>
+      <div><dt>M₂</dt><dd id="cM">–</dd></div><div><dt>p₀₂/p₀₁</dt><dd id="cP0">–</dd></div>
+    </dl>
+    <p class="push" style="padding-top: 12px"><a href="calculators/index.html">All calculators</a></p>
   </section>
 
-  <section id="trust">
-    <h2>How accurate it is</h2>
-    <div class="scroll"><table class="stack">
-      <thead><tr><th>Quantity</th><th>Euler Lab</th><th>Reference</th></tr></thead>
-      <tbody>
-        <tr><th>Order of accuracy, smooth wave</th><td data-label="Euler Lab">1.89 (L1)</td><td data-label="Reference">2 by design</td></tr>
-        <tr><th>Sod density error, 800 cells</th><td data-label="Euler Lab">1.5×10⁻³ (L1)</td><td data-label="Reference">Exact Riemann solution</td></tr>
-        <tr><th>Sajben diffuser, weak shock position</th><td data-label="Euler Lab">1.54 H*</td><td data-label="Reference">1.35–1.49 H*, measured</td></tr>
-      </tbody>
-    </table></div>
-    <p>The strong-shock Sajben case separates the boundary layer, which this model can’t follow; the lab marks that result unreliable.
-      The <a href="validation.html">validation page</a> has every comparison and the limits.</p>
+  <section class="tile">
+    <h2><a href="index2d.html">2D flow</a></h2>
+    <p>Four shocks meeting, 90 × 90 cells</p>
+    <canvas id="field" role="img" aria-label="Density in a two-dimensional Riemann problem, developing over time"></canvas>
   </section>
 
-  <section id="teaching">
-    <h2>For courses and test planning</h2>
-    <p>Three <a href="teach.html">teaching modules</a> pair a case with questions, and check the answers against the exact solution. Students need
-      no account. The <a href="learn/index.html">tutorials</a> cover normal shocks, shock tubes and nozzle regimes, and the
-      <a href="calculators/index.html">calculators</a> replace the back-of-the-book tables.</p>
-    <p>If you run a shock tube, the <a href="lab.html#facility">Facility workspace</a> finds the driver pressure for a target shock Mach number
-      and shows whether the interface is tailored.</p>
+  <section class="tile w2">
+    <h2><a href="lab.html#nozzle">Nozzle</a></h2>
+    <p>Lower the back pressure: the nozzle chokes, then a shock forms and moves to the exit. Colour is Mach number.</p>
+    <canvas id="duct" role="img" aria-label="Converging-diverging nozzle coloured by Mach number, with the normal shock as a line"></canvas>
+    <div class="row"><label for="pb">Back pressure p<sub>b</sub>/p₀</label><input type="range" id="pb" min="45" max="99" value="75"><output id="pbOut" for="pb">0.75</output></div>
+    <dl class="nums" style="grid-template-columns: 2.2fr 1fr 1fr 1fr">
+      <div><dt>Regime</dt><dd id="nzRegime" style="font-size: 15px">–</dd></div><div><dt>Shock</dt><dd id="nzShock" style="font-size: 15px">–</dd></div>
+      <div><dt>Exit Mach</dt><dd id="nzExit">–</dd></div><div><dt>Mass flow</dt><dd id="nzFlow">–</dd></div>
+    </dl>
   </section>
 
-  <section id="run">
-    <h2>From the command line</h2>
-    <p>Any case saved in the lab also runs in Node, with the same solver files and no packages to install.
-      Results come out as CSV and JSON.</p>
-<pre><span class="c"># one case, then a back-pressure sweep</span>
+  <section class="tile w2">
+    <h2><a href="validation.html">Compared with a wind-tunnel test</a></h2>
+    <p>Shock position in the Sajben transonic diffuser, in throat heights downstream of the throat (weak-shock case). Modelling the boundary layer
+      closes most of the gap.</p>
+    <svg class="scale" viewBox="0 0 520 126" role="img" aria-label="Shock position: measured 1.35 to 1.49, Euler Lab with boundary layer 1.54, without it 2.53">
+      <path d="M20 88H500" stroke="var(--axis)"/>
+      <g text-anchor="middle"><text x="20" y="120">1.0</text><text x="180" y="120">1.5</text><text x="340" y="120">2.0</text><text x="500" y="120">2.5</text></g>
+      <rect x="132" y="76" width="44.8" height="24" fill="var(--data)"/>
+      <path d="M192.8 62V100" stroke="var(--series)" stroke-width="3"/><path d="M509.6 62V100" stroke="var(--ref)" stroke-width="3" stroke-dasharray="4 3"/>
+      <text x="126" y="60" text-anchor="end" class="v">measured 1.35–1.49</text>
+      <text x="192.8" y="34" class="v">Euler Lab 1.54</text><text x="192.8" y="50">with boundary layer</text>
+      <text x="514" y="34" text-anchor="end" class="v">2.53</text><text x="514" y="50" text-anchor="end">without it</text>
+    </svg>
+    <p style="margin-top: 6px">The strong-shock case separates, which this model can’t follow, and the lab marks it unreliable.</p>
+  </section>
+
+  <section class="tile">
+    <h2><a href="learn/index.html">Learn</a></h2>
+    <p>Tutorials with worked numbers</p>
+    <ul>
+      <li><a href="learn/normal-shock.html">The normal shock</a></li>
+      <li><a href="learn/sod-shock-tube.html">The Sod shock tube</a></li>
+      <li><a href="learn/shock-tube-equation.html">The shock-tube equation</a></li>
+      <li><a href="learn/reflected-shock.html">Reflected shocks</a></li>
+      <li><a href="learn/nozzle-flow-regimes.html">Nozzle flow regimes</a></li>
+      <li><a href="validation.html">How accurate the lab is</a></li>
+    </ul>
+  </section>
+
+  <section class="tile">
+    <h2><a href="teach.html">Teach</a></h2>
+    <p>Three exercises, 5 questions each. Answers are checked against the exact solution. Students need no account.</p>
+    <ul>
+      <li><a href="practice.html?m=sod">Sod shock tube, 30–40 min</a></li>
+      <li><a href="practice.html?m=nozzle-sweep">Nozzle sweep, 40–60 min</a></li>
+      <li><a href="practice.html?m=reflected-shock">Reflected shock, 40–60 min</a></li>
+    </ul>
+  </section>
+
+  <section class="tile w2">
+    <h2><a href="lab.html#facility">Shock-tube design</a></h2>
+    <p>Position against time in a 9 m tube filled with argon. The bar at the end wall is the test time.</p>
+    <canvas id="xt" role="img" aria-label="Position-time diagram: incident and reflected shocks, contact surface and expansion"></canvas>
+    <div class="row"><label for="driver">Driver gas</label><select id="driver"><option value="He">Helium</option><option value="H2">Hydrogen</option><option value="air">Air</option><option value="Ar">Argon</option></select></div>
+    <dl class="nums"><div><dt>Shock Mach</dt><dd id="fcMs">–</dd></div><div><dt>T₅</dt><dd id="fcT5">–</dd></div><div><dt>Test time</dt><dd id="fcTest">–</dd></div></dl>
+  </section>
+
+  <section class="tile w2">
+    <h2>Run it from the command line</h2>
+    <p>Cases saved in the lab also run in Node, with the same solver files and no packages. Results are CSV and JSON.
+      The code is on <a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a> under the MIT licence.</p>
+<pre tabindex="0"><span class="c"># one case, then a back-pressure sweep</span>
 node run.js cases/sod.json --out results/
 node run.js cases/nozzle-m2.json --sweep pb=2e4,4e4,6e4
-
-<span class="c"># the verification suite</span>
+<span class="c"># the 50 checks</span>
 node test.js</pre>
-    <p>The code is on <a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a> under the MIT licence.</p>
   </section>
+
+  <section class="tile">
+    <h2><a href="lab.html#verify">Accuracy</a></h2>
+    <p>Measured on a smooth wave, where the scheme should reach second order.</p>
+    <dl class="nums push" style="grid-template-columns: 1fr"><div><dt>Order of accuracy (L1), 2 by design</dt><dd>1.89</dd></div>
+      <div><dt>Sod density error, 800 cells</dt><dd>1.5×10⁻³</dd></div></dl>
+  </section>
+
+  <section class="tile">
+    <h2>Gases and limits</h2>
+    <p>Air, N₂, O₂, Ar, He, H₂, CO₂ and combustion products in SI units, with cₚ constant or varying with temperature.</p>
+    <p class="push">Composition is frozen: trust it to about 2500 K. The 2D solver is ideal gas only.</p>
+  </section>
+
+</div>
 </main>
 
 <footer class="site-foot">
@@ -172,109 +202,13 @@ node test.js</pre>
   </div>
 </footer>
 
-<script>
-(function () {
-  "use strict";
-  // The theme toggle lives in site.js; it fires "eulerlab-theme" after every switch.
-  const root = document.documentElement;
-  window.addEventListener("eulerlab-theme", () => { readColors(); draw(); });
-
-  // ---------- Live Sod shock tube (solver.js) ----------
-  const SOD = { left: { rho: 1, u: 0, p: 1 }, right: { rho: 0.125, u: 0, p: 0.1 }, gamma: 1.4, x0: 0.5, tEnd: 0.2 };
-  const N = 200, LOOP_SECONDS = 4.5, HOLD_SECONDS = 1.2, RHO_LO = 0.08, RHO_HI = 1.05;
-  const STOPS = [[0, 247, 242, 227], [0.38, 218, 178, 98], [0.72, 173, 88, 62], [1, 50, 34, 30]];   // lab colormap
-  const color = f => {
-    f = Math.max(0, Math.min(1, f));
-    let k = 1; while (k < STOPS.length - 1 && STOPS[k][0] < f) k++;
-    const a = STOPS[k - 1], b = STOPS[k], w = (f - a[0]) / (b[0] - a[0]);
-    return [0, 1, 2].map(c => Math.round(a[c + 1] + w * (b[c + 1] - a[c + 1])));
-  };
-  const C = {};
-  function readColors() {
-    const cs = getComputedStyle(root);
-    for (const k of ["series", "ref", "grid", "axis", "tick", "stage", "plot"]) C[k] = cs.getPropertyValue("--" + k).trim();
-  }
-  readColors();
-
-  const tube = document.getElementById("tube"), plot = document.getElementById("plot"), clock = document.getElementById("clock");
-  const off = document.createElement("canvas"); off.width = N; off.height = 1;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let state = null, sol = null, exact = null;
-
-  function restart() {
-    state = initState({ N, L: 1, gamma: SOD.gamma, diaphragm: SOD.x0, leftState: SOD.left, rightState: SOD.right,
-                        bcType: "transmissive", flux: "HLLC", cfl: 0.4 });
-    sample();
-  }
-  function sample() {
-    sol = extract(state);
-    exact = state.t > 0 ? exactRiemann(SOD.left, SOD.right, SOD.gamma, SOD.x0, state.t, sol.x) : null;
-  }
-  function fit(cv) {
-    const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
-    const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
-    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
-    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { ctx, W, H };
-  }
-  function draw() {
-    if (!sol) return;
-    // field strip: one texel per cell, smoothed by drawImage
-    const t = fit(tube), octx = off.getContext("2d"), img = octx.createImageData(N, 1);
-    for (let i = 0; i < N; i++) {
-      const c = color((sol.rho[i] - RHO_LO) / (RHO_HI - RHO_LO));
-      img.data.set([c[0], c[1], c[2], 255], 4 * i);
-    }
-    octx.putImageData(img, 0, 0);
-    t.ctx.clearRect(0, 0, t.W, t.H);
-    t.ctx.imageSmoothingEnabled = true; t.ctx.drawImage(off, 0, 0, N, 1, 0, 0, t.W, t.H);
-    const g = t.ctx.createLinearGradient(0, 0, 0, t.H);
-    g.addColorStop(0, "rgba(0,0,0,0.22)"); g.addColorStop(0.5, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.22)");
-    t.ctx.fillStyle = g; t.ctx.fillRect(0, 0, t.W, t.H);
-
-    // density plot
-    const p = fit(plot), ctx = p.ctx, pad = { l: 34, r: 6, t: 8, b: 20 };
-    const pw = p.W - pad.l - pad.r, ph = p.H - pad.t - pad.b;
-    const X = x => pad.l + x * pw, Y = v => pad.t + (1 - (v - 0) / 1.1) * ph;
-    ctx.clearRect(0, 0, p.W, p.H);
-    ctx.font = "10px ui-monospace, 'SF Mono', Menlo, Consolas, monospace"; ctx.fillStyle = C.tick;
-    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.lineWidth = 1;
-    for (const v of [0, 0.25, 0.5, 0.75, 1]) {
-      ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(pad.l, Math.round(Y(v)) + 0.5); ctx.lineTo(pad.l + pw, Math.round(Y(v)) + 0.5); ctx.stroke();
-      ctx.fillText(String(v), pad.l - 6, Y(v));
-    }
-    ctx.textAlign = "center"; ctx.textBaseline = "top";
-    for (const v of [0, 0.25, 0.5, 0.75, 1]) ctx.fillText(String(v), X(v), pad.t + ph + 6);
-    ctx.strokeStyle = C.axis; ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph + 0.5); ctx.lineTo(pad.l + pw, pad.t + ph + 0.5); ctx.stroke();
-    const line = (arr, col, w, dash) => {
-      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.lineJoin = "round"; ctx.beginPath();
-      for (let i = 0; i < N; i++) { const px = X(sol.x[i]), py = Y(arr[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-      ctx.stroke(); ctx.setLineDash([]);
-    };
-    if (exact) line(exact.rho, C.ref, 1.25, [4, 3]);
-    line(sol.rho, C.series, 2, []);
-    let err = 0;
-    if (exact) for (let i = 0; i < N; i++) err += Math.abs(sol.rho[i] - exact.rho[i]) / N;
-    clock.textContent = "t = " + state.t.toFixed(3) + (exact ? ", mean density error " + err.toFixed(4) : "");
-  }
-
-  restart();
-  if (reduced) { state = stepUntil(state, SOD.tEnd); sample(); draw(); return; }
-  let start = null;
-  function frame(now) {
-    if (start === null) start = now;
-    const s = (now - start) / 1000;
-    if (s > LOOP_SECONDS + HOLD_SECONDS) { start = now; restart(); }
-    else {
-      const target = SOD.tEnd * Math.min(1, s / LOOP_SECONDS);
-      if (target > state.t) { state = stepUntil(state, target); sample(); }
-    }
-    draw();
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  window.addEventListener("resize", draw);
-})();
-</script>
+<script src="gas.js?v=20261213"></script>
+<script src="solver.js?v=20261213"></script>
+<script src="nozzle.js?v=20261213"></script>
+<script src="boundary.js?v=20261213"></script>
+<script src="facility.js?v=20261213"></script>
+<script src="calc.js?v=20261213"></script>
+<script src="solver2d.js?v=20261213"></script>
+<script src="home.js?v=20270102"></script>
 </body>
 </html>
