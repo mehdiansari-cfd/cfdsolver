@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<meta name="robots" content="noindex">
+<title>Assignment · Euler Lab</title>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20270101">
+<script src="site.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="gas.js?v=20261213"></script>
+<script src="solver.js?v=20261213"></script>
+<script src="nozzle.js?v=20261213"></script>
+<script src="boundary.js?v=20261213"></script>
+<script src="facility.js?v=20261213"></script>
+<script src="case.js?v=20261213"></script>
+<script src="caselink.js?v=20261213"></script>
+<script src="account.js?v=20270101"></script>
+<script src="coursekit.js?v=20270101"></script>
+<script src="teaching.js?v=20270101"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="projects.html">Projects</a>
+      <a href="courses.html">Courses</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="courses.html">Courses</a> · <a id="back" href="courses.html">Course</a></p>
+  <h1 id="title">Assignment</h1>
+  <div data-view="off" hidden><div class="callout"><b>Not available</b><p id="offText"></p></div></div>
+  <div data-view="loading"><p class="msg">Loading…</p></div>
+  <div data-view="out" hidden><p>You’re not signed in. <a id="signin" href="login.html">Sign in</a> to open this assignment.</p></div>
+
+  <div data-view="in" hidden>
+    <p class="lede" id="instructions" style="white-space: pre-line"></p>
+    <p class="note" id="facts"></p>
+    <p class="try"><a class="btn btn-primary" id="lab" target="_blank" rel="noopener">Open the case in the lab</a></p>
+    <p class="note">The lab opens in a new tab, so you can keep both side by side. If you ask the AI assistant there, it gives hints, not answers.</p>
+    <div class="callout" id="preview" hidden><b>Instructor preview</b><p>You can try the questions; nothing is recorded. The answers are listed at the end.</p></div>
+    <div id="quiz"></div>
+    <p class="msg" id="score" role="status"></p>
+    <div id="keyBox" hidden>
+      <h2>Answers</h2>
+      <ol id="key"></ol>
+    </div>
+  </div>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const A = window.EulerAccount, T = EulerTeach, { el, msg, when, start } = EulerCourse, $ = id => document.getElementById(id);
+  const id = new URLSearchParams(location.search).get("id") || "", SIG = 5;
+
+  start(async () => {
+    const a = await A.getAssignment(id);
+    document.title = a.title + " · Euler Lab"; $("title").textContent = a.title;
+    $("back").href = "course.html?id=" + encodeURIComponent(a.course_id); $("back").textContent = a.courses.name;
+    $("instructions").textContent = a.instructions; $("instructions").hidden = !a.instructions;
+    const closed = !a.teaches && a.due_at && Date.now() > Date.parse(a.due_at);
+    $("facts").textContent = (a.due_at ? (closed ? "Closed on " : "Due ") + when(a.due_at) + ". " : "") + a.max_attempts + (a.max_attempts === 1 ? " attempt" : " attempts") + " per question. Once an answer is right, it counts.";
+    $("lab").href = "lab.html?assignment=" + encodeURIComponent(a.id) + "#" + encodeURIComponent(a.workspace);
+    const state = Object.assign({}, a.results);
+    const score = () => msg("score", a.questions.filter(q => state[q.id] && state[q.id].correct).length + " of " + a.questions.length + " right.");
+    const preview = (q, given) => ({ attempts: ((state[q.id] || {}).attempts || 0) + 1, given, correct: T.checkAnswer(a.answers[q.id], given) });
+    $("quiz").replaceChildren(T.quiz({
+      questions: a.questions, state, maxAttempts: a.teaches ? Infinity : a.max_attempts, closed: closed ? "closed" : null,
+      onAnswer: async (q, given) => { state[q.id] = a.teaches ? preview(q, given) : await A.submitAnswer(a.id, q.id, given); score(); return state[q.id]; },
+    }));
+    score();
+    $("preview").hidden = $("keyBox").hidden = !a.teaches;
+    if (a.teaches) $("key").replaceChildren(...a.questions.map(q => {
+      const k = a.answers[q.id];
+      return el("li", null, k.choice != null ? q.options.find(o => o.value === k.choice).label
+        : Number(k.value.toPrecision(SIG)) + (q.unit ? " " + q.unit : "") + (Object.keys(k.set).length ? " (with " + T.formatSet(k.set) + ")" : ""));
+    }));
+  });
+})();
+</script>
+</body>
+</html>

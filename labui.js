@@ -893,11 +893,12 @@
 
   // Side panel beside the results. getContext() returns what the workspace shows now (see summarizeResults), or null.
   // onLoadCase(case) loads a validated case from "Set up"; it runs only when the user presses the button.
-  function AssistantPanel({ open, onClose, getContext, onLoadCase, next }) {
+  // only: lock the panel to one mode (assignments: "tutor").
+  function AssistantPanel({ open, onClose, getContext, onLoadCase, next, only }) {
     const { enabled, ready, user } = useAccountUser();
     const [ownKey, setOwnKey] = useState(() => !!_ai() && _ai().hasOwnKey());
     const [keyForm, setKeyForm] = useState(false);
-    const [mode, setMode] = useState("explain");
+    const [picked, setMode] = useState("explain"), mode = only || picked;
     const [chats, setChats] = useState({});                // per mode: { role: "user" | "model", text, truncated, setup }
     const [text, setText] = useState("");
     const [busy, setBusy] = useState(false);
@@ -953,7 +954,8 @@
           enabled ? h("a", { className: "btn", href: "login.html?next=" + encodeURIComponent(next || "lab.html") }, "Sign in") : null,
           h("button", { className: "btn", onClick: () => setKeyForm(true) }, "Use my own key"))
       : h(React.Fragment, null,
-          h("div", { className: "assistant-modes" }, h(Segmented, { value: mode, onChange: switchMode, options: AI_MODES, label: "Assistant mode" })),
+          only ? h("p", { className: "note" }, "This is an assignment, so the assistant gives hints only.")
+               : h("div", { className: "assistant-modes" }, h(Segmented, { value: mode, onChange: switchMode, options: AI_MODES, label: "Assistant mode" })),
           h("div", { className: "assistant-log", "aria-live": "polite" },
             !messages.length ? h("p", { className: "note" }, M.hint) : null,
             messages.map((m, i) => h("div", { key: i, className: "bubble " + m.role },     // plain text: React escapes it

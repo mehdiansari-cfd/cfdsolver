@@ -10,10 +10,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261228.3">
+<link rel="stylesheet" href="lab.css?v=20270101">
 <script src="site.js?v=20261213"></script>
 <script src="config.js?v=20261213"></script>
-<script src="account.js?v=20261228.2"></script>
+<script src="account.js?v=20270101"></script>
 </head>
 <body>
 
@@ -24,6 +24,7 @@
       <a href="learn/index.html">Learn</a>
       <a href="calculators/index.html">Calculators</a>
       <a href="projects.html">Projects</a>
+      <a href="courses.html">Courses</a>
       <a href="account.html" aria-current="page">Account</a>
     </nav>
     <div class="right">
@@ -62,13 +63,14 @@
 
     <div class="panel">
       <h2>Your data</h2>
-      <p>Download everything we hold about you (your profile and every saved project) as one JSON file.</p>
+      <p>Download everything we hold about you (your profile, saved projects, courses you teach, and your own assignment answers) as one JSON file.</p>
       <div class="row"><button class="btn" type="button" id="export">Export my data</button><button class="btn" type="button" id="signout">Sign out</button></div>
     </div>
 
     <div class="panel danger-zone">
       <h2>Delete account</h2>
-      <p>This permanently deletes your account, your profile and all your saved projects. It can’t be undone. Export your data first if you want a copy.</p>
+      <p>This permanently deletes your account, your profile, all your saved projects and your assignment answers. If you teach courses,
+        they are deleted too, <b>with your students’ answers and scores</b>. It can’t be undone. Export your data first if you want a copy.</p>
       <label class="field"><span class="field-label">Type DELETE to confirm</span><input type="text" id="confirm" autocomplete="off"></label>
       <p class="msg" id="deleteMsg" hidden></p>
       <div class="row"><button class="btn btn-danger" type="button" id="delete" disabled>Delete my account</button></div>
@@ -81,7 +83,7 @@
   <div class="wrap">
     <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
-      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
     </nav>
   </div>

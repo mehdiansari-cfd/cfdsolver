@@ -97,7 +97,7 @@ The solvers ship with a zero-dependency verification suite. Run it with:
 node test.js
 ```
 
-It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 43 checks in about a minute and a half:
+It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 47 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -113,6 +113,7 @@ It uses only Node's built-in modules — no test framework, no dev-dependencies 
 | Calculators | `calc.js` isentropic and normal-shock relations vs Anderson's tables, exact inverses, and agreement with the real-gas solver for constant γ |
 | Cloud projects | `account.js` validates every saved or loaded case with `normalizeCase`; post-sign-in redirects stay on the site |
 | AI assistant | malformed or oversized requests are refused, raw field arrays never leave the browser, the system prompt is always sent; an AI-written case is loaded only if it is valid, in range and free of unknown fields |
+| Teaching modules | `teaching.js` answers come from the solver and match the known values; students never receive the answers; scores add up and export safely to CSV |
 | Site headers | `vercel.json` and `_headers` carry the same CSP, security and cache rules |
 | Lab links | `caselink.js` decodes `?case=` / `?c=` links and refuses malformed, oversized or outside ones |
 | Verification | GCI recovers p = 2; smooth-wave L1 order > 1.8; GCI bands contain the exact answer |
@@ -359,6 +360,7 @@ cfdsolver/
 ├── supabase/           Database schema with Row Level Security, the ai-assist function, and local checks for both
 ├── cases/              Example case files and an area-profile CSV
 ├── validation/         Sajben diffuser comparison with the NPARC data
+├── teach.html          Teaching modules for instructors; practice.html holds the questions (teaching.js)
 ├── test.js             Zero-dependency Node verification suite (see Validation)
 ├── CONTRIBUTING.md     Contribution guide (the buildless / no-dependency rule)
 ├── LICENSE             MIT
@@ -371,6 +373,10 @@ cfdsolver/
 Supabase, and everything runs as a static site, including over `file://`. Turned on, they add sign-in by email link, Save to cloud /
 Open from cloud in the 1D lab, and an account page with data export and account deletion. To develop them locally, run
 `npx supabase@3.6.0 start` (needs Docker), then `node supabase/tests/rls.js` checks that no user can reach another's data.
+
+**Teaching.** `teach.html` has ready-made modules whose questions are checked in the browser, with no account. With accounts on, instructors
+can also create courses, publish assignments and see scores; the database does the grading, so students never receive the answers
+(`node supabase/tests/courses.js`).
 
 The math files know nothing about the DOM; the HTML files know nothing about HLLC. They communicate through plain JS globals (and CommonJS exports for Node). `labui.js` is UI-only too: it drives any solver through `init` / `advance` / `stableDt` callbacks and knows nothing about the equations. In the browser the load order is `gas.js → solver.js → nozzle.js → boundary.js → facility.js → case.js → verify.js`; in Node each file `require`s what it needs. `solver2d.js` is self-contained.
 

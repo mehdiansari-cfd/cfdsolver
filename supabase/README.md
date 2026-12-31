@@ -16,6 +16,7 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 ```bash
 npx supabase@3.6.0 start      # needs Docker; applies migrations/
 node supabase/tests/rls.js
+node supabase/tests/courses.js     # courses, assignments and grading
 node supabase/tests/ai.js
 npx supabase@3.6.0 stop
 ```

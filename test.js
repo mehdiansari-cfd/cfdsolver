@@ -644,6 +644,70 @@ check("after sign-in, only same-site pages are allowed as the return address", (
   for (const n of bad) assert(ACCT.safeNext(n) === "projects.html", String(n));
 });
 
+// ---- Teaching modules (teaching.js pure helpers) -----------------------------
+console.log("Teaching modules (teaching.js: questions and answers):");
+
+const TEACH = require("./teaching");
+
+check("module answers come from the solver and match the known values", () => {
+  const key = id => TEACH.splitAssignment(TEACH.moduleById(id).case, TEACH.moduleById(id).questions).answers;
+  const sod = key("sod"), noz = key("nozzle-sweep"), fac = key("reflected-shock");
+  near(sod["p-star"].value, 0.30313, 1e-5, "Sod p*");
+  near(sod["shock-mach"].value, 1.6556, 1e-4, "Sod shock Mach number");
+  near(sod["shock-x"].value, 0.5 + 0.2 * 1.75216, 1e-5, "Sod shock position");
+  near(noz.choke.value, 0.9372, 1e-4, "highest choked back pressure at A/A* = 2");
+  near(noz["exit-mach"].value, 2.197, 5e-3, "supersonic exit Mach number at A/A* = 2");
+  assert(noz.regime.choice === "shock" && fac.tailoring.choice === "over-tailored");
+  const F = require("./facility"), c = TEACH.moduleById("reflected-shock").case;
+  near(F.facilityAnalysis(Object.assign({}, c, { p4: fac.design.value * 1e3 })).Ms, 3, 1e-6, "Ms at the designed p4");
+  // the answers marked by hand
+  const mdot = pb => TEACH.expectedAnswer(TEACH.moduleById("nozzle-sweep").case, { type: "number", metric: "mdot", set: { pb } });
+  assert(noz.mdot.choice === "same" && Math.abs(mdot(0.75) - mdot(0.6)) < 1e-12);
+  assert(fac.driver.choice === "lower" && F.facilityAnalysis(Object.assign({}, c, { driver: "N2" })).Ms < fac.ms.value);
+  assert(sod.contact.choice === "rho");
+});
+
+check("students never receive the answers, and bad questions are refused", () => {
+  for (const m of TEACH.MODULES) {
+    const s = TEACH.splitAssignment(m.case, m.questions);
+    for (const q of s.questions) {
+      assert(Object.keys(q).every(k => ["id", "type", "prompt", "hint", "unit", "tol", "options"].includes(k)), JSON.stringify(q));
+      const k = s.answers[q.id];
+      assert(TEACH.checkAnswer(k, k.choice != null ? k.choice : k.value), q.id);
+      if (k.value != null) assert(TEACH.checkAnswer(k, k.value * 1.019) && !TEACH.checkAnswer(k, k.value * 1.021) && !TEACH.checkAnswer(k, String(k.value)) && !TEACH.checkAnswer(k, NaN));
+      else assert(!TEACH.checkAnswer(k, "nope") && !TEACH.checkAnswer(k, null));
+    }
+  }
+  const sod = TEACH.moduleById("sod").case, q = o => [Object.assign({ id: "a", type: "number", metric: "pStar", prompt: "p*?" }, o)];
+  assert(TEACH.splitAssignment(sod, q()).questions.length === 1);
+  const opts = [{ value: "a", label: "A" }, { value: "b", label: "B" }];
+  for (const bad of [[], q({ id: "A b" }), q({ prompt: " " }), q({ metric: "constructor" }), q({ metric: "T5" }), q({ tol: 0.5 }), q({ tol: 0 }), q({ type: "essay" }),
+                     q().concat(q()), q({ metric: "uStar", set: { "right.p": 1, "right.rho": 1 } }), q({ type: "choice", metric: undefined, options: opts, answer: "c" }),
+                     q({ type: "choice", metric: undefined, options: opts.slice(1), answer: "b" })])
+    assert.throws(() => TEACH.splitAssignment(sod, bad), Error, JSON.stringify(bad));
+  const page = require("fs").readFileSync(require("path").join(__dirname, "teach.html"), "utf8");
+  for (const m of TEACH.MODULES) assert(page.includes('href="' + require("./caselink").caseLinkHref(m.case) + '"') && page.includes("practice.html?m=" + m.id), "teach.html links for " + m.id);
+  assert.throws(() => TEACH.expectedAnswer(TEACH.moduleById("nozzle-sweep").case, { type: "number", metric: "xShock" }), /doesn.t exist/);
+});
+
+check("changes to a case are read field by field", () => {
+  const sod = TEACH.moduleById("sod").case;
+  assert.deepStrictEqual(TEACH.parseSet(" left.p = 10, tEnd=1e-1 ", sod), { "left.p": 10, tEnd: 0.1 });
+  assert.deepStrictEqual(TEACH.parseSet(TEACH.formatSet({ "left.p": 10 }), sod), { "left.p": 10 });
+  assert.deepStrictEqual(TEACH.parseSet("", sod), {});
+  for (const bad of ["left.p", "left.q = 1", "left = 1", "left.p = high", "__proto__.x = 1", "constructor = 1", "left.p = 1 = 2"]) assert.throws(() => TEACH.parseSet(bad, sod), Error, bad);
+});
+
+check("scores add up, and a student's name can't become a spreadsheet formula", () => {
+  const KIT = require("./coursekit");
+  const course = { assignments: [{ id: "x", title: "Sod, part 1", questions: [1, 2, 3] }, { id: "y", title: "Nozzle", questions: [1, 2] }],
+                   members: [{ student: "a", display_name: "=HYPERLINK(\"evil\")" }, { student: "b", display_name: "Bo" }],
+                   submissions: [{ student: "a", assignment_id: "x", correct_count: 2 }, { student: "a", assignment_id: "y", correct_count: 0 }] };
+  const r = KIT.scoreTable(course);
+  assert(r.total === 5 && r.rows[0].sum === 2 && r.rows[0].cells[1] === 0 && r.rows[1].cells[0] === null);
+  assert.strictEqual(KIT.scoresCSV(course), "Student,\"Sod, part 1 (of 3)\",Nozzle (of 2),Total (of 5)\r\n\"'=HYPERLINK(\"\"evil\"\")\",2,0,2\r\nBo,,,0\r\n");
+});
+
 // ---- AI assistant (pure logic; the live function is checked by supabase/tests/ai.js) ----
 console.log("AI assistant (request checks, prompts and replies):");
 
