@@ -360,6 +360,7 @@ cfdsolver/
 ├── supabase/           Database schema with Row Level Security, the ai-assist function, and local checks for both
 ├── cases/              Example case files and an area-profile CSV
 ├── validation/         Sajben diffuser comparison with the NPARC data
+├── teach.html          Teaching modules for instructors; practice.html holds the questions (teaching.js)
 ├── test.js             Zero-dependency Node verification suite (see Validation)
 ├── CONTRIBUTING.md     Contribution guide (the buildless / no-dependency rule)
 ├── LICENSE             MIT
@@ -372,6 +373,10 @@ cfdsolver/
 Supabase, and everything runs as a static site, including over `file://`. Turned on, they add sign-in by email link, Save to cloud /
 Open from cloud in the 1D lab, and an account page with data export and account deletion. To develop them locally, run
 `npx supabase@3.6.0 start` (needs Docker), then `node supabase/tests/rls.js` checks that no user can reach another's data.
+
+**Teaching.** `teach.html` has ready-made modules whose questions are checked in the browser, with no account. With accounts on, instructors
+can also create courses, publish assignments and see scores; the database does the grading, so students never receive the answers
+(`node supabase/tests/courses.js`).
 
 The math files know nothing about the DOM; the HTML files know nothing about HLLC. They communicate through plain JS globals (and CommonJS exports for Node). `labui.js` is UI-only too: it drives any solver through `init` / `advance` / `stableDt` callbacks and knows nothing about the equations. In the browser the load order is `gas.js → solver.js → nozzle.js → boundary.js → facility.js → case.js → verify.js`; in Node each file `require`s what it needs. `solver2d.js` is self-contained.
 
