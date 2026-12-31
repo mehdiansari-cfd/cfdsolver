@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
 <title>Verification and validation · Euler Lab</title>
-<meta name="description" content="How Euler Lab is checked: 43 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
+<meta name="description" content="How Euler Lab is checked: 45 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
 <link rel="canonical" href="https://eulerslab.vercel.app/validation.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Euler Lab">
 <meta property="og:title" content="Verification and validation">
-<meta property="og:description" content="How Euler Lab is checked: 43 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
+<meta property="og:description" content="How Euler Lab is checked: 45 automated tests against exact solutions, measured second-order accuracy, GCI error bands, and the NPARC Sajben diffuser experiment.">
 <meta property="og:url" content="https://eulerslab.vercel.app/validation.html">
 <meta property="og:image" content="https://eulerslab.vercel.app/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
-<link rel="stylesheet" href="lab.css?v=20261228.3">
+<link rel="stylesheet" href="lab.css?v=20270101">
 <script src="site.js?v=20261213"></script>
 <style>
   .prose .figs { display: grid; grid-template-columns: 1fr; gap: 20px; }
@@ -165,7 +165,7 @@
 
   <h2>Reproduce it yourself</h2>
   <p>Everything above runs from the repository with Node and nothing else installed:</p>
-<pre><code>node test.js                  # the 43 checks
+<pre><code>node test.js                  # the 45 checks
 node validation/sajben.js     # the Sajben comparison and plots</code></pre>
   <p>The Sajben cases also load in the <a href="lab.html#nozzle">Nozzle workspace</a>: use <i>Load case</i> with
     <code>cases/sajben-weak.json</code> and overlay <code>cases/sajben-weak-measured.csv</code> with <i>Load p/p₀ CSV</i>.</p>
@@ -188,7 +188,7 @@ node validation/sajben.js     # the Sajben comparison and plots</code></pre>
   <div class="wrap">
     <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
-      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
     </nav>
   </div>

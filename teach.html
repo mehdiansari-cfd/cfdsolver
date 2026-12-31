@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<title>Teach compressible flow · Euler Lab</title>
+<meta name="description" content="Free compressible-flow teaching modules: the Sod shock tube, a nozzle back-pressure sweep and a reflected shock. Students run the case and check their answers.">
+<link rel="canonical" href="https://eulerslab.vercel.app/teach.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Euler Lab">
+<meta property="og:title" content="Teach compressible flow">
+<meta property="og:description" content="Free compressible-flow teaching modules: the Sod shock tube, a nozzle back-pressure sweep and a reflected shock. Students run the case and check their answers.">
+<meta property="og:url" content="https://eulerslab.vercel.app/teach.html">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Euler Lab: the exact Sod shock-tube solution, shown as a density strip and density, velocity and pressure plots">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Teach compressible flow","url":"https://eulerslab.vercel.app/teach.html","description":"Free compressible-flow teaching modules: the Sod shock tube, a nozzle back-pressure sweep and a reflected shock. Students run the case and check their answers.","audience":{"@type":"EducationalAudience","educationalRole":"teacher"},"isAccessibleForFree":true,"author":{"@type":"Person","name":"Mehdi Ansari","url":"https://github.com/mehdiansari-cfd"}}</script>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20270101">
+<script src="site.js?v=20261213"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="teach.html" aria-current="page">Teach</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <h1>Teach with Euler Lab</h1>
+  <p class="lede">Ready-made modules for a compressible-flow course. Each one is a simulation students run in the browser, plus questions checked
+    against the solver’s own exact solution. It is free, and there is nothing to install.</p>
+
+  <h2>Modules</h2>
+  <section class="module" id="sod">
+    <h3>The Sod shock tube</h3>
+    <p><b>Three waves from one burst diaphragm: rarefaction, contact surface and shock.</b> Students read p* off the plateau, find what jumps across the contact, get the shock Mach number from the pressure ratio, and repeat it with a stronger driver.</p>
+    <p class="note">5 questions · about 30–40 min · background reading: <a href="learn/sod-shock-tube.html">tutorial</a></p>
+    <p class="try"><a class="btn btn-primary" href="practice.html?m=sod">Open the questions</a>
+      <a class="btn" href="lab.html?c=eyJraW5kIjoic2hvY2t0dWJlIiwibmFtZSI6IlNvZCBtb2R1bGUiLCJnYXMiOnsiZ2FtbWEiOjEuNH0sImxlZnQiOnsicmhvIjoxLCJ1IjowLCJwIjoxfSwicmlnaHQiOnsicmhvIjowLjEyNSwidSI6MCwicCI6MC4xfSwiTCI6MSwiZGlhcGhyYWdtIjowLjUsImJjIjoidHJhbnNtaXNzaXZlIiwibnVtZXJpY3MiOnsiTiI6NDAwLCJjZmwiOjAuNCwiZmx1eCI6IkhMTEMifSwidEVuZCI6MC4yfQ#shocktube">Open the case in the lab</a></p>
+  </section>
+  <section class="module" id="nozzle-sweep">
+    <h3>Nozzle back-pressure sweep</h3>
+    <p><b>One converging-diverging nozzle, five back pressures, every flow regime.</b> Students find the back pressure that chokes the nozzle, locate the normal shock, see that the mass flow stops responding, and reach the supersonic design branch.</p>
+    <p class="note">5 questions · about 40–60 min · background reading: <a href="learn/nozzle-flow-regimes.html">tutorial</a></p>
+    <p class="try"><a class="btn btn-primary" href="practice.html?m=nozzle-sweep">Open the questions</a>
+      <a class="btn" href="lab.html?c=eyJraW5kIjoibm96emxlIiwibmFtZSI6IkJhY2stcHJlc3N1cmUgc3dlZXAiLCJnYXMiOnsiZ2FtbWEiOjEuNH0sImdlb21ldHJ5Ijp7InR5cGUiOiJDRCIsIkFSIjoyLCJMIjoxfSwicDAiOjEsIlQwIjoxLCJwYiI6MC45NywibnVtZXJpY3MiOnsiTiI6MzAwLCJjZmwiOjAuNCwiZmx1eCI6IkhMTEMifSwidEVuZCI6NjB9#nozzle">Open the case in the lab</a></p>
+  </section>
+  <section class="module" id="reflected-shock">
+    <h3>Reflected shock and test time</h3>
+    <p><b>A helium-driven shock tube, as used for chemical-kinetics experiments.</b> Students read Mₛ and T₅, decide whether the interface is tailored, design the driver pressure for a target Mₛ, and see why a light driver gas matters.</p>
+    <p class="note">5 questions · about 40–60 min · background reading: <a href="learn/reflected-shock.html">tutorial</a></p>
+    <p class="try"><a class="btn btn-primary" href="practice.html?m=reflected-shock">Open the questions</a>
+      <a class="btn" href="lab.html?c=eyJraW5kIjoiZmFjaWxpdHkiLCJuYW1lIjoiUmVmbGVjdGVkLXNob2NrIG1vZHVsZSIsImRyaXZlciI6IkhlIiwiZHJpdmVuIjoiQXIiLCJ0aGVybW8iOiJ0aGVybWFsbHktcGVyZmVjdCIsInA0IjoxNDAwMDAsIlQ0IjozMDAsInAxIjo1MDAwLCJUMSI6MzAwLCJMNCI6MywiTDEiOjYsInNpbXVsYXRlIjp0cnVlLCJudW1lcmljcyI6eyJOIjo2MDAsImNmbCI6MC40LCJmbHV4IjoiSExMQyJ9fQ#facility">Open the case in the lab</a></p>
+  </section>
+
+  <h2>How to use one</h2>
+  <ol>
+    <li><b>Try it yourself.</b> Open the questions, then the case next to them. Your answers are checked in your browser and stored nowhere.</li>
+    <li><b>Share the link.</b> Copy the address of the questions page into your course site or an email. Students need no account.</li>
+    <li><b>Discuss the results.</b> The questions make good starting points: why is the mass flow the same at two back pressures?</li>
+  </ol>
+  <p>Numeric answers are accepted within 2 %, so a value read carefully off a plot is good enough.</p>
+  <div class="callout"><b>Practice links don’t report scores</b>
+    <p>You can’t see who answered what. Courses with assignments and scores need accounts, which aren’t switched on for this site yet.</p></div>
+
+  <h2>Where the modules fit</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Course topic</th><th>Module or page</th><th>Textbook reading</th></tr></thead>
+    <tbody>
+      <tr><td>Normal shocks</td><td><a href="learn/normal-shock.html">Tutorial</a> and <a href="calculators/normal-shock.html">calculator</a></td><td>Anderson, <i>Modern Compressible Flow</i>, Ch. 3</td></tr>
+      <tr><td>Quasi-1D nozzle flow</td><td><a href="#nozzle-sweep">Nozzle back-pressure sweep</a></td><td>Anderson, Ch. 5</td></tr>
+      <tr><td>Unsteady waves, shock tubes</td><td><a href="#sod">Sod shock tube</a>, <a href="#reflected-shock">reflected shock</a></td><td>Anderson, Ch. 7</td></tr>
+      <tr><td>Riemann problem, CFD basics</td><td><a href="#sod">Sod shock tube</a>, then switch the flux in the lab</td><td>Toro, <i>Riemann Solvers</i>, Ch. 4 and 10</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>What the lab can and can’t show</h2>
+  <p>The solvers are inviscid and one-dimensional here, with frozen gas composition. Real nozzles have boundary layers, so a measured shock stands
+    further upstream than the module’s answer. The <a href="validation.html">validation page</a> shows how large that difference is.</p>
+
+  <h2>Try it in your course</h2>
+  <p>We’re looking for two or three instructors to try the modules with a class and say what is missing.
+    <a href="https://github.com/mehdiansari-cfd/cfdsolver/issues/new?labels=teaching&amp;title=Course%20pilot%3A%20">Request a course pilot</a>
+    on GitHub. Issues are public, so leave out student names and personal contact details.</p>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html" aria-current="page">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
