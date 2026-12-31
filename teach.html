@@ -24,6 +24,8 @@
 </script>
 <link rel="stylesheet" href="lab.css?v=20270101">
 <script src="site.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="account.js?v=20270101"></script>
 </head>
 <body>
 
@@ -79,8 +81,11 @@
     <li><b>Discuss the results.</b> The questions make good starting points: why is the mass flow the same at two back pressures?</li>
   </ol>
   <p>Numeric answers are accepted within 2 %, so a value read carefully off a plot is good enough.</p>
-  <div class="callout"><b>Practice links don’t report scores</b>
+  <div class="callout" id="coursesOff"><b>Practice links don’t report scores</b>
     <p>You can’t see who answered what. Courses with assignments and scores need accounts, which aren’t switched on for this site yet.</p></div>
+  <div class="callout" id="coursesOn" hidden><b>Want to see scores?</b>
+    <p>Practice links don’t report who answered what. <a href="courses.html">Create a course</a>, publish a module as an assignment and share the invite link:
+      you see each student’s score. You and your students need free accounts, for people aged 18 or older.</p></div>
 
   <h2>Where the modules fit</h2>
   <div class="table-wrap">
@@ -115,5 +120,8 @@
     </nav>
   </div>
 </footer>
+<script>
+  if (window.EulerAccount && EulerAccount.isEnabled()) { document.getElementById("coursesOff").hidden = true; document.getElementById("coursesOn").hidden = false; }
+</script>
 </body>
 </html>

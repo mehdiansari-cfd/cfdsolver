@@ -79,7 +79,7 @@
     <li><b>Sign-in records.</b> The sign-in service keeps a technical log of sign-in events, which can include your IP address,
       for security and to stop abuse.</li>
   </ul>
-  <p>We use this only to sign you in and to give your saved projects back to you. We don’t sell it, don’t use it for advertising,
+  <p>We use this only to sign you in, to give your saved projects back to you, and to run the courses you join or teach. We don’t sell it, don’t use it for advertising,
     and don’t share it except with the service that stores it (below).</p>
 
   <h3>Training choice</h3>
@@ -90,22 +90,31 @@
   <h3>How often you use the AI assistant</h3>
   <p>For the daily limit we keep a count of your assistant requests per day. We don’t keep your questions or the answers.</p>
 
+  <h3>If you join or teach a course</h3>
+  <ul>
+    <li><b>Students:</b> we store the name you enter when you join, and for each assignment your latest answer to each question, how many attempts you used,
+      whether it was right, and when you last answered. <b>Your instructor sees</b> that name, those answers and your score, and can download the scores.
+      They don’t see your email address, your saved projects or your questions to the assistant. Other students see nothing about you.</li>
+    <li><b>Instructors:</b> we store your courses, assignments and their answers. Students who join see the course name and the assignments, not your email address.</li>
+    <li>Your instructor or school decides how they use the scores they download; ask them about their own rules.</li>
+  </ul>
+
   <h3>In your browser</h3>
   <p>When you sign in, your session is kept in your browser’s local storage under a key starting with <code>sb-</code>, so you stay signed in.
     Signing out removes it. This is the site’s own storage, not a tracking cookie.</p>
 
   <h3>Where it is kept</h3>
   <p>Accounts and projects are stored with <a href="https://supabase.com/privacy">Supabase</a>, which also sends the sign-in emails.
-    The storage region will be stated here before accounts are switched on. Each account can read and change only its own data;
-    the database enforces this.</p>
+    The storage region will be stated here before accounts are switched on. Each account can read and change only its own data, apart from what a course shares
+    between its students and instructor (above); the database enforces this.</p>
 
   <h3>Your controls</h3>
   <ul>
-    <li><b>See and download your data</b>: <i>Export my data</i> on your account page gives you your profile, every saved project and your
-      daily assistant counts as one JSON file.</li>
+    <li><b>See and download your data</b>: <i>Export my data</i> on your account page gives you your profile, every saved project, your courses,
+      your own assignment answers and your daily assistant counts as one JSON file.</li>
     <li><b>Correct it</b>: edit your profile on the account page, and rename or delete projects on the projects page.</li>
-    <li><b>Delete your account</b>: <i>Delete my account</i> on the account page immediately removes your sign-in, your profile and all your projects
-      from the database. If database backups are turned on, deleted data leaves them when they expire; how long that takes will be stated here
+    <li><b>Delete your account</b>: <i>Delete my account</i> on the account page immediately removes your sign-in, your profile, all your projects
+      and your assignment answers from the database. Deleting an instructor’s account or course also deletes its students’ answers and scores. If database backups are turned on, deleted data leaves them when they expire; how long that takes will be stated here
       before accounts are switched on.</li>
     <li><b>Withdraw consent</b> to training at any time with the switch on your account page.</li>
   </ul>
@@ -147,7 +156,7 @@
   <p>Some pages link to other websites, such as GitHub and the NASA data archive. Their own privacy policies apply once you follow those links.</p>
 
   <h2>Children</h2>
-  <p>The lab, tutorials and calculators collect no personal data and can be used at any age without an account.
+  <p>The lab, tutorials, calculators and practice questions collect no personal data and can be used at any age without an account.
     Accounts are only for people aged 18 or older, who confirm this when they sign up.</p>
 
   <h2>Changes</h2>

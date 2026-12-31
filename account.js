@@ -193,6 +193,7 @@
 
   // ---------- courses (PRODUCT-PLAN.md Phase 4). The database enforces who may do what. ----------
   const NOT_FOUND = "This doesn’t exist, or you don’t have access to it.";
+  const _checkId = id => { if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id || "")) throw new Error(NOT_FOUND); };
   async function _rpc(fn, args) { const c = await _signedIn(); return _unwrap(await c.rpc(fn, args)); }
 
   // Every course the user teaches or has joined; `teaches` tells which.
@@ -218,6 +219,7 @@
 
   // The course with its assignments. An instructor also gets the roster and everyone's results; a student only their own.
   async function getCourse(id) {
+    _checkId(id);
     const c = await _signedIn();
     const course = _unwrap(await c.from("courses").select("id, owner, name, join_open").eq("id", id).maybeSingle());
     if (!course) throw new Error(NOT_FOUND);
@@ -246,6 +248,7 @@
   async function deleteAssignment(id) { const c = await _signedIn(); _unwrap(await c.from("assignments").delete().eq("id", id)); }
   // An assignment with the caller's own results; `teaches` and the answers too for the instructor.
   async function getAssignment(id) {
+    _checkId(id);
     const c = await _signedIn();
     const a = _unwrap(await c.from("assignments").select("id, course_id, title, instructions, workspace, case_json, questions, max_attempts, due_at, courses(name, owner)").eq("id", id).maybeSingle());
     if (!a) throw new Error(NOT_FOUND);
