@@ -9,6 +9,7 @@
      MODULES, moduleById(id)       ready-made modules
      METRICS[kind]                 quantities a question can ask for
      expectedAnswer(case, q)       the answer, in the unit the student sees
+     parseSet, formatSet           "pb = 0.75" <-> { pb: 0.75 }
      checkAnswer(key, given)       same rule as the database's submit_answer
      splitAssignment(case, qs)     { questions } safe to show + { answers } to keep
    Browser helper (no math):
@@ -114,6 +115,23 @@
     const c = lib.normalizeCase(caseObj), m = _metric(c.kind, q.metric);
     return m.si && !(c.gas && typeof c.gas.gamma === "number") ? m.si[0] : "";
   }
+
+  // "pb = 0.75, left.p = 10" <-> { pb: 0.75, "left.p": 10 }. Only numbers the case already has can be changed.
+  function parseSet(text, caseObj) {
+    const c = lib.normalizeCase(caseObj), out = {};
+    for (const part of String(text || "").split(",")) {
+      if (!part.trim()) continue;
+      const m = /^\s*([A-Za-z0-9_.]+)\s*=\s*(\S+)\s*$/.exec(part);
+      if (!m) throw new Error("Write changes as name = value, separated by commas, for example pb = 0.75.");
+      let o = c;
+      for (const k of m[1].split(".")) o = o != null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
+      if (typeof o !== "number") throw new Error("This case has no number called “" + m[1] + "”.");
+      if (!Number.isFinite(Number(m[2]))) throw new Error("“" + m[2] + "” is not a number.");
+      out[m[1]] = Number(m[2]);
+    }
+    return out;
+  }
+  const formatSet = set => Object.keys(set || {}).map(k => k + " = " + set[k]).join(", ");
 
   // key: { value, tol } or { choice }. The database's submit_answer applies the same rule.
   function checkAnswer(key, given) {
@@ -222,7 +240,7 @@
   ];
   const moduleById = id => MODULES.find(m => m.id === id) || null;
 
-  const api = { MODULES, METRICS, LIMITS, DEFAULT_TOL, moduleById, caseFor, expectedAnswer, unitOf, checkAnswer, splitAssignment };
+  const api = { MODULES, METRICS, LIMITS, DEFAULT_TOL, moduleById, caseFor, parseSet, formatSet, expectedAnswer, unitOf, checkAnswer, splitAssignment };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
 

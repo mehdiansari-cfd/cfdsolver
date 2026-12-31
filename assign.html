@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<meta name="robots" content="noindex">
+<title>New assignment · Euler Lab</title>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20270101">
+<script src="site.js?v=20261213"></script>
+<script src="config.js?v=20261213"></script>
+<script src="gas.js?v=20261213"></script>
+<script src="solver.js?v=20261213"></script>
+<script src="nozzle.js?v=20261213"></script>
+<script src="boundary.js?v=20261213"></script>
+<script src="facility.js?v=20261213"></script>
+<script src="case.js?v=20261213"></script>
+<script src="caselink.js?v=20261213"></script>
+<script src="account.js?v=20270101"></script>
+<script src="coursekit.js?v=20270101"></script>
+<script src="teaching.js?v=20270101"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="projects.html">Projects</a>
+      <a href="courses.html">Courses</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="courses.html">Courses</a> · <a id="back" href="courses.html">Course</a></p>
+  <h1>New assignment</h1>
+  <div data-view="off" hidden><div class="callout"><b>Not available</b><p id="offText"></p></div></div>
+  <div data-view="loading"><p class="msg">Loading…</p></div>
+  <div data-view="out" hidden><p>You’re not signed in. <a id="signin" href="login.html">Sign in</a> to create an assignment.</p></div>
+
+  <form data-view="in" id="form" hidden novalidate>
+    <div class="panel">
+      <h2>Case</h2>
+      <div class="inputs">
+        <label class="field"><span class="field-label">Start from</span><select id="source"></select></label>
+        <label class="field" id="fileField" hidden><span class="field-label">Case file (.json, from Save case)</span><input type="file" id="file" accept=".json,application/json"></label>
+      </div>
+      <p class="note" id="caseNote"></p>
+      <p class="msg err" id="caseMsg" hidden></p>
+    </div>
+    <div class="panel">
+      <h2>Assignment</h2>
+      <label class="field"><span class="field-label">Title</span><input type="text" id="atitle" maxlength="200"></label>
+      <label class="field"><span class="field-label">Instructions</span><textarea id="instructions" rows="4" maxlength="4000"></textarea></label>
+      <div class="inputs">
+        <label class="field"><span class="field-label">Attempts per question</span><input type="number" id="attempts" value="3" min="1" max="20" step="1"></label>
+        <label class="field"><span class="field-label">Due (optional, your time zone)</span><input type="datetime-local" id="due"></label>
+      </div>
+    </div>
+    <h2>Questions</h2>
+    <p>Numeric answers are computed by the solver from the case, so you never type them in. Under “Changes to the case”, write what the student should
+      change first, for example <code>pb = 0.75</code> or <code>left.p = 10</code> (SI units for real gases: Pa, K, m).</p>
+    <div id="qs"></div>
+    <div class="row"><button class="btn" type="button" id="addNumber">Add a numeric question</button>
+      <button class="btn" type="button" id="addChoice">Add a multiple-choice question</button></div>
+    <p class="msg" id="pubMsg" role="status" hidden></p>
+    <p class="note">Questions can’t be edited after publishing, so that every student is graded on the same ones.</p>
+    <div class="row"><button class="btn btn-primary" type="submit" id="publish">Publish to the course</button></div>
+  </form>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const A = window.EulerAccount, T = EulerTeach, { el, msg, start } = EulerCourse, $ = id => document.getElementById(id);
+  const courseId = new URLSearchParams(location.search).get("course") || "";
+  const SIG = 5;
+  let theCase = null, qs = [], seq = 0;
+  $("back").href = "course.html?id=" + encodeURIComponent(courseId);
+
+  const field = (label, input) => el("label", { class: "field" }, el("span", { class: "field-label" }, label), input);
+  const metrics = () => T.METRICS[theCase.kind];
+
+  // One card per question; the inputs write straight into the question object.
+  function card(q, i) {
+    const out = el("p", { class: "msg", role: "status" });
+    function preview() {
+      try {
+        if (q.setText != null) q.set = T.parseSet(q.setText, theCase);
+        if (q.type === "choice" && q.metric == null) { out.hidden = true; return; }
+        const v = T.expectedAnswer(theCase, q);
+        const unit = T.unitOf(theCase, q);
+        out.className = "msg"; out.hidden = false;
+        out.textContent = "Answer: " + (typeof v === "number" ? Number(v.toPrecision(SIG)) + (unit ? " " + unit : "") : (q.options.find(o => o.value === v) || { label: v }).label);
+      } catch (e) { out.className = "msg err"; out.hidden = false; out.textContent = e.message; }
+    }
+    const body = [field("Question", el("textarea", { rows: 2, value: q.prompt, maxLength: T.LIMITS.prompt, oninput: e => { q.prompt = e.target.value; } }))];
+    if (q.type === "number") body.push(el("div", { class: "inputs" },
+      field("Quantity", el("select", { onchange: e => { q.metric = e.target.value; preview(); } },
+        ...Object.keys(metrics()).filter(k => !metrics()[k].text).map(k => el("option", { value: k, selected: k === q.metric }, metrics()[k].label)))),
+      field("Accepted within [%]", el("input", { type: "number", min: 0.1, max: 20, step: 0.1, value: q.tol * 100, oninput: e => { q.tol = Number(e.target.value) / 100; } }))));
+    else body.push(el("fieldset", { class: "options" }, el("legend", { class: "field-label" }, q.metric == null ? "Options (mark the right one)" : "Options (the solver picks the right one)"),
+      ...q.options.map(o => el("div", { class: "row" },
+        q.metric == null ? el("input", { type: "radio", name: "right-" + q.id, checked: q.answer === o.value, "aria-label": "Right answer", onchange: () => { q.answer = o.value; } }) : null,
+        el("input", { type: "text", value: o.label, "aria-label": "Option text", oninput: e => { o.label = e.target.value; } }),
+        q.metric == null && q.options.length > 2 ? el("button", { class: "btn", type: "button", onclick: () => { q.options = q.options.filter(x => x !== o); if (q.answer === o.value) q.answer = null; render(); } }, "Remove") : null)),
+      q.metric == null && q.options.length < T.LIMITS.options ? el("button", { class: "btn", type: "button", onclick: () => { q.options.push({ value: "o" + (++seq), label: "" }); render(); } }, "Add an option") : null));
+    if (q.metric != null) body.push(field("Changes to the case (optional)", el("input", { type: "text", value: q.setText != null ? q.setText : T.formatSet(q.set), oninput: e => { q.setText = e.target.value; preview(); } })));
+    body.push(field("Hint (optional)", el("input", { type: "text", value: q.hint || "", maxLength: T.LIMITS.prompt, oninput: e => { q.hint = e.target.value; } })), out,
+      el("div", { class: "row" }, el("button", { class: "btn", type: "button", onclick: () => { qs = qs.filter(x => x !== q); render(); } }, "Remove question")));
+    preview();
+    return el("section", { class: "panel" }, el("h3", null, "Question " + (i + 1)), ...body);
+  }
+  function render() { $("qs").replaceChildren(...qs.map(card)); $("addNumber").disabled = $("addChoice").disabled = !theCase || qs.length >= T.LIMITS.questions; $("publish").disabled = !theCase || !qs.length; }
+
+  function useCase(c, title, instructions, questions, note) {
+    normalizeCase(c);                                   // a readable error for a file that isn't a case
+    if (!T.METRICS[c.kind]) throw new Error("Only shock-tube, nozzle and facility cases can be assigned.");
+    theCase = c; qs = JSON.parse(JSON.stringify(questions)).map(q => Object.assign(q.type === "number" ? { tol: T.DEFAULT_TOL } : {}, q));
+    $("atitle").value = title; $("instructions").value = instructions; $("caseNote").textContent = note; msg("caseMsg", ""); render();
+  }
+  function noCase(text) { theCase = null; qs = []; $("caseNote").textContent = text; render(); }
+  async function pick() {
+    const [kind, key] = $("source").value.split(":");
+    $("fileField").hidden = kind !== "file"; msg("caseMsg", "");
+    try {
+      if (kind === "module") { const m = T.moduleById(key); useCase(m.case, m.title, m.instructions, m.questions, "A ready-made module. Edit, remove or add questions below."); }
+      else if (kind === "project") { noCase("Loading…"); const p = await A.getProject(key); useCase(A.caseFromProjectRow(p), p.name, "", [], "Your saved case. Add questions below."); }
+      else noCase("Choose a case file you saved from the lab.");
+    } catch (e) { noCase(""); msg("caseMsg", e.message, "err"); }
+  }
+  $("source").addEventListener("change", pick);
+  $("file").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const c = JSON.parse(await f.text()); useCase(c, c.name || f.name.replace(/\.json$/, ""), "", [], "Your case file. Add questions below."); }
+    catch (err) { noCase(""); msg("caseMsg", err instanceof SyntaxError ? "This file is not a case file (JSON)." : err.message, "err"); }
+  });
+  $("addNumber").addEventListener("click", () => { qs.push({ id: "new-" + (++seq), type: "number", metric: Object.keys(metrics())[0], prompt: "", tol: T.DEFAULT_TOL, set: {} }); render(); });
+  $("addChoice").addEventListener("click", () => { qs.push({ id: "new-" + (++seq), type: "choice", prompt: "", answer: null, options: [{ value: "o" + (++seq), label: "" }, { value: "o" + (++seq), label: "" }] }); render(); });
+
+  $("form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try {
+      qs.forEach((q, i) => { if (q.setText != null) { try { q.set = T.parseSet(q.setText, theCase); } catch (e) { throw new Error("Question " + (i + 1) + ": " + e.message); } } });
+      const split = T.splitAssignment(theCase, qs), n = Number($("attempts").value), due = $("due").value ? new Date($("due").value) : null;
+      if (!$("atitle").value.trim()) throw new Error("Give the assignment a title.");
+      if (!Number.isInteger(n) || n < 1 || n > 20) throw new Error("Attempts must be a whole number from 1 to 20.");
+      if (due && due < new Date()) throw new Error("The due date is in the past.");
+      $("publish").disabled = true; msg("pubMsg", "Publishing…");
+      await A.createAssignment(courseId, { title: $("atitle").value, instructions: $("instructions").value.trim(), case: theCase, questions: split.questions, answers: split.answers, maxAttempts: n, dueAt: due && due.toISOString() });
+      location.assign($("back").href);
+    } catch (e) { msg("pubMsg", e.message, "err"); $("publish").disabled = false; }
+  });
+
+  start(async () => {
+    const [course, projects] = await Promise.all([A.getCourse(courseId), A.listProjects()]);
+    if (!course.teaches) throw new Error("Only the course’s instructor can add assignments.");
+    $("back").textContent = course.name;
+    const usable = projects.filter(p => T.METRICS[p.workspace]);
+    $("source").replaceChildren(el("optgroup", { label: "Modules" }, ...T.MODULES.map(m => el("option", { value: "module:" + m.id }, m.title))),
+      ...(usable.length ? [el("optgroup", { label: "Your projects" }, ...usable.map(p => el("option", { value: "project:" + p.id }, p.name)))] : []),
+      el("optgroup", { label: "Other" }, el("option", { value: "file:" }, "A case file from the lab")));
+    await pick();
+  });
+})();
+</script>
+</body>
+</html>

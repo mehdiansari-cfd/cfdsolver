@@ -776,3 +776,15 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
 .prose .quiz-hint p { margin: 6px 0 0; font-size: 14px; }
 .prose .quiz-status { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
 .quiz-item.right .quiz-status { color: var(--ok); }
+
+/* course pages (courses.html, course.html, assign.html, assignment.html) */
+.prose .panel h3 { margin: 0; font-size: 16px; }
+.prose .panel textarea { width: 100%; resize: vertical; padding: 8px 10px; font: inherit; font-size: 14.5px; line-height: 1.5; color: var(--ink); background: var(--surface-2);
+                         border: 1px solid var(--line); border-radius: var(--r-sm); }
+.prose .panel textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 860px) { .prose .panel textarea, .quiz-answer input[type="text"] { font-size: 16px; } }   /* no iOS focus zoom */
+.prose fieldset.options { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.prose fieldset.options .row { flex-wrap: nowrap; }
+.prose fieldset.options input[type="text"] { flex: 1; min-width: 0; }
+.prose fieldset.options > .btn { justify-self: start; }
+.prose #joinLink { width: 100%; font-family: var(--font-mono); font-size: 13px; }

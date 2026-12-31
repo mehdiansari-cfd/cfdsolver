@@ -690,6 +690,24 @@ check("students never receive the answers, and bad questions are refused", () =>
   assert.throws(() => TEACH.expectedAnswer(TEACH.moduleById("nozzle-sweep").case, { type: "number", metric: "xShock" }), /doesn.t exist/);
 });
 
+check("changes to a case are read field by field", () => {
+  const sod = TEACH.moduleById("sod").case;
+  assert.deepStrictEqual(TEACH.parseSet(" left.p = 10, tEnd=1e-1 ", sod), { "left.p": 10, tEnd: 0.1 });
+  assert.deepStrictEqual(TEACH.parseSet(TEACH.formatSet({ "left.p": 10 }), sod), { "left.p": 10 });
+  assert.deepStrictEqual(TEACH.parseSet("", sod), {});
+  for (const bad of ["left.p", "left.q = 1", "left = 1", "left.p = high", "__proto__.x = 1", "constructor = 1", "left.p = 1 = 2"]) assert.throws(() => TEACH.parseSet(bad, sod), Error, bad);
+});
+
+check("scores add up, and a student's name can't become a spreadsheet formula", () => {
+  const KIT = require("./coursekit");
+  const course = { assignments: [{ id: "x", title: "Sod, part 1", questions: [1, 2, 3] }, { id: "y", title: "Nozzle", questions: [1, 2] }],
+                   members: [{ student: "a", display_name: "=HYPERLINK(\"evil\")" }, { student: "b", display_name: "Bo" }],
+                   submissions: [{ student: "a", assignment_id: "x", correct_count: 2 }, { student: "a", assignment_id: "y", correct_count: 0 }] };
+  const r = KIT.scoreTable(course);
+  assert(r.total === 5 && r.rows[0].sum === 2 && r.rows[0].cells[1] === 0 && r.rows[1].cells[0] === null);
+  assert.strictEqual(KIT.scoresCSV(course), "Student,\"Sod, part 1 (of 3)\",Nozzle (of 2),Total (of 5)\r\n\"'=HYPERLINK(\"\"evil\"\")\",2,0,2\r\nBo,,,0\r\n");
+});
+
 // ---- AI assistant (pure logic; the live function is checked by supabase/tests/ai.js) ----
 console.log("AI assistant (request checks, prompts and replies):");
 
