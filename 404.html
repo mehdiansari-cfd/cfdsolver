@@ -27,18 +27,7 @@
 <style>
   /* Page layout only; colours, type, controls and the site header/footer come from lab.css. */
   body { font-size: 15px; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-  main { flex: 1; }
-  .lost { padding: 80px 0 72px; max-width: 40rem; }
-  .code { font-family: var(--font-mono); font-size: 13px; color: var(--accent); margin: 0 0 14px; }
-  .lost h1 { font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 700; margin: 0 0 14px; }
-  .lost .lede { font-size: 17px; line-height: 1.6; color: var(--muted); margin: 0 0 30px; }
-  .where { display: block; margin: 28px 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); font-family: var(--font-ui); }
-  .where li { margin: 0; border-top: 1px solid var(--line); }
-  .where a { display: flex; flex-direction: column; gap: 2px; padding: 11px 0; text-decoration: none; }
-  .where a:hover b { text-decoration: underline; }
-  .where b { color: var(--accent); font-size: 15px; font-weight: 600; }
-  .where span { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
-  @media (max-width: 520px) { .lost { padding: 44px 0 48px; } }
+  main { flex: 1; padding-top: 4px; }
 </style>
 </head>
 <body>
@@ -60,18 +49,12 @@
 </header>
 
 <main id="main" tabindex="-1">
-  <div class="wrap">
-    <section class="lost">
-      <p class="code">404 · not found</p>
-      <h1>This page isn’t here.</h1>
-      <p class="lede">The link may be old or mistyped. The lab itself is one click away.</p>
-      <ul class="where">
-        <li><a href="index.html"><b>Start page</b><span>What Euler Lab does, with a live Sod shock tube.</span></a></li>
-        <li><a href="lab.html#shocktube"><b>1D lab</b><span>Shock tube, nozzle, facility designer and verification.</span></a></li>
-        <li><a href="index2d.html"><b>2D lab</b><span>Radial shocks, Riemann quadrants, Sedov and Kelvin–Helmholtz.</span></a></li>
-      </ul>
-    </section>
-  </div>
+  <div class="wrap"><div class="bento">
+    <section class="tile w4 key"><h1>Page not found</h1><p>The link may be old or mistyped (error 404).</p></section>
+    <a class="tile w2" href="index.html"><h2>Start page</h2><p>What Euler Lab does, with live simulations.</p></a>
+    <a class="tile" href="lab.html#shocktube"><h2>1D lab</h2><p>Shock tube, nozzle, facility designer and verification.</p></a>
+    <a class="tile" href="index2d.html"><h2>2D lab</h2><p>Radial shocks, Riemann quadrants, Sedov and Kelvin–Helmholtz.</p></a>
+  </div></div>
 </main>
 
 <footer class="site-foot">
