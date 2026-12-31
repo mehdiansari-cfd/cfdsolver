@@ -629,6 +629,8 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
 .tile p { margin: 0 0 10px; color: var(--muted); }
 .tile p:last-child { margin-bottom: 0; }
 .tile a:not(.btn) { color: var(--accent); text-underline-offset: 2px; }
+.tile table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.tile th, .tile td { padding: 8px 18px 8px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tile .push { margin-top: auto; }                     /* pins the rest of the tile to its bottom edge */
 .tile .btn { align-self: flex-start; }
 .tile.key { background: var(--key); color: var(--key-ink); }
@@ -820,3 +822,21 @@ a.tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .prose fieldset.options input[type="text"] { flex: 1; min-width: 0; }
 .prose fieldset.options > .btn { justify-self: start; }
 .prose #joinLink { width: 100%; font-family: var(--font-mono); font-size: 13px; }
+
+/* ---------------- Printed report (report.js): summary first, then the plots on screen ---------------- */
+#print-report { display: none; }
+@media print {
+  @page { margin: 16mm; }
+  html, body, #root, .app, .workspace, .main { display: block; height: auto; min-height: 0; overflow: visible; background: #fff; }
+  .topbar, .rail, .transport, .site-head, .site-foot, .main > footer, .main > .note, .skip-link, .bento .btn { display: none !important; }
+  body > *:not(#print-report):not(#root):not(main):not(script) { display: none !important; }
+  .main { padding: 0; }
+  .stage, .plot-card { break-inside: avoid; padding: 0; margin: 0 0 8mm; border-radius: 0; }
+  .plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; }
+  .plots .plot-card { margin: 0; }
+  #print-report { display: block; color: #15181c; font: 10pt/1.45 var(--font-ui); }
+  #print-report h1 { font-size: 18pt; margin: 0 0 2mm; } #print-report h2 { font-size: 11.5pt; margin: 6mm 0 1.5mm; break-after: avoid; }
+  #print-report table { width: 100%; border-collapse: collapse; }
+  #print-report td { padding: 1mm 0; border-top: 0.2mm solid #c9ced4; } #print-report td:last-child { text-align: right; }
+  #print-report pre { font: 8pt/1.4 var(--font-mono); white-space: pre-wrap; }
+}

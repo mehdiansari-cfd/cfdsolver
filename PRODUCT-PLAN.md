@@ -261,9 +261,11 @@ Each phase is one or more PRs, ends with `node test.js` green, is checked in a d
 - Security check: no secrets in the repo, RLS on every table, CSP headers, rate limits enforced, and the function rejects unauthenticated calls.
 - Legal review of privacy and terms. Switch auth emails to custom SMTP. Set up backups (Supabase plan).
 - Soft launch to a small group, then a public launch post.
+- **Done (January 2027):** accessibility, speed, Firefox and security checks, plus a redesign. The rest of this list needs the site owner: see `docs/LAUNCH.md`.
 
 **Phase 6: Monetisation (later)**
 - Pricing page, Stripe/Razorpay checkout, `plan = 'pro'` gating (AI limits, PDF reports, assignments, no ads), and optionally AdSense on learn pages for free users only.
+- **Built so far (January 2027):** a printable report (free), an AI limit that follows the plan on the server, and a draft plans page that nothing links to. **Waiting for decisions:** price, what Pro includes, payment provider, refund policy and paid hosting (`docs/LAUNCH.md`, part 6).
 
 ---
 

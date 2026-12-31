@@ -801,6 +801,17 @@ check("the prompt carries the rules and the summary; replies drop the model's th
 const AST = require("./assistant");
 const { runCase: runForAI } = require("./case");
 
+check("the printed report lists every number of the results summary, and no internal objects", () => {
+  const { reportRows } = require("./report");
+  const run = runForAI({ kind: "nozzle", gas: { gamma: 1.4 }, geometry: { type: "CD", AR: 2, L: 1 }, p0: 1, T0: 1, pb: 0.75, numerics: { N: 60 }, tEnd: 2 });
+  const summary = AST.summarizeResults({ case: run.case, sol: run.final, exact: run.exact, t: 2, tEnd: 2 }), rows = reportRows(summary);
+  const leaves = o => Object.keys(o).reduce((n, k) => n + (k === "warnings" || o[k] == null ? 0 : typeof o[k] !== "object" || "min" in o[k] ? 1 : leaves(o[k])), 0);
+  assert(rows.length === leaves(summary) && rows.length > 15, rows.length + " rows for " + leaves(summary) + " values");
+  assert(rows.every(r => r.length === 3 && r.every(c => typeof c === "string" && c && !/object|undefined|NaN/.test(c))), JSON.stringify(rows));
+  const shock = rows.find(r => r[0] === "Exact quasi-1D solution" && r[1] === "shock position");
+  near(Number(shock[2]), run.exact.xShock, 1e-4, "shock position in the report");
+});
+
 check("the results summary quotes the known answers, holds no fields, and passes the server's checks", () => {
   const star = AST.idealStar({ rho: 1, u: 0, p: 1 }, { rho: 0.125, u: 0, p: 0.1 }, 1.4, S.exactRiemann);
   near(star.pStar, 0.30313, 1e-4, "Sod p*"); near(star.uStar, 0.92745, 1e-4, "Sod u*");               // Toro Table 4.2

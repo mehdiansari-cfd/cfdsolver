@@ -67,6 +67,7 @@
 <script src="account.js?v=20270101"></script>
 <script src="supabase/functions/ai-assist/core.js?v=20261228.3"></script>
 <script src="assistant.js?v=20261228.3"></script>
+<script src="report.js?v=20270102"></script>
 
 <!-- UI layer: React components only. Math comes from the scripts above. -->
 <script type="text/babel" data-presets="react-classic">
@@ -254,7 +255,7 @@ const T_WARN = 2500;                        // K: above this, frozen non-dissoci
 const safeName = s => String(s || "case").replace(/[^A-Za-z0-9._-]+/g, "_");
 
 // Case-file buttons shared by the workspaces.
-function CaseSection({ onSave, onLoad, onExport, exportLabel, onSaveCloud, onOpenCloud, kind }) {
+function CaseSection({ onReport, onSave, onLoad, onExport, exportLabel, onSaveCloud, onOpenCloud, kind }) {
   const acct = useAccountUser();
   return (
     <Section title="Case & export">
@@ -270,6 +271,7 @@ function CaseSection({ onSave, onLoad, onExport, exportLabel, onSaveCloud, onOpe
         : <a className="btn" href={"login.html?next=" + encodeURIComponent("lab.html#" + kind)}
              title="Save case first if you want to keep this setup: signing in leaves the page">Sign in to save to the cloud</a>)}
       <button className="btn" onClick={onExport} title="Download the fields at the current time as CSV">{exportLabel || "Export CSV (current time)"}</button>
+      <button className="btn" onClick={onReport} title="Setup, key numbers and the plots on screen, through your browser's print dialog">Print or save as PDF</button>
       <div className="note">Saved cases run headless: <code>node run.js case.json</code></div>
     </Section>
   );
@@ -558,7 +560,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
             {bcType === "reflective" && overlay &&
               <div className="note">The exact solution assumes an infinite tube, so it is hidden with reflective walls.</div>}
           </Section>
-          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="shocktube" />
+          <CaseSection onReport={() => EulerReport.printReport(aiContext.current && aiContext.current())} onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="shocktube" />
         </aside>
 
         <main className="main" id="main" tabIndex={-1}>
@@ -1038,7 +1040,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
             <div className="note">{measured ? measured.name + ": " + measured.pts.length + " points on the p/p₀ plot"
                                             : "Two columns: x (same units as the duct), p/p₀. Shown as markers on the p/p₀ plot."}</div>
           </Section>
-          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="nozzle" />
+          <CaseSection onReport={() => EulerReport.printReport(aiContext.current && aiContext.current())} onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="nozzle" />
         </aside>
 
         <main className="main" id="main" tabIndex={-1}>
@@ -1402,7 +1404,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
             <div className="note">Expect a few-percent pressure blip when waves cross the smeared driver/driven
               interface: a known artefact of conservative two-gas schemes (Abgrall 1996), not physics.</div>
           </Section>
-          <CaseSection onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="facility" />
+          <CaseSection onReport={() => EulerReport.printReport(aiContext.current && aiContext.current())} onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="facility" />
           <button className="btn" onClick={exportHistory} disabled={!H.t.length} style={{ width: "100%" }}>Export end-wall history CSV</button>
         </aside>
 
