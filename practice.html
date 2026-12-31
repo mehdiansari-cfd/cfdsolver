@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15181d">
+<meta name="robots" content="noindex">
+<title>Practice questions · Euler Lab</title>
+<script>
+  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="lab.css?v=20270101">
+<script src="site.js?v=20261213"></script>
+<!-- the lab's own math files: they compute the answers -->
+<script src="gas.js?v=20261213"></script>
+<script src="solver.js?v=20261213"></script>
+<script src="nozzle.js?v=20261213"></script>
+<script src="boundary.js?v=20261213"></script>
+<script src="facility.js?v=20261213"></script>
+<script src="case.js?v=20261213"></script>
+<script src="caselink.js?v=20261213"></script>
+<script src="teaching.js?v=20270101"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="learn/index.html">Learn</a>
+      <a href="calculators/index.html">Calculators</a>
+      <a href="teach.html">Teach</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="right">
+      <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
+      <a class="btn btn-primary" href="lab.html#shocktube">Open the lab</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="prose">
+  <p class="crumbs"><a href="teach.html">Teaching modules</a></p>
+  <h1 id="title">Practice questions</h1>
+  <p class="lede" id="intro"></p>
+  <p class="try" id="links" hidden><a class="btn btn-primary" id="lab" target="_blank" rel="noopener">Open the case in the lab</a> <a class="btn" id="learn">Read the tutorial</a></p>
+  <p class="note" id="where" hidden>The lab opens in a new tab, so you can keep both side by side. Answers are checked in your browser and stored nowhere.</p>
+  <div id="quiz"></div>
+  <p class="msg" id="done" role="status" hidden></p>
+  <noscript><p>This page needs JavaScript: it computes the answers with the lab’s solver.</p></noscript>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Euler Lab · MIT licence · after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id), T = EulerTeach;
+  const m = T.moduleById(new URLSearchParams(location.search).get("m") || "");
+  if (!m) {
+    $("intro").textContent = "Choose a module:";
+    const ul = document.createElement("ul");
+    T.MODULES.forEach(x => { const li = document.createElement("li"), a = document.createElement("a"); a.href = "practice.html?m=" + x.id; a.textContent = x.title; li.append(a); ul.append(li); });
+    $("quiz").append(ul);
+    return;
+  }
+  document.title = m.title + ": practice questions · Euler Lab";
+  $("title").textContent = m.title;
+  $("intro").textContent = m.instructions;
+  $("lab").href = CaseLink.caseLinkHref(m.case, ""); $("learn").href = m.learn;
+  $("links").hidden = $("where").hidden = false;
+  const { questions, answers } = T.splitAssignment(m.case, m.questions), state = {};
+  $("quiz").append(T.quiz({
+    questions,
+    onAnswer: async (q, given) => {
+      const attempts = ((state[q.id] || {}).attempts || 0) + 1;
+      state[q.id] = { attempts, given, correct: T.checkAnswer(answers[q.id], given) };
+      const right = questions.filter(x => state[x.id] && state[x.id].correct).length;
+      $("done").hidden = false;
+      $("done").textContent = right + " of " + questions.length + " right" + (right === questions.length ? ". Module complete." : ".");
+      return state[q.id];
+    },
+  }));
+})();
+</script>
+</body>
+</html>

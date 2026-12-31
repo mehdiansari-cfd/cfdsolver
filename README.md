@@ -97,7 +97,7 @@ The solvers ship with a zero-dependency verification suite. Run it with:
 node test.js
 ```
 
-It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 43 checks in about a minute and a half:
+It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 45 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -113,6 +113,7 @@ It uses only Node's built-in modules — no test framework, no dev-dependencies 
 | Calculators | `calc.js` isentropic and normal-shock relations vs Anderson's tables, exact inverses, and agreement with the real-gas solver for constant γ |
 | Cloud projects | `account.js` validates every saved or loaded case with `normalizeCase`; post-sign-in redirects stay on the site |
 | AI assistant | malformed or oversized requests are refused, raw field arrays never leave the browser, the system prompt is always sent; an AI-written case is loaded only if it is valid, in range and free of unknown fields |
+| Teaching modules | `teaching.js` answers come from the solver and match the known values; students never receive the answers |
 | Site headers | `vercel.json` and `_headers` carry the same CSP, security and cache rules |
 | Lab links | `caselink.js` decodes `?case=` / `?c=` links and refuses malformed, oversized or outside ones |
 | Verification | GCI recovers p = 2; smooth-wave L1 order > 1.8; GCI bands contain the exact answer |
