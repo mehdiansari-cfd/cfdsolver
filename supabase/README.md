@@ -42,4 +42,4 @@ npx supabase@3.6.0 functions deploy ai-assist
 Before turning the assistant on for the public, use a **paid-tier** Gemini key. Google's terms (effective 23 March 2026) allow only
 paid services for apps offered in the EEA, Switzerland or the UK, and on the free tier Google may use prompts to improve its products. The privacy draft promises the paid tier.
 
-`config.jsonc` only drives the local stack. On the hosted project, set the site URL and redirect URLs in the dashboard.
+`config.jsonc` only drives the local stack. On the hosted project, set the site URL (`https://eulerslab.vercel.app/`) and the redirect URL (`https://eulerslab.vercel.app/**`) in the dashboard.

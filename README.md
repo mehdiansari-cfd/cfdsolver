@@ -4,7 +4,7 @@ A self-contained compressible-flow lab for the Euler equations — shock tubes, 
 
 ## Quickstart in 30 seconds
 
-**▶ [Open the live demo](https://mehdiansari-cfd.github.io/cfdsolver/)** — nothing to install; pick a preset and hit *run*.
+**▶ [Open the live demo](https://eulerslab.vercel.app/)** — nothing to install; pick a preset and hit *run*.
 
 Or run it locally:
 
@@ -49,7 +49,7 @@ All modules share four selectable Riemann fluxes, MUSCL reconstruction and SSP-R
 
 ## Who it's for
 
-**For students.** Land on the [live demo](https://mehdiansari-cfd.github.io/cfdsolver/), click a preset (start with Sod) — it solves immediately — then hit *play* or drag the timeline. Toggle the *exact overlay* to see how close the numerical solution gets, then switch the *flux* dropdown between HLLC, HLL, Roe, and Rusanov to watch a contact discontinuity sharpen or smear. The nozzle tab makes choking and shock-in-nozzle behaviour tangible; the 2D tab shows how a radial shock or a shear layer evolves. No setup stands between you and the physics.
+**For students.** Land on the [live demo](https://eulerslab.vercel.app/), click a preset (start with Sod) — it solves immediately — then hit *play* or drag the timeline. Toggle the *exact overlay* to see how close the numerical solution gets, then switch the *flux* dropdown between HLLC, HLL, Roe, and Rusanov to watch a contact discontinuity sharpen or smear. The nozzle tab makes choking and shock-in-nozzle behaviour tangible; the 2D tab shows how a radial shock or a shear layer evolves. No setup stands between you and the physics.
 
 **For researchers / instructors.** The solvers are DOM-free CommonJS modules, so you can drive them headlessly from Node for convergence studies, order-of-accuracy checks against the exact Riemann and isentropic references, or as a scratchpad for a new flux or limiter. The [Programmatic API](#programmatic-api) section shows the entry points; [`test.js`](test.js) is a worked example (see [Validation](#validation)). Because everything is a few hundred lines of readable JavaScript with no build step, it's easy to fork, instrument, and drop a new scheme into the `FLUXES` table.
 
@@ -97,7 +97,7 @@ The solvers ship with a zero-dependency verification suite. Run it with:
 node test.js
 ```
 
-It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 42 checks in about a minute and a half:
+It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 43 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -113,6 +113,7 @@ It uses only Node's built-in modules — no test framework, no dev-dependencies 
 | Calculators | `calc.js` isentropic and normal-shock relations vs Anderson's tables, exact inverses, and agreement with the real-gas solver for constant γ |
 | Cloud projects | `account.js` validates every saved or loaded case with `normalizeCase`; post-sign-in redirects stay on the site |
 | AI assistant | malformed or oversized requests are refused, raw field arrays never leave the browser, the system prompt is always sent; an AI-written case is loaded only if it is valid, in range and free of unknown fields |
+| Site headers | `vercel.json` and `_headers` carry the same CSP, security and cache rules |
 | Lab links | `caselink.js` decodes `?case=` / `?c=` links and refuses malformed, oversized or outside ones |
 | Verification | GCI recovers p = 2; smooth-wave L1 order > 1.8; GCI bands contain the exact answer |
 | Boundary layer | flat-plate θ(x) within 15% of the 1/7-power law and Hᵢ → 1.4; the coupled duct converges and the layer reduces the choked ṁ |
