@@ -9,8 +9,8 @@ A self-contained compressible-flow lab for the Euler equations — shock tubes, 
 Or run it locally:
 
 ```bash
-git clone https://github.com/mehdiansari-cfd/cfdsolver.git
-cd cfdsolver
+git clone https://github.com/mehdiansari-cfd/eulerslab.git
+cd eulerslab
 # then just open the HTML files in a browser:
 open index.html        # start page, with links into every workspace (macOS; `start` on Windows, `xdg-open` on Linux)
 open lab.html          # straight into the lab: shock tube, nozzle, facility, verify
@@ -334,7 +334,7 @@ The 2D UI (`index2d.html`) is the parallel page to the shock-tube lab: a canvas 
 ## File layout
 
 ```
-cfdsolver/
+eulerslab/
 ├── index.html          Start page: a live Sod run (solver.js, no React) and links into the workspaces
 ├── lab.html            1D UI: shock tube, nozzle, facility, verify (React via Babel-standalone, canvas)
 ├── index2d.html        2D UI: heatmap + line-outs along movable cuts

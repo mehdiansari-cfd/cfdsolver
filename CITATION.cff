@@ -12,7 +12,7 @@ authors:
   - family-names: Ansari
     given-names: Mehdi
     alias: mehdiansari-cfd
-repository-code: "https://github.com/mehdiansari-cfd/cfdsolver"
+repository-code: "https://github.com/mehdiansari-cfd/eulerslab"
 url: "https://eulerslab.vercel.app/"
 license: MIT
 keywords:

@@ -1,5 +1,4 @@
-# Euler’s Lab. Crawlers read robots.txt only at a host's root: this applies on the main
-# address below, not on the GitHub Pages copy (whose pages name the main address as canonical).
+# Euler’s Lab. Private and unfinished pages carry their own noindex tag.
 User-agent: *
 Allow: /
 

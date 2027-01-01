@@ -1,6 +1,6 @@
 # Response headers for Cloudflare Pages (https://developers.cloudflare.com/pages/configuration/headers/).
 # The main site is on Vercel, which reads vercel.json instead: the two files must carry the same
-# rules (test.js checks it). GitHub Pages ignores both.
+# rules (test.js checks it).
 #
 # Content-Security-Policy, and why each allowance is there:
 #   script-src 'unsafe-inline'  the pages' own inline <script> blocks (theme bootstrap, start-page hero)

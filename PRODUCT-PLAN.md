@@ -1,6 +1,6 @@
 # PRODUCT-PLAN.md: Euler’s Lab, from repo to public website
 
-> **For a Claude Code session in `mehdiansari-cfd/cfdsolver`.**
+> **For a Claude Code session in `mehdiansari-cfd/eulerslab`.**
 > Put this file in the repo root next to `CLAUDE.md`. Start the session with:
 >
 > *"Read CLAUDE.md and PRODUCT-PLAN.md. Work on Phase 0 only. Show me a plan, wait for my approval, then make one commit per task."*
@@ -272,7 +272,7 @@ Each phase is one or more PRs, ends with `node test.js` green, is checked in a d
 ## 11. Open decisions for Mehdi
 
 1. Name: **Euler’s Lab** (decided January 2027, to match `eulerslab.vercel.app`). Domain: still to buy.
-2. ~~Front-end host~~ **Decided (January 2027): Vercel**, at `eulerslab.vercel.app`, with GitHub Pages as a copy. Its free plan is for non-commercial use, so Phase 6 needs a paid plan or another host.
+2. ~~Front-end host~~ **Decided (January 2027): Vercel**, at `eulerslab.vercel.app`; GitHub Pages is no longer used. Its free plan is for non-commercial use, so Phase 6 needs a paid plan or another host.
 3. Should Phase 1 include the 2D lab in the polish, or focus on the 1D workspaces first?
 4. AI daily limit for free users (suggested: 20 requests/day), and whether to ship "bring your own key" in Phase 3.
 5. Minimum age policy: 18+ only, or allow under-18 students with parental consent (more legal work)?

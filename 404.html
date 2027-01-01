@@ -9,14 +9,11 @@
 <meta name="description" content="This page does not exist. Go to the start page, the 1D lab or the 2D lab.">
 <script>
   // The host serves this page for any missing URL, at any depth (/learn/x/y),
-  // so relative links need a fixed base: the site root. On GitHub Pages that is
-  // the repository folder (/cfdsolver/); on a custom domain it is "/".
+  // so relative links need a fixed base: the site root.
   // Opened from disk (file://) the page sits next to lab.css, so no base is needed.
   (function () {
     if (location.protocol !== "http:" && location.protocol !== "https:") return;
-    var first = location.pathname.split("/")[1];
-    var root = /\.github\.io$/.test(location.hostname) && first ? "/" + first + "/" : "/";
-    document.write('<base href="' + root + '">');
+    document.write('<base href="/">');
   })();
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -64,7 +61,7 @@
     <span>Euler’s Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
       <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
-      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/eulerslab">GitHub</a>
     </nav>
   </div>
 </footer>
