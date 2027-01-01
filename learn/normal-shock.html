@@ -22,8 +22,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="../lab.css?v=20270102">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../lab.css?v=20270103">
 <script src="../site.js?v=20261213"></script>
 </head>
 <body>
@@ -81,7 +83,7 @@
         <tr><td>Pressure p₂/p₁</td><td class="num">4.500</td><td class="num">456.0 kPa</td></tr>
         <tr><td>Density ρ₂/ρ₁</td><td class="num">2.667</td><td class="num">3.267 kg/m³</td></tr>
         <tr><td>Temperature T₂/T₁</td><td class="num">1.688</td><td class="num">486.3 K</td></tr>
-        <tr><td>Mach number M₂</td><td class="num">—</td><td class="num">0.5774</td></tr>
+        <tr><td>Mach number M₂</td><td class="num">–</td><td class="num">0.5774</td></tr>
         <tr><td>Velocity u₂ = u₁ρ₁/ρ₂</td><td class="num">0.375</td><td class="num">255.2 m/s</td></tr>
         <tr><td>Total pressure p₀₂/p₀₁</td><td class="num">0.7209</td><td class="num">28% lost</td></tr>
       </tbody>

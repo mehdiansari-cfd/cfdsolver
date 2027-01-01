@@ -297,8 +297,6 @@ select option { background: var(--field); color: var(--ink); }
 .btn.ghost:hover:not(:disabled) { color: var(--ink); background: var(--surface-2); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 0 18px; }
 .btn-primary:hover:not(:disabled) { background: var(--accent-hi); border-color: var(--accent-hi); color: var(--accent-ink); }
-.btn-primary.pulse { animation: pulse 1.6s var(--ease) infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--accent-soft); } 70% { box-shadow: 0 0 0 8px rgba(0,0,0,0); } }
 
 /* ---------------- Figures: stage + plots ---------------- */
 .stage, .plot-card { background: var(--surface); border-radius: var(--r-lg); padding: 6px 18px 12px; }

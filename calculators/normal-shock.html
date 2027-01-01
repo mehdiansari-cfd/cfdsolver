@@ -22,8 +22,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="../lab.css?v=20270102">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../lab.css?v=20270103">
 <script src="../site.js?v=20261213"></script>
 <script src="../calc.js?v=20261213"></script>
 <script src="../caselink.js?v=20261213"></script>
@@ -70,10 +72,10 @@
     <p class="error" id="error" hidden></p>
     <div id="out">
       <div class="headline">
-        <div><span>Downstream Mach M₂</span><b id="h-M2">—</b></div>
-        <div><span>p₂/p₁</span><b id="h-p21">—</b></div>
-        <div><span>T₂/T₁</span><b id="h-T21">—</b></div>
-        <div><span>Total-pressure ratio p₀₂/p₀₁</span><b id="h-p0">—</b></div>
+        <div><span>Downstream Mach M₂</span><b id="h-M2">–</b></div>
+        <div><span>p₂/p₁</span><b id="h-p21">–</b></div>
+        <div><span>T₂/T₁</span><b id="h-T21">–</b></div>
+        <div><span>Total-pressure ratio p₀₂/p₀₁</span><b id="h-p0">–</b></div>
       </div>
       <div class="table-wrap">
         <table>
@@ -124,7 +126,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const SIG = 5;                                          // significant figures shown
-  const fmt = x => (x == null || !isFinite(x)) ? "—" : Number(x.toPrecision(SIG)).toString();
+  const fmt = x => (x == null || !isFinite(x)) ? "–" : Number(x.toPrecision(SIG)).toString();
   const num = id => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
   const SHOCK_START = 0.3, SHOCK_END = 0.8;               // lab case: where the moving shock starts and should end
   const LAB_CELLS = 400, LAB_CFL = 0.4;

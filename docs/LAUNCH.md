@@ -4,6 +4,7 @@ Work through this in order. Each switch can be turned off again on its own.
 
 ## 1. Before anything goes public
 
+- [ ] A custom domain is connected: buy it, add it in Vercel (Project → Settings → Domains) and set the DNS records Vercel shows. Then replace `https://eulerslab.vercel.app/` in every page, `sitemap.xml`, `robots.txt` and this file in one commit, and set the old address to redirect.
 - [ ] A lawyer or adviser has read `privacy.html` and `terms.html`. Then remove the "draft" notices.
 - [ ] `main` is protected and requires the `node-tests` check (GitHub → Settings → Branches).
 - [ ] The repository's About link points to `https://eulerslab.vercel.app/`.

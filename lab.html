@@ -22,8 +22,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="lab.css?v=20270102">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="lab.css?v=20270103">
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -46,14 +48,14 @@
 <script>
   // Force the classic JSX runtime (React.createElement). The automatic runtime
   // emits `import ... "react/jsx-runtime"`, which a non-module page with UMD
-  // React can't resolve — leaving the page stuck on "Loading...".
+  // React can't resolve, leaving the page stuck on "Loading...".
   Babel.registerPreset('react-classic', {
     presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]]
   });
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270102"></script>
+<script src="labui.js?v=20270103"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -80,7 +82,7 @@ const {
 } = LabUI;
 
 // n significant figures (exponent form for very large / small magnitudes)
-const sig = (v, n) => !Number.isFinite(v) ? "—"
+const sig = (v, n) => !Number.isFinite(v) ? "–"
   : (Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0)) ? v.toExponential(n - 1) : String(+v.toPrecision(n));
 const FLUX_OPTIONS = ["HLLC", "HLL", "Roe", "Rusanov"];
 const FRAMES_1D = 300;       // recorded frames per run (scrub resolution)
@@ -1696,7 +1698,7 @@ function VerifyApp({ onHelp }) {
                   <thead><tr><th>N</th><th>h</th><th>L1</th><th>L2</th><th>L∞</th><th>order L1</th><th>order L∞</th><th>steps</th></tr></thead>
                   <tbody>{result.rows.map((r, i) => (
                     <tr key={r.N}><td>{r.N}</td><td>{sig(r.h, 4)}</td><td>{sig(r.L1, 4)}</td><td>{sig(r.L2, 4)}</td><td>{sig(r.Linf, 4)}</td>
-                      <td>{i ? sig(ord.L1.pairwise[i - 1], 3) : "—"}</td><td>{i ? sig(ord.Linf.pairwise[i - 1], 3) : "—"}</td><td>{r.steps}</td></tr>
+                      <td>{i ? sig(ord.L1.pairwise[i - 1], 3) : "–"}</td><td>{i ? sig(ord.Linf.pairwise[i - 1], 3) : "–"}</td><td>{r.steps}</td></tr>
                   ))}</tbody>
                 </table>
               </div>

@@ -22,8 +22,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="../lab.css?v=20270102">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../lab.css?v=20270103">
 <script src="../site.js?v=20261213"></script>
 <!-- the same math files as the lab's Facility workspace -->
 <script src="../gas.js?v=20261213"></script>
@@ -83,10 +85,10 @@
     <p class="error" id="error" hidden></p>
     <div id="out">
       <div class="headline">
-        <div><span id="h-first-label">Shock Mach Mₛ</span><b id="h-first">—</b></div>
-        <div><span>p₅</span><b id="h-p5">—</b></div>
-        <div><span>T₅</span><b id="h-T5">—</b></div>
-        <div><span>Test time</span><b id="h-tt">—</b></div>
+        <div><span id="h-first-label">Shock Mach Mₛ</span><b id="h-first">–</b></div>
+        <div><span>p₅</span><b id="h-p5">–</b></div>
+        <div><span>T₅</span><b id="h-T5">–</b></div>
+        <div><span>Test time</span><b id="h-tt">–</b></div>
       </div>
       <p class="note" id="summary"></p>
       <div class="table-wrap">
@@ -138,7 +140,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const SIG = 4;
-  const fmt = x => (x == null || !isFinite(x)) ? "—" : Number(x.toPrecision(SIG)).toString();
+  const fmt = x => (x == null || !isFinite(x)) ? "–" : Number(x.toPrecision(SIG)).toString();
   const num = id => { const v = $(id).value.trim(); return v === "" ? NaN : Number(v); };
   const KPA = 1e3, MS = 1e3;
   const GAS_CHOICES = ["He", "H2", "N2", "air", "Ar", "O2", "CO2"];

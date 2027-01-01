@@ -22,8 +22,10 @@
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="../lab.css?v=20270102">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../lab.css?v=20270103">
 <script src="../site.js?v=20261213"></script>
 <script src="../calc.js?v=20261213"></script>
 <script src="../caselink.js?v=20261213"></script>
@@ -78,10 +80,10 @@
     <p class="error" id="error" hidden></p>
     <div id="out">
       <div class="headline">
-        <div><span>Mach M</span><b id="h-M">—</b></div>
-        <div><span>p/p₀</span><b id="h-p">—</b></div>
-        <div><span>T/T₀</span><b id="h-T">—</b></div>
-        <div><span>A/A*</span><b id="h-A">—</b></div>
+        <div><span>Mach M</span><b id="h-M">–</b></div>
+        <div><span>p/p₀</span><b id="h-p">–</b></div>
+        <div><span>T/T₀</span><b id="h-T">–</b></div>
+        <div><span>A/A*</span><b id="h-A">–</b></div>
       </div>
       <div class="table-wrap">
         <table>
@@ -126,7 +128,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const SIG = 5;
-  const fmt = x => (x == null || !isFinite(x)) ? "—" : Number(x.toPrecision(SIG)).toString();
+  const fmt = x => (x == null || !isFinite(x)) ? "–" : Number(x.toPrecision(SIG)).toString();
   const num = id => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
   const LABELS = { M: "M", Asub: "A/A*", Asup: "A/A*", p: "p/p₀", T: "T/T₀" };
   const MIN_LAB_AR = 1.01;                 // below this the nozzle is hardly a nozzle

@@ -662,7 +662,13 @@ check("every page has a language, one main region and a skip link to it", () => 
     assert(lab ? mains.length >= 1 : mains.length === 1, p + ": main");
     // The labs get theirs from labui.js; 404.html has a <base>, so "#main" would leave the page.
     if (!lab && p !== "404.html") assert(/<body>\s*<a class="skip-link" href="#main">/.test(s), p + ": skip link");
+    // House style and launch checklist (CLAUDE.md §10): no em dashes, no emoji, an icon every browser can show.
+    assert(!/—|&mdash;/.test(s), p + ": em dash");
+    assert(!/[\u{1F000}-\u{1FAFF}\u{25B6}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/u.test(s), p + ": emoji");
+    for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) assert(s.includes(f) && fs.existsSync(path.join(__dirname, f)), p + ": " + f);
   }
+  const ui = fs.readFileSync(path.join(__dirname, "labui.js"), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+  assert(!/[—▶❚]/.test(ui), "labui.js: em dash or emoji glyph on screen");
 });
 
 console.log("Site headers (vercel.json and _headers):");
