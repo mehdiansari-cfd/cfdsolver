@@ -493,6 +493,19 @@
     return ref;
   }
 
+  // Keeps a dialog on screen while its closing animation runs (lab.css, .closing).
+  const EXIT_MS = 160;
+  function useExit(open) {
+    const [linger, setLinger] = useState(open);
+    useEffect(() => {
+      if (open) { setLinger(true); return undefined; }
+      const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const t = setTimeout(() => setLinger(false), still ? 0 : EXIT_MS);
+      return () => clearTimeout(t);
+    }, [open]);
+    return { shown: open || linger, closing: open ? "" : " closing" };
+  }
+
   // Keyboard probing for a field view over 0…L: spread onto its canvas. It acts as a
   // slider, so the arrow keys move the probe that every linked plot shows.
   const PROBE_STEPS = 100;
@@ -645,7 +658,7 @@
     const buffered = p ? p.progress() : 0;
     const playing = p && p.playing;
     return h("div", { className: "transport" },
-      h("button", { className: "btn btn-primary", onClick: onSolve, title: "Solve to t_end (Enter)" }, "Solve"),
+      h("button", { className: "btn btn-primary", onClick: onSolve, title: "Solve to t_end (Enter)", "aria-busy": status === "computing" || status === "buffering" }, "Solve"),
       h("button", {
         className: "btn icon", onClick: () => (p && !stale ? p.toggle() : onPlay()),
         title: playing ? "Pause (Space)" : "Play (Space)", "aria-label": playing ? "Pause" : "Play"
@@ -694,10 +707,10 @@
       window.addEventListener(THEME_EVENT, f);
       return () => window.removeEventListener(THEME_EVENT, f);
     }, []);
-    const boxRef = useDialogFocus(open, onClose);
-    if (!open) return null;
-    return h("div", { className: "drawer-backdrop", onClick: onClose },
-      h("aside", { ref: boxRef, className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-modal": true, "aria-label": "Settings" },
+    const boxRef = useDialogFocus(open, onClose), { shown, closing } = useExit(open);
+    if (!shown) return null;
+    return h("div", { className: "drawer-backdrop" + closing, onClick: onClose },
+      h("aside", { ref: boxRef, className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-modal": open, "aria-label": "Settings" },
         h("button", { className: "btn icon drawer-close", onClick: onClose, "aria-label": "Close" }, "×"),
         h("h2", null, "Settings"),
         h("h3", null, "Appearance"),
@@ -745,6 +758,9 @@
         scheme ? h("span", { className: "scheme" }, scheme) : null,
         onAsk && _ai() ? h("button", { className: "btn ghost ask-ai", onClick: onAsk, title: "Ask the AI assistant about this run" }, "Ask AI") : null,
         h(AccountButton, { next: active === "2d" ? "index2d.html" : "lab.html#" + active }),
+        window.EulerSearch ? h("button", { className: "btn icon ghost", "data-search": true, title: "Search (Ctrl+K)", "aria-label": "Search" },
+          h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", "aria-hidden": true },
+            h("path", { d: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20.5 20.5" }))) : null,
         h("button", { className: "btn icon ghost", onClick: () => setSettingsOpen(true), title: "Settings", "aria-label": "Settings" },
           h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
             h("path", { d: GEAR_PATH }))),
@@ -754,10 +770,10 @@
   }
 
   function HelpDrawer({ open, onClose, children }) {
-    const boxRef = useDialogFocus(open, onClose);
-    if (!open) return null;
-    return h("div", { className: "drawer-backdrop", onClick: onClose },
-      h("aside", { ref: boxRef, className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-modal": true, "aria-label": "Help" },
+    const boxRef = useDialogFocus(open, onClose), { shown, closing } = useExit(open);
+    if (!shown) return null;
+    return h("div", { className: "drawer-backdrop" + closing, onClick: onClose },
+      h("aside", { ref: boxRef, className: "drawer", onClick: e => e.stopPropagation(), role: "dialog", "aria-modal": open, "aria-label": "Help" },
         h("button", { className: "btn icon drawer-close", onClick: onClose, "aria-label": "Close" }, "×"),
         children,
         h("h3", null, "Shortcuts"),
@@ -767,6 +783,7 @@
           h("dt", null, "← →"),   h("dd", null, "step one frame"),
           h("dt", null, "Home End"), h("dd", null, "jump to start / end"),
           h("dt", null, "Tab, then ← →"), h("dd", null, "on the 1D field view: move the probe"),
+          h("dt", null, "Ctrl K"), h("dd", null, "search presets, tutorials and calculators"),
           h("dt", null, "?"),     h("dd", null, "toggle this panel")),
         h("p", { style: { marginTop: 22 } }, "Found a wrong number, or something confusing? ", h("a", { href: "contact.html" }, "Tell us"), "."),
         h("p", null, h("a", { href: "privacy.html" }, "Privacy"), " · ", h("a", { href: "terms.html" }, "Terms"))));
@@ -790,6 +807,25 @@
     }, []);
   }
 
+  // Presets picked in the quick search (search.js). load(preset) returns true if this page can show it;
+  // otherwise the link is followed. { kind: "nozzle", name: "Choked CD" }
+  function useSearchPresets(load) {
+    const ref = useRef(load); ref.current = load;
+    useEffect(() => {
+      const f = e => { if (ref.current(e.detail)) e.preventDefault(); };
+      window.addEventListener("eulerlab-preset", f);
+      return () => window.removeEventListener("eulerlab-preset", f);
+    }, []);
+  }
+
+  // The name in ?preset=, or null. It is taken out of the address, so a reload after
+  // choosing something else doesn't bring the old preset back.
+  function takePresetParam() {
+    const name = new URLSearchParams(location.search).get("preset");
+    if (name != null) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* file:// may refuse */ } }
+    return name;
+  }
+
   // ---------- Colour bar for a field view ----------
   function Colorbar({ lo, hi, label }) {
     return h("div", { className: "colorbar" },
@@ -809,6 +845,26 @@
       items.map(([k, v]) => h("span", { key: k }, h("span", { className: "muted" }, k + " "), fmt(v))));
   }
 
+  // ---------- Short confirmations ("Case saved: Sod.json") ----------
+  // One at a time, read out by screen readers, gone after a few seconds. Errors stay in the page's own alert.
+  const NOTIFY_MS = 3500;
+  let noteBox = null, noteTimer = null;
+  function notify(text) {
+    if (!noteBox) {
+      noteBox = document.createElement("div");
+      noteBox.className = "notes"; noteBox.setAttribute("role", "status");
+      document.body.appendChild(noteBox);
+    }
+    clearTimeout(noteTimer);
+    const n = document.createElement("div");
+    n.className = "note-pop"; n.textContent = text;
+    noteBox.replaceChildren(n);
+    noteTimer = setTimeout(() => {
+      n.classList.add("closing");
+      noteTimer = setTimeout(() => n.remove(), EXIT_MS);
+    }, NOTIFY_MS);
+  }
+
   // ---------- Files: download text, pick a local text file ----------
   function downloadText(name, text, mime) {
     const url = URL.createObjectURL(new Blob([text], { type: mime || "text/plain" }));
@@ -816,6 +872,7 @@
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify((/\.json$/.test(name) ? "Case saved: " : /\.csv$/.test(name) ? "CSV exported: " : "Saved: ") + name);
   }
   function pickTextFile(accept) {
     return new Promise((resolve, reject) => {
@@ -906,15 +963,15 @@
       if (!A) { setErr("Accounts aren’t available here."); return; }
       A.listProjects().then(setList).catch(e => setErr(e.message));
     }, [open]);
-    const boxRef = useDialogFocus(open, onClose);
-    if (!open) return null;
+    const boxRef = useDialogFocus(open, onClose), { shown, closing } = useExit(open);
+    if (!shown) return null;
     const pick = p => {
       setBusy(p.id);
       _acct().getProject(p.id).then(row => { setBusy(null); onPick(row); }).catch(e => { setBusy(null); setErr(e.message); });
     };
     const when = iso => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-    return h("div", { className: "drawer-backdrop", onClick: onClose },
-      h("div", { ref: boxRef, className: "dialog", role: "dialog", "aria-modal": true, "aria-label": "Open a saved project", onClick: e => e.stopPropagation() },
+    return h("div", { className: "drawer-backdrop" + closing, onClick: onClose },
+      h("div", { ref: boxRef, className: "dialog", role: "dialog", "aria-modal": open, "aria-label": "Open a saved project", onClick: e => e.stopPropagation() },
         h("button", { className: "btn icon drawer-close", onClick: onClose, "aria-label": "Close" }, "×"),
         h("h2", null, "Open from cloud"),
         err ? h("div", { className: "alert" }, err) : null,
@@ -972,6 +1029,7 @@
     const [err, setErr] = useState(null);
     const [usage, setUsage] = useState(null);
     const endRef = useRef(null), boxRef = useRef(null);
+    const { shown, closing } = useExit(open);
     const messages = chats[mode] || [], M = AI_MODES.find(m => m.value === mode);
     useEffect(() => { if (open && boxRef.current) boxRef.current.focus(); }, [open, mode]);
     useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ block: "nearest" }); }, [chats, mode, busy, err]);
@@ -981,7 +1039,7 @@
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
     }, [open]);
-    if (!open || !_ai()) return null;
+    if (!shown || !_ai()) return null;
 
     const patch = f => setChats(c => Object.assign({}, c, { [mode]: f(c[mode] || []) }));
     const send = q => {
@@ -1008,7 +1066,7 @@
       s.solved ? h("div", null, s.solved) : null,
       h("button", { className: "btn", onClick: () => onLoadCase(s.case) }, "Load in the lab"));
 
-    return h("aside", { className: "assistant", role: "dialog", "aria-label": "AI assistant" },
+    return h("aside", { className: "assistant" + closing, role: "dialog", "aria-label": "AI assistant" },
       h("div", { className: "assistant-head" },
         h("h2", null, "Ask AI"),
         messages.length ? h("button", { className: "btn ghost", onClick: () => { patch(() => []); setErr(null); }, disabled: busy }, "New chat") : null,
@@ -1054,6 +1112,6 @@
     THEME, readTheme, setTheme, currentTheme, themePreference, useThemeVersion, fmt, niceTicks, CMAP, colormap,
     Player, usePlayer, fitCanvas, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, drawPlot, useShortcuts,
     NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, SiteLinks, Colorbar, Probe,
-    downloadText, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog, AssistantPanel
+    downloadText, notify, useSearchPresets, takePresetParam, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog, AssistantPanel
   };
 })();

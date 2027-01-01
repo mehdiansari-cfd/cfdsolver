@@ -25,7 +25,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270103.2">
+<link rel="stylesheet" href="lab.css?v=20270104">
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -54,7 +54,8 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270103.2"></script>
+<script src="labui.js?v=20270104"></script>
+<script src="search.js?v=20270104"></script>
 <script src="config.js?v=20261213"></script>
 <script src="account.js?v=20270101"></script>
 <!-- 2D CFD solver (math layer, no DOM). Self-contained. -->
@@ -67,7 +68,7 @@ const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, useCanvas, useSmoothRange, finiteRange, usePlayer, useShortcuts,
   NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SiteLinks, Colorbar, Probe,
-  downloadText
+  downloadText, useSearchPresets, takePresetParam
 } = LabUI;
 
 // Interior fields of a 2D snapshot as CSV, one row per cell (non-dimensional).
@@ -251,7 +252,14 @@ function App() {
     run("solve", { preset: name, Nx: N, Ny: N, Lx: q.Lx, Ly: q.Ly, gamma: q.gamma, cfl: q.cfl, tEnd: q.tEnd, flux });
   };
 
-  useEffect(() => { run("solve"); /* eslint-disable-next-line */ }, []);
+  const openPreset = ({ name }) => Object.prototype.hasOwnProperty.call(PRESETS2D, name) && (loadPreset(name), true);
+  useSearchPresets(openPreset);
+  useEffect(() => {   // index2d.html?preset=Sedov%20blast
+    const name = takePresetParam();
+    if (name != null && openPreset({ name })) return;
+    run("solve");
+    if (name != null) setErr("There is no preset called “" + name + "”.");
+  }, []);
   useEffect(() => {
     const onKey = e => { if (e.key === "Escape") setHelp(false); };
     window.addEventListener("keydown", onKey);

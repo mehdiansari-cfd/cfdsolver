@@ -76,7 +76,7 @@ solved on a uniform Cartesian grid with transmissive (zero-gradient) boundaries 
 
 ## Validation
 
-The solvers ship with a zero-dependency verification suite, and [CI runs it on every push and pull request](.github/workflows/test.yml). 52 checks in about a minute and a half:
+The solvers ship with a zero-dependency verification suite, and [CI runs it on every push and pull request](.github/workflows/test.yml). 53 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -305,6 +305,7 @@ eulerslab/
 ├── index.html          Start page: a live Sod run (solver.js, no React) and links into the workspaces
 ├── lab.html            1D UI: shock tube, nozzle, facility, verify (React via Babel-standalone, canvas)
 ├── index2d.html        2D UI: heatmap + line-outs along movable cuts
+├── search.js           Quick search on every page (Ctrl+K): presets, tutorials, calculators
 ├── labui.js            Shared UI layer: playback engine, canvas plots, controls (no math)
 ├── lab.css             Shared stylesheet: light and dark colour tokens, used by the canvases too
 ├── gas.js              Gas models in SI: NASA-7 thermo, mixtures, isentropes, stagnation states
