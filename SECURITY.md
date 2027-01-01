@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Open a [GitHub issue](https://github.com/mehdiansari-cfd/cfdsolver/issues) that says you found a security problem, **without the details**. We will arrange a private way to share them. Please don't test against other people's accounts or data.
+Open a [GitHub issue](https://github.com/mehdiansari-cfd/eulerslab/issues) that says you found a security problem, **without the details**. We will arrange a private way to share them. Please don't test against other people's accounts or data.
 
 Only the current version on `main` is supported.
 
@@ -24,6 +24,5 @@ Accounts, courses and the site's own AI service are switched off on the public s
 ## Known limits
 
 - The CSP allows inline scripts and `eval`, because the lab compiles its interface in the browser (no build step). It is a second line of defence here, not the main one.
-- GitHub Pages serves a copy of the site and ignores our headers. Don't add it to the sign-in redirect list.
 - Someone who adds their own Gemini key keeps it in that browser's local storage. Anyone with access to the browser profile can read it.
 - Assignment scores are for practice. A student can use the open lab in another tab.

@@ -4,7 +4,7 @@ type: software
 title: "Euler’s Lab: a browser-based laboratory for compressible flow"
 abstract: >-
   A second-order finite-volume solver for the compressible Euler equations that runs
-  in the browser and in Node: 1D shock tubes with real gases and two gases, quasi-1D
+  in the browser: 1D shock tubes with real gases and two gases, quasi-1D
   nozzles with an exact steady reference and a boundary-layer displacement correction,
   shock-tube facility analysis, order-of-accuracy and GCI verification, and 2D Cartesian
   flows. Validated against the NPARC Sajben transonic diffuser data.
@@ -12,7 +12,7 @@ authors:
   - family-names: Ansari
     given-names: Mehdi
     alias: mehdiansari-cfd
-repository-code: "https://github.com/mehdiansari-cfd/cfdsolver"
+repository-code: "https://github.com/mehdiansari-cfd/eulerslab"
 url: "https://eulerslab.vercel.app/"
 license: MIT
 keywords:

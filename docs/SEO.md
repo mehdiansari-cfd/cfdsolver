@@ -31,7 +31,6 @@ One link from a course page or a respected list is worth more than a hundred fro
 
 | Where | What to do |
 |---|---|
-| This repository | Set the About link to the main site. It points to the GitHub Pages copy today. |
 | GitHub: `lento234/awesome-fluid-dynamics` | Pull request under "Educational" or "Finite Volume Methods". Read its `CONTRIBUTING.md` first. |
 | GitHub: `djeada/Computational-Fluid-Dynamics-CFD-Resources` | Pull request in its tools or learning section. |
 | Your own profiles | University page, LinkedIn, ORCID, Google Scholar, GitHub profile. |

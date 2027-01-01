@@ -49,7 +49,7 @@
       const tr = el("tr", null, body); el("td", name, tr); el("td", value, tr);
     }
     if (summary.warnings && summary.warnings.length) { el("h2", "Read with care"); const ul = el("ul"); summary.warnings.forEach(w => el("li", w, ul)); }
-    el("h2", "Case file"); el("p", "Save this as case.json and run it with: node run.js case.json"); el("pre", JSON.stringify(d.case, null, 1));
+    el("h2", "Case file"); el("p", "Save this as case.json and open it in the lab with Load case."); el("pre", JSON.stringify(d.case, null, 1));
   }
 
   function printReport(d) {

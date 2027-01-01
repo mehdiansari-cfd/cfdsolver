@@ -49,8 +49,6 @@
   .tile ul { list-style: none; margin: 8px 0 0; padding: 0; }
   .tile li { border-top: 1px solid var(--line); }
   .tile li a { display: block; padding: 7px 0; }
-  .tile pre { margin: auto 0 0; padding: 14px 0 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75; overflow-x: auto; }
-  .tile pre .c { color: var(--muted); }
   @media (max-width: 620px) { .bento { grid-auto-rows: auto; } }
 </style>
 <script src="site.js?v=20261213"></script>
@@ -168,24 +166,13 @@
   </section>
 
   <section class="tile w2">
-    <h2>Run it from the command line</h2>
-    <p>Cases saved in the lab also run in Node, with the same solver files and no packages. Results are CSV and JSON.
-      The code is on <a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a> under the MIT licence.</p>
-<pre tabindex="0"><span class="c"># one case, then a back-pressure sweep</span>
-node run.js cases/sod.json --out results/
-node run.js cases/nozzle-m2.json --sweep pb=2e4,4e4,6e4
-<span class="c"># the 52 checks</span>
-node test.js</pre>
-  </section>
-
-  <section class="tile">
     <h2><a href="lab.html#verify">Accuracy</a></h2>
     <p>Measured on a smooth wave, where the scheme should reach second order.</p>
-    <dl class="nums push" style="grid-template-columns: 1fr"><div><dt>Order of accuracy (L1), 2 by design</dt><dd>1.89</dd></div>
+    <dl class="nums push" style="grid-template-columns: 1fr 1fr"><div><dt>Order of accuracy (L1), 2 by design</dt><dd>1.89</dd></div>
       <div><dt>Sod density error, 800 cells</dt><dd>1.5×10⁻³</dd></div></dl>
   </section>
 
-  <section class="tile">
+  <section class="tile w2">
     <h2>Gases and limits</h2>
     <p>Air, N₂, O₂, Ar, He, H₂, CO₂ and combustion products in SI units, with cₚ constant or varying with temperature.</p>
     <p class="push">Composition is frozen: trust it to about 2500 K. The 2D solver is ideal gas only.</p>
@@ -199,7 +186,7 @@ node test.js</pre>
     <span>Euler’s Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
       <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
-      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/eulerslab">GitHub</a>
     </nav>
   </div>
 </footer>

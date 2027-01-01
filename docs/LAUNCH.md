@@ -8,7 +8,7 @@ Work through this in order. Each switch can be turned off again on its own.
 - [ ] A lawyer or adviser has read `privacy.html` and `terms.html`. Then remove the "draft" notices.
 - [ ] The site is verified in Google Search Console and the sitemap is submitted (`docs/SEO.md`).
 - [ ] `main` is protected and requires the `node-tests` check (GitHub → Settings → Branches).
-- [ ] The repository's About link points to `https://eulerslab.vercel.app/`.
+- [x] The repository's About link points to `https://eulerslab.vercel.app/`.
 - [ ] Private vulnerability reporting is on (GitHub → Settings → Advanced Security). Then update `SECURITY.md`.
 - [ ] The iPhone and Mac check below is done.
 
@@ -75,7 +75,7 @@ Send to 5–10 people you know, including two instructors. Wait a week and fix w
 > Limits: no viscosity in the time-marching solvers, frozen gas composition (fine to about 2500 K), 2D is ideal gas only.
 >
 > Lab: https://eulerslab.vercel.app/
-> Code (MIT): https://github.com/mehdiansari-cfd/cfdsolver
+> Code (MIT): https://github.com/mehdiansari-cfd/eulerslab
 >
 > I'd like to hear about wrong numbers most of all.
 
