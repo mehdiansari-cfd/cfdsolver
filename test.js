@@ -671,6 +671,40 @@ check("every page has a language, one main region and a skip link to it", () => 
   assert(!/[—▶❚]/.test(ui), "labui.js: em dash or emoji glyph on screen");
 });
 
+check("search: titles, descriptions, canonicals, one h1, schema, sitemap and no broken links", () => {
+  const fs = require("fs"), path = require("path"), BASE = "https://eulerslab.vercel.app/";
+  const read = p => fs.readFileSync(path.join(__dirname, p), "utf8");
+  const pages = ["", "learn/", "calculators/"].flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /\.html$/.test(f)).map(f => d + f));
+  const locs = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]), urls = [], seen = new Set();
+  for (const p of pages) {
+    const s = read(p), one = re => { const m = s.match(re); return m ? m[1] : ""; };
+    const heads = [...s.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/<h([1-6])[\s>]/g)].map(m => +m[1]);
+    assert(heads.filter(l => l === 1).length === 1, p + ": one h1");
+    heads.forEach((l, i) => assert(l <= (i ? heads[i - 1] : 0) + 1, p + ": skips to h" + l));
+    for (const [, href] of s.replace(/<script(?![^>]*\bsrc=)[\s\S]*?<\/script>/g, "").matchAll(/(?:href|src)="([^"]*)"/g)) {
+      if (/^(https?:|data:|mailto:)/.test(href)) continue;
+      const file = href.split(/[?#]/)[0], frag = (href.split("#")[1] || "").split("?")[0], to = file ? path.posix.join(path.posix.dirname(p), file) : p;
+      assert(fs.existsSync(path.join(__dirname, to)) && !fs.statSync(path.join(__dirname, to)).isDirectory(), p + ": broken link " + href);
+      if (frag && to !== "lab.html" && /\.html$/.test(to)) assert(read(to).includes('id="' + frag + '"'), p + ": no such anchor " + href);
+    }
+    for (const [tag] of s.matchAll(/<img [^>]*>/g)) assert(/ alt="[^"]+"/.test(tag) && / width=/.test(tag) && / height=/.test(tag), p + ": img alt and size");
+    if (/<meta name="robots" content="noindex/.test(s)) continue;
+    const url = BASE + p.replace(/(^|\/)index\.html$/, "$1"), title = one(/<title>(.*?)<\/title>/), desc = one(/<meta name="description" content="([^"]*)"/);
+    urls.push(url);
+    assert(title.length >= 15 && title.length <= 60 && !seen.has(title), p + ": title, " + title.length + " characters");
+    assert(desc.length >= 70 && desc.length <= 160 && !seen.has(desc), p + ": description, " + desc.length + " characters");
+    seen.add(title).add(desc);
+    assert(one(/<link rel="canonical" href="([^"]*)"/) === url && one(/property="og:url" content="([^"]*)"/) === url, p + ": canonical");
+    assert(one(/property="og:description" content="([^"]*)"/) === desc && one(/property="og:image" content="([^"]*)"/).startsWith(BASE + "og-image.png"), p + ": sharing tags");
+    const ld = [...s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert(ld.length && ld.every(o => o["@context"] === "https://schema.org" && o["@type"]), p + ": schema");
+  }
+  assert.deepStrictEqual(urls.sort(), locs.sort(), "sitemap.xml lists exactly the indexable pages");
+  const checks = (read("test.js").match(/^check\(/gm) || []).length;     // the count the pages quote
+  for (const p of ["index.html", "validation.html", "README.md"])
+    for (const [, n] of read(p).matchAll(/(\d+) (?:automated tests|checks\b)/g)) assert(+n === checks, p + " says " + n + " checks; there are " + checks);
+});
+
 console.log("Site headers (vercel.json and _headers):");
 
 check("Vercel and Cloudflare send the same security and cache headers", () => {

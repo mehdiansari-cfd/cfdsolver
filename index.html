@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
-<title>Euler Lab</title>
-<meta name="description" content="A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.">
+<title>Euler Lab: shock tube and nozzle flow simulator</title>
+<meta name="description" content="Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.">
 <link rel="canonical" href="https://eulerslab.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Euler Lab">
-<meta property="og:title" content="Euler Lab">
-<meta property="og:description" content="A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.">
+<meta property="og:title" content="Euler Lab: shock tube and nozzle flow simulator">
+<meta property="og:description" content="Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.">
 <meta property="og:url" content="https://eulerslab.vercel.app/">
 <meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Euler Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Euler Lab", "url": "https://eulerslab.vercel.app/", "description": "A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Euler Lab", "url": "https://eulerslab.vercel.app/", "description": "Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
   // Old links to the solver (index.html#nozzle, …) now live at lab.html.
   if (/^#(shocktube|nozzle|facility|verify)$/.test(location.hash)) location.replace("lab.html" + location.hash);
@@ -27,7 +27,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270103">
+<link rel="stylesheet" href="lab.css?v=20270103.2">
 <style>
   /* Start-page tiles; the grid, tiles, colours and header/footer come from lab.css. */
   .bento { grid-auto-rows: minmax(264px, auto); padding-top: 4px; }
@@ -174,7 +174,7 @@
 <pre tabindex="0"><span class="c"># one case, then a back-pressure sweep</span>
 node run.js cases/sod.json --out results/
 node run.js cases/nozzle-m2.json --sweep pb=2e4,4e4,6e4
-<span class="c"># the 51 checks</span>
+<span class="c"># the 52 checks</span>
 node test.js</pre>
   </section>
 

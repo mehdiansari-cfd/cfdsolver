@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
 <title>Normal shock relations, with a worked example · Euler Lab</title>
-<meta name="description" content="The normal shock relations for a perfect gas: pressure, density, temperature, Mach number and total-pressure loss across a shock, with a worked Mach 2 example in air.">
+<meta name="description" content="The normal shock relations for a perfect gas: pressure, density, temperature, Mach number and total-pressure loss, with a worked Mach 2 example in air.">
 <link rel="canonical" href="https://eulerslab.vercel.app/learn/normal-shock.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Euler Lab">
 <meta property="og:title" content="Normal shock relations, with a worked example">
-<meta property="og:description" content="The normal shock relations for a perfect gas: pressure, density, temperature, Mach number and total-pressure loss across a shock, with a worked Mach 2 example in air.">
+<meta property="og:description" content="The normal shock relations for a perfect gas: pressure, density, temperature, Mach number and total-pressure loss, with a worked Mach 2 example in air.">
 <meta property="og:url" content="https://eulerslab.vercel.app/learn/normal-shock.html">
 <meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Euler Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The normal shock", "description": "The normal shock relations for a perfect gas: pressure, density, temperature, Mach number and total-pressure loss across a shock, with a worked Mach 2 example in air.", "url": "https://eulerslab.vercel.app/learn/normal-shock.html", "mainEntityOfPage": "https://eulerslab.vercel.app/learn/normal-shock.html", "image": "https://eulerslab.vercel.app/og-image.png?v=20270103", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}, "datePublished": "2026-12-13", "dateModified": "2026-12-13", "isPartOf": {"@type": "WebSite", "name": "Euler Lab", "url": "https://eulerslab.vercel.app/"}, "inLanguage": "en"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Euler Lab", "item": "https://eulerslab.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://eulerslab.vercel.app/learn/"}, {"@type": "ListItem", "position": 3, "name": "The normal shock", "item": "https://eulerslab.vercel.app/learn/normal-shock.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The normal shock", "description": "The normal shock relations for a perfect gas: pressure, density, temperature, Mach number and total-pressure loss, with a worked Mach 2 example in air.", "url": "https://eulerslab.vercel.app/learn/normal-shock.html", "mainEntityOfPage": "https://eulerslab.vercel.app/learn/normal-shock.html", "image": "https://eulerslab.vercel.app/og-image.png?v=20270103", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}, "datePublished": "2026-12-13", "dateModified": "2026-12-13", "isPartOf": {"@type": "WebSite", "name": "Euler Lab", "url": "https://eulerslab.vercel.app/"}, "inLanguage": "en"}</script>
 <script>
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -25,7 +26,7 @@
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../lab.css?v=20270103">
+<link rel="stylesheet" href="../lab.css?v=20270103.2">
 <script src="../site.js?v=20261213"></script>
 </head>
 <body>
@@ -121,6 +122,7 @@
   <h2>Related</h2>
   <ul class="related">
     <li><a href="../calculators/normal-shock.html">Normal shock calculator<span>Any M₁ and γ, instantly</span></a></li>
+    <li><a href="../calculators/isentropic.html">Isentropic flow calculator<span>The flow on either side of the shock</span></a></li>
     <li><a href="sod-shock-tube.html">The Sod shock tube<span>A shock, a contact and an expansion fan, exactly</span></a></li>
     <li><a href="nozzle-flow-regimes.html">Nozzle flow regimes<span>Where a normal shock sits in a nozzle</span></a></li>
     <li><a href="shock-tube-equation.html">The shock-tube equation<span>How p₄/p₁ sets the shock Mach number</span></a></li>

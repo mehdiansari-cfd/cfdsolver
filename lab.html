@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
 <title>Shock tube and nozzle simulator (1D) · Euler Lab</title>
-<meta name="description" content="Run 1D compressible-flow simulations in your browser: shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies, each checked against exact solutions.">
+<meta name="description" content="Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.">
 <link rel="canonical" href="https://eulerslab.vercel.app/lab.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Euler Lab">
 <meta property="og:title" content="Shock tube and nozzle simulator (1D)">
-<meta property="og:description" content="Run 1D compressible-flow simulations in your browser: shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies, each checked against exact solutions.">
+<meta property="og:description" content="Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.">
 <meta property="og:url" content="https://eulerslab.vercel.app/lab.html">
 <meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Euler Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Shock tube and nozzle simulator (1D)", "url": "https://eulerslab.vercel.app/lab.html", "description": "Run 1D compressible-flow simulations in your browser: shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies, each checked against exact solutions.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Shock tube and nozzle simulator (1D)", "url": "https://eulerslab.vercel.app/lab.html", "description": "Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -25,7 +25,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270103">
+<link rel="stylesheet" href="lab.css?v=20270103.2">
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -55,7 +55,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270103"></script>
+<script src="labui.js?v=20270103.2"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -77,7 +77,7 @@ window.__eulerBooted = true;
 const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, niceTicks, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, usePlayer, useShortcuts,
-  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, Colorbar, Probe,
+  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SiteLinks, Colorbar, Probe,
   downloadText, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog, AssistantPanel
 } = LabUI;
 
@@ -607,7 +607,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
               {sol.Y && plot("driver-gas mass fraction Y", "Y")}
             </div>
           )}
-          <footer className="note">∂U/∂t + ∂F(U)/∂x = 0 · U = [ρ, ρu, E (, ρY)] · p = ρRT · finite volume</footer>
+          {sol && <footer className="note">∂U/∂t + ∂F(U)/∂x = 0 · U = [ρ, ρu, E (, ρY)] · p = ρRT · finite volume<SiteLinks /></footer>}
         </main>
       </div>
     </div>
@@ -1093,7 +1093,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
               )}
             </div>
           )}
-          <footer className="note">∂U/∂t + ∂F/∂x = H · H = −(A′/A)[ρu, ρu², u(E+p)] · reservoir inlet (p₀, T₀), back-pressure exit</footer>
+          {sol && <footer className="note">∂U/∂t + ∂F/∂x = H · H = −(A′/A)[ρu, ρu², u(E+p)] · reservoir inlet (p₀, T₀), back-pressure exit<SiteLinks /></footer>}
         </main>
       </div>
     </div>
@@ -1482,6 +1482,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
               {sol.Y && tubePlot("driver-gas mass fraction Y", "Y")}
             </div>
           )}
+          {sol && <footer className="note"><SiteLinks /></footer>}
         </main>
       </div>
     </div>
@@ -1740,6 +1741,7 @@ function VerifyApp({ onHelp }) {
               and overlay <code>cases/sajben-weak-measured.csv</code> with <b>Load p/p₀ CSV</b>.
             </div>
           </section>
+          <footer className="note"><SiteLinks /></footer>
         </main>
       </div>
     </div>

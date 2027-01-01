@@ -1043,10 +1043,17 @@
                      : h("button", { type: "button", className: "linklike", onClick: () => setKeyForm(true) }, "Use my own key")))));
   }
 
+  // Links from the labs to the rest of the site, at the end of each workspace.
+  const SITE_LINKS = [["learn/index.html", "Learn"], ["calculators/index.html", "Calculators"], ["teach.html", "Teach"],
+                      ["validation.html", "Validation"], ["about.html", "About"], ["privacy.html", "Privacy"], ["terms.html", "Terms"]];
+  function SiteLinks() {
+    return h("nav", { className: "site-links", "aria-label": "Site" }, SITE_LINKS.map(([href, label]) => h("a", { key: href, href }, label)));
+  }
+
   window.LabUI = {
     THEME, readTheme, setTheme, currentTheme, themePreference, useThemeVersion, fmt, niceTicks, CMAP, colormap,
     Player, usePlayer, fitCanvas, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, drawPlot, useShortcuts,
-    NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, Colorbar, Probe,
+    NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, SiteLinks, Colorbar, Probe,
     downloadText, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog, AssistantPanel
   };
 })();

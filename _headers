@@ -33,3 +33,7 @@
   Cache-Control: public, max-age=3600
 /*.css
   Cache-Control: public, max-age=3600
+
+# Project notes are served as files but don't belong in search results.
+/*.md
+  X-Robots-Tag: noindex

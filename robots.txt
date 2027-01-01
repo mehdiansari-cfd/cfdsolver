@@ -2,6 +2,5 @@
 # address below, not on the GitHub Pages copy (whose pages name the main address as canonical).
 User-agent: *
 Allow: /
-Disallow: /404.html
 
 Sitemap: https://eulerslab.vercel.app/sitemap.xml
