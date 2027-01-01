@@ -66,7 +66,7 @@ Send to 5–10 people you know, including two instructors. Wait a week and fix w
 
 ## 5. Public post
 
-> **Euler Lab: a compressible-flow solver in a web page**
+> **Euler’s Lab: a compressible-flow solver in a web page**
 >
 > I wrote a second-order finite-volume Euler solver in plain JavaScript. It runs shock tubes (including real gases and two gases), quasi-1D nozzles, reflected-shock tube design and 2D problems, with nothing to install.
 >

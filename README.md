@@ -1,4 +1,4 @@
-# Euler Laboratory
+# Euler’s Lab
 
 A self-contained compressible-flow lab for the Euler equations — shock tubes, quasi-1D nozzles, a reflected-shock-tube facility designer, and 2D Cartesian flows on a shared finite-volume engine. Real gases in SI units (air, N₂, O₂, Ar, He, H₂, CO₂, combustion products; γ = γ(T) from NASA polynomials), JSON case files, CSV output, a headless command-line runner, and built-in verification (order of accuracy, grid convergence index). No build step, no dependencies, no server.
 

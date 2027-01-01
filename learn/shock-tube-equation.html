@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
-<title>Shock-tube equation: p₄/p₁ vs shock Mach number · Euler Lab</title>
+<title>Shock-tube equation and shock Mach number · Euler’s Lab</title>
 <meta name="description" content="How the diaphragm pressure ratio p4/p1 sets the shock Mach number, why light driver gases like helium help, and the limiting Mach number, with an example.">
 <link rel="canonical" href="https://eulerslab.vercel.app/learn/shock-tube-equation.html">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Euler Lab">
-<meta property="og:title" content="Shock-tube equation: p₄/p₁ vs shock Mach number">
+<meta property="og:site_name" content="Euler’s Lab">
+<meta property="og:title" content="Shock-tube equation and shock Mach number">
 <meta property="og:description" content="How the diaphragm pressure ratio p4/p1 sets the shock Mach number, why light driver gases like helium help, and the limiting Mach number, with an example.">
 <meta property="og:url" content="https://eulerslab.vercel.app/learn/shock-tube-equation.html">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Euler Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
+<meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Euler Lab", "item": "https://eulerslab.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://eulerslab.vercel.app/learn/"}, {"@type": "ListItem", "position": 3, "name": "The shock-tube equation", "item": "https://eulerslab.vercel.app/learn/shock-tube-equation.html"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The shock-tube equation", "description": "How the diaphragm pressure ratio p4/p1 sets the shock Mach number, why light driver gases like helium help, and the limiting Mach number, with an example.", "url": "https://eulerslab.vercel.app/learn/shock-tube-equation.html", "mainEntityOfPage": "https://eulerslab.vercel.app/learn/shock-tube-equation.html", "image": "https://eulerslab.vercel.app/og-image.png?v=20270103", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}, "datePublished": "2026-12-13", "dateModified": "2026-12-13", "isPartOf": {"@type": "WebSite", "name": "Euler Lab", "url": "https://eulerslab.vercel.app/"}, "inLanguage": "en"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Euler’s Lab", "item": "https://eulerslab.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://eulerslab.vercel.app/learn/"}, {"@type": "ListItem", "position": 3, "name": "The shock-tube equation", "item": "https://eulerslab.vercel.app/learn/shock-tube-equation.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The shock-tube equation", "description": "How the diaphragm pressure ratio p4/p1 sets the shock Mach number, why light driver gases like helium help, and the limiting Mach number, with an example.", "url": "https://eulerslab.vercel.app/learn/shock-tube-equation.html", "mainEntityOfPage": "https://eulerslab.vercel.app/learn/shock-tube-equation.html", "image": "https://eulerslab.vercel.app/og-image.png?v=20270103.2", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}, "datePublished": "2026-12-13", "dateModified": "2026-12-13", "isPartOf": {"@type": "WebSite", "name": "Euler’s Lab", "url": "https://eulerslab.vercel.app/"}, "inLanguage": "en"}</script>
 <script>
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -34,7 +34,7 @@
 
 <header class="site-head">
   <div class="wrap">
-    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Euler’s Lab</a>
     <nav class="site-nav" aria-label="Site">
       <a href="index.html" aria-current="page">Learn</a>
       <a href="../calculators/index.html">Calculators</a>
@@ -128,7 +128,7 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <span>Euler Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <span>Euler’s Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
       <a href="index.html">Learn</a><a href="../calculators/index.html">Calculators</a><a href="../teach.html">Teach</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
       <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>

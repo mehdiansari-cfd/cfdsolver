@@ -6,7 +6,7 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
 
-## Euler Lab
+## Euler’s Lab
 
 - `migrations/`: the schema. `profiles`, `projects` and `ai_usage`, with Row Level Security on every table (PRODUCT-PLAN.md §7.1).
 - `functions/ai-assist/`: the AI assistant's server side (PRODUCT-PLAN.md §7.2). `index.ts` checks the sign-in, the 18+ flag and the daily quota, then calls Gemini. `core.js` holds the prompts and request checks, and is shared with the browser and `test.js`.

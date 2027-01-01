@@ -1,4 +1,4 @@
-# Euler Lab. Crawlers read robots.txt only at a host's root: this applies on the main
+# Euler’s Lab. Crawlers read robots.txt only at a host's root: this applies on the main
 # address below, not on the GitHub Pages copy (whose pages name the main address as canonical).
 User-agent: *
 Allow: /

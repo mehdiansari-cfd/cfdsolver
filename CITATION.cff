@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use Euler Lab in teaching material or research, please cite it as below."
+message: "If you use Euler’s Lab in teaching material or research, please cite it as below."
 type: software
-title: "Euler Lab: a browser-based laboratory for compressible flow"
+title: "Euler’s Lab: a browser-based laboratory for compressible flow"
 abstract: >-
   A second-order finite-volume solver for the compressible Euler equations that runs
   in the browser and in Node: 1D shock tubes with real gases and two gases, quasi-1D

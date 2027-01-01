@@ -1,5 +1,5 @@
 /* ============================================================
-   Euler Lab — shared stylesheet (lab pages, start page, site pages)
+   Euler’s Lab — shared stylesheet (lab pages, start page, site pages)
    Cosmetic only. Every colour is a token on :root, defined twice:
    light, and dark (for prefers-color-scheme: dark, or data-theme="dark").
    Canvases read the same tokens through LabUI.THEME (labui.js), so

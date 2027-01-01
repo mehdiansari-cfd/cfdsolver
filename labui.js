@@ -1,5 +1,5 @@
 /* ============================================================
-   labui.js  —  shared UI layer for the Euler Lab pages
+   labui.js  —  shared UI layer for the lab pages
    ------------------------------------------------------------
    UI only: knows nothing about fluxes or the Euler equations. The
    pages hand it plain callbacks (init / advance / record) and arrays.
@@ -737,7 +737,7 @@
       h("a", { className: "skip-link", href: "#main", onClick: skip }, "Skip to the results"),
       h("h1", { className: "visually-hidden" }, (LAB_TABS.find(t => t.id === active) || LAB_TABS[0]).label + " simulator"),
       h("a", { className: "brand", href: "index.html", title: "Back to the start page" },
-        h("span", { className: "brand-mark", "aria-hidden": true }), "Euler Lab"),
+        h("span", { className: "brand-mark", "aria-hidden": true }), "Euler’s Lab"),
       h("nav", { className: "tabs", "aria-label": "Workspaces" },
         LAB_TABS.map(t => h("a", { key: t.id, href: t.href, className: "tab" + (t.id === active ? " on" : ""),
                                    "aria-current": t.id === active ? "page" : undefined }, t.label))),

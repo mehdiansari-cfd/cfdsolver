@@ -42,7 +42,7 @@
     const el = (tag, text, parent) => { const e = document.createElement(tag); if (text != null) e.textContent = text; (parent || box).appendChild(e); return e; };
     box.textContent = "";
     el("h1", (d.case.name || "Untitled case") + ": " + { shocktube: "shock tube", nozzle: "quasi-1D nozzle", facility: "shock-tube facility" }[d.case.kind]);
-    el("p", "Euler Lab report, " + new Date().toLocaleDateString("en-CA") + ". Second-order finite-volume Euler solver (MUSCL with minmod, SSP-RK2).");
+    el("p", "Euler’s Lab report, " + new Date().toLocaleDateString("en-CA") + ". Second-order finite-volume Euler solver (MUSCL with minmod, SSP-RK2).");
     let body = null, last = null;
     for (const [section, name, value] of reportRows(summary)) {
       if (section !== last) { el("h2", section); body = el("tbody", null, el("table")); last = section; }
