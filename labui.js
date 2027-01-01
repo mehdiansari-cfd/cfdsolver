@@ -1,5 +1,5 @@
 /* ============================================================
-   labui.js  —  shared UI layer for the Euler Lab pages
+   labui.js  —  shared UI layer for the lab pages
    ------------------------------------------------------------
    UI only: knows nothing about fluxes or the Euler equations. The
    pages hand it plain callbacks (init / advance / record) and arrays.
@@ -85,7 +85,7 @@
 
   // ---------- Number formatting ----------
   function fmt(v, digits) {
-    if (!Number.isFinite(v)) return "—";
+    if (!Number.isFinite(v)) return "–";
     const a = Math.abs(v);
     if (a === 0) return "0";
     if (a < 1e-3 || a >= 1e4) return v.toExponential(digits == null ? 2 : digits);
@@ -649,7 +649,9 @@
       h("button", {
         className: "btn icon", onClick: () => (p && !stale ? p.toggle() : onPlay()),
         title: playing ? "Pause (Space)" : "Play (Space)", "aria-label": playing ? "Pause" : "Play"
-      }, playing ? "❚❚" : "▶"),
+      },
+        // Drawn, not typed: phones show the ▶ character as an emoji.
+        h("svg", { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true }, h("path", { d: playing ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M7 4.5v15l12-7.5z" }))),
       h("button", { className: "btn icon", disabled: !p, onClick: () => p && p.stepFrame(-1),
                     title: "Previous frame (←)", "aria-label": "Previous frame" }, "‹"),
       h("button", { className: "btn icon", disabled: !p, onClick: () => p && p.stepFrame(1),
@@ -735,7 +737,7 @@
       h("a", { className: "skip-link", href: "#main", onClick: skip }, "Skip to the results"),
       h("h1", { className: "visually-hidden" }, (LAB_TABS.find(t => t.id === active) || LAB_TABS[0]).label + " simulator"),
       h("a", { className: "brand", href: "index.html", title: "Back to the start page" },
-        h("span", { className: "brand-mark", "aria-hidden": true }), "Euler Lab"),
+        h("span", { className: "brand-mark", "aria-hidden": true }), "Euler’s Lab"),
       h("nav", { className: "tabs", "aria-label": "Workspaces" },
         LAB_TABS.map(t => h("a", { key: t.id, href: t.href, className: "tab" + (t.id === active ? " on" : ""),
                                    "aria-current": t.id === active ? "page" : undefined }, t.label))),
@@ -766,7 +768,8 @@
           h("dt", null, "Home End"), h("dd", null, "jump to start / end"),
           h("dt", null, "Tab, then ← →"), h("dd", null, "on the 1D field view: move the probe"),
           h("dt", null, "?"),     h("dd", null, "toggle this panel")),
-        h("p", { style: { marginTop: 22 } }, "Found a wrong number, or something confusing? ", h("a", { href: "contact.html" }, "Tell us"), ".")));
+        h("p", { style: { marginTop: 22 } }, "Found a wrong number, or something confusing? ", h("a", { href: "contact.html" }, "Tell us"), "."),
+        h("p", null, h("a", { href: "privacy.html" }, "Privacy"), " · ", h("a", { href: "terms.html" }, "Terms"))));
   }
 
   // Global keyboard shortcuts (ignored while typing in a field).
@@ -1040,10 +1043,17 @@
                      : h("button", { type: "button", className: "linklike", onClick: () => setKeyForm(true) }, "Use my own key")))));
   }
 
+  // Links from the labs to the rest of the site, at the end of each workspace.
+  const SITE_LINKS = [["learn/index.html", "Learn"], ["calculators/index.html", "Calculators"], ["teach.html", "Teach"],
+                      ["validation.html", "Validation"], ["about.html", "About"], ["privacy.html", "Privacy"], ["terms.html", "Terms"]];
+  function SiteLinks() {
+    return h("nav", { className: "site-links", "aria-label": "Site" }, SITE_LINKS.map(([href, label]) => h("a", { key: href, href }, label)));
+  }
+
   window.LabUI = {
     THEME, readTheme, setTheme, currentTheme, themePreference, useThemeVersion, fmt, niceTicks, CMAP, colormap,
     Player, usePlayer, fitCanvas, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, drawPlot, useShortcuts,
-    NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, Colorbar, Probe,
+    NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, SiteLinks, Colorbar, Probe,
     downloadText, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog, AssistantPanel
   };
 })();

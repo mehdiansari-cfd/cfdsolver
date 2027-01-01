@@ -4,25 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
-<title>About Euler Lab · methods, references and how to cite</title>
-<meta name="description" content="Who builds Euler Lab, the numerical methods and textbooks it follows, how it is built, and how to cite it in teaching material or research.">
+<title>About Euler’s Lab · methods, references and how to cite</title>
+<meta name="description" content="Who builds Euler’s Lab, the numerical methods and textbooks it follows, how it is built, and how to cite it in teaching material or research.">
 <link rel="canonical" href="https://eulerslab.vercel.app/about.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Euler Lab">
-<meta property="og:title" content="About Euler Lab · methods, references and how to cite">
-<meta property="og:description" content="Who builds Euler Lab, the numerical methods and textbooks it follows, how it is built, and how to cite it in teaching material or research.">
+<meta property="og:site_name" content="Euler’s Lab">
+<meta property="og:title" content="About Euler’s Lab · methods, references and how to cite">
+<meta property="og:description" content="Who builds Euler’s Lab, the numerical methods and textbooks it follows, how it is built, and how to cite it in teaching material or research.">
 <meta property="og:url" content="https://eulerslab.vercel.app/about.html">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Euler Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
+<meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "name": "About Euler’s Lab · methods, references and how to cite", "url": "https://eulerslab.vercel.app/about.html", "description": "Who builds Euler’s Lab, the numerical methods and textbooks it follows, how it is built, and how to cite it in teaching material or research.", "isPartOf": {"@type": "WebSite", "name": "Euler’s Lab", "url": "https://eulerslab.vercel.app/"}, "inLanguage": "en"}</script>
 <script>
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="lab.css?v=20270102">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="lab.css?v=20270103.2">
 <script src="site.js?v=20261213"></script>
 </head>
 <body>
@@ -30,7 +33,7 @@
 
 <header class="site-head">
   <div class="wrap">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler’s Lab</a>
     <nav class="site-nav" aria-label="Site">
       <a href="learn/index.html">Learn</a>
       <a href="calculators/index.html">Calculators</a>
@@ -46,18 +49,18 @@
 
 <main id="main" tabindex="-1" class="wrap">
 <article class="prose">
-  <h1>About Euler Lab</h1>
-  <p class="lede">Euler Lab is a free, open-source gas-dynamics laboratory that runs in the browser. It is built for students learning
+  <h1>About Euler’s Lab</h1>
+  <p class="lede">Euler’s Lab is a free, open-source gas-dynamics laboratory that runs in the browser. It is built for students learning
     compressible flow, instructors teaching it, and small groups planning shock-tube experiments.</p>
 
   <h2>Who builds it</h2>
-  <p>Euler Lab is written and maintained by Mehdi Ansari
+  <p>Euler’s Lab is written and maintained by Mehdi Ansari
     (<a href="https://github.com/mehdiansari-cfd">mehdiansari-cfd on GitHub</a>). The code is public, and issues and pull requests are welcome.
     To get in touch, see the <a href="contact.html">contact page</a>.</p>
 
   <h2>Why it exists</h2>
   <p>Shocks, expansion fans and nozzle flow are usually taught from equations and static textbook plots. Seeing the waves form,
-    and seeing a numerical solution sit on top of the exact one, makes them much easier to understand. Euler Lab runs in a web page, without
+    and seeing a numerical solution sit on top of the exact one, makes them much easier to understand. Euler’s Lab runs in a web page, without
     an account. Every 1D result can be compared with an exact solution or an experiment,
     so it can also be used to check hand calculations and plan real runs.</p>
 
@@ -98,12 +101,12 @@
   <p>The source code is under the MIT licence at <a href="https://github.com/mehdiansari-cfd/cfdsolver">github.com/mehdiansari-cfd/cfdsolver</a>.</p>
 
   <h2>How to cite</h2>
-  <p>If Euler Lab helps your teaching material or research, please cite it. The repository has a
+  <p>If Euler’s Lab helps your teaching material or research, please cite it. The repository has a
     <a href="https://github.com/mehdiansari-cfd/cfdsolver/blob/main/CITATION.cff">CITATION.cff</a> file, and GitHub offers it as APA or BibTeX
     under “Cite this repository”. For example:</p>
 <pre><code>@software{euler_lab,
   author = {Ansari, Mehdi},
-  title  = {Euler Lab: a browser-based laboratory for compressible flow},
+  title  = {Euler’s Lab: a browser-based laboratory for compressible flow},
   url    = {https://github.com/mehdiansari-cfd/cfdsolver},
   note   = {MIT licence}
 }</code></pre>
@@ -113,7 +116,7 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <span>Euler Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <span>Euler’s Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
       <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>

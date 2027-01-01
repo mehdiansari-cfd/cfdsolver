@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in the Euler Laboratory. Contributions — bug reports,
+Thanks for your interest in Euler’s Lab. Contributions — bug reports,
 new test cases, additional schemes, or documentation — are all welcome.
 
 ## The one hard rule: stay buildless

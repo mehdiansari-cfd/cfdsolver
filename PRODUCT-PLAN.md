@@ -1,4 +1,4 @@
-# PRODUCT-PLAN.md: Euler Lab, from repo to public website
+# PRODUCT-PLAN.md: Euler’s Lab, from repo to public website
 
 > **For a Claude Code session in `mehdiansari-cfd/cfdsolver`.**
 > Put this file in the repo root next to `CLAUDE.md`. Start the session with:
@@ -11,7 +11,7 @@
 
 ## 1. What we are building and why
 
-**Euler Lab** is a free, browser-based gas-dynamics lab for **students and instructors**. Paid **Pro** features come later on top of it.
+**Euler’s Lab** is a free, browser-based gas-dynamics lab for **students and instructors**. Paid **Pro** features come later on top of it.
 
 - **The problem.** Students learn shocks, expansion fans and nozzle flow from equations and static textbook plots. Instructors patch the gaps with MATLAB scripts and old Java applets. Small labs and new groups plan shock-tube runs with spreadsheets or a grad student's script, which leaves when that student does.
 - **What we offer.** Validated compressible-flow physics that runs instantly in the browser with nothing to install: shock tube, nozzle, shock-tube facility designer, 2D flows and verification. It comes with worked tutorials, assignable exercises and an AI tutor that explains results.
@@ -271,7 +271,7 @@ Each phase is one or more PRs, ends with `node test.js` green, is checked in a d
 
 ## 11. Open decisions for Mehdi
 
-1. Product name and domain: keep **Euler Lab**?
+1. Name: **Euler’s Lab** (decided January 2027, to match `eulerslab.vercel.app`). Domain: still to buy.
 2. ~~Front-end host~~ **Decided (January 2027): Vercel**, at `eulerslab.vercel.app`, with GitHub Pages as a copy. Its free plan is for non-commercial use, so Phase 6 needs a paid plan or another host.
 3. Should Phase 1 include the 2D lab in the polish, or focus on the 1D workspaces first?
 4. AI daily limit for free users (suggested: 20 requests/day), and whether to ship "bring your own key" in Phase 3.

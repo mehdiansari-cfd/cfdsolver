@@ -4,7 +4,9 @@ Work through this in order. Each switch can be turned off again on its own.
 
 ## 1. Before anything goes public
 
+- [ ] A custom domain is connected: buy it, add it in Vercel (Project → Settings → Domains) and set the DNS records Vercel shows. Then replace `https://eulerslab.vercel.app/` in every page, `sitemap.xml`, `robots.txt` and this file in one commit, and set the old address to redirect.
 - [ ] A lawyer or adviser has read `privacy.html` and `terms.html`. Then remove the "draft" notices.
+- [ ] The site is verified in Google Search Console and the sitemap is submitted (`docs/SEO.md`).
 - [ ] `main` is protected and requires the `node-tests` check (GitHub → Settings → Branches).
 - [ ] The repository's About link points to `https://eulerslab.vercel.app/`.
 - [ ] Private vulnerability reporting is on (GitHub → Settings → Advanced Security). Then update `SECURITY.md`.
@@ -64,7 +66,7 @@ Send to 5–10 people you know, including two instructors. Wait a week and fix w
 
 ## 5. Public post
 
-> **Euler Lab: a compressible-flow solver in a web page**
+> **Euler’s Lab: a compressible-flow solver in a web page**
 >
 > I wrote a second-order finite-volume Euler solver in plain JavaScript. It runs shock tubes (including real gases and two gases), quasi-1D nozzles, reflected-shock tube design and 2D problems, with nothing to install.
 >

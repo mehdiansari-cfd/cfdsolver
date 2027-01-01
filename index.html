@@ -4,28 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
-<title>Euler Lab</title>
-<meta name="description" content="A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.">
+<title>Euler’s Lab: shock tube and nozzle flow simulator</title>
+<meta name="description" content="Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.">
 <link rel="canonical" href="https://eulerslab.vercel.app/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Euler Lab">
-<meta property="og:title" content="Euler Lab">
-<meta property="og:description" content="A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.">
+<meta property="og:site_name" content="Euler’s Lab">
+<meta property="og:title" content="Euler’s Lab: shock tube and nozzle flow simulator">
+<meta property="og:description" content="Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.">
 <meta property="og:url" content="https://eulerslab.vercel.app/">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Euler Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
+<meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Euler Lab", "url": "https://eulerslab.vercel.app/", "description": "A browser-based laboratory for compressible flow: shock tubes, nozzles, shock-tube facilities and 2D fields, with real gases, exact solutions and validation against experiment.", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Euler’s Lab", "alternateName": ["Eulers Lab", "Euler Lab"], "url": "https://eulerslab.vercel.app/", "description": "Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.", "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
   // Old links to the solver (index.html#nozzle, …) now live at lab.html.
   if (/^#(shocktube|nozzle|facility|verify)$/.test(location.hash)) location.replace("lab.html" + location.hash);
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="lab.css?v=20270102">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="lab.css?v=20270103.2">
 <style>
   /* Start-page tiles; the grid, tiles, colours and header/footer come from lab.css. */
   .bento { grid-auto-rows: minmax(264px, auto); padding-top: 4px; }
@@ -58,7 +60,7 @@
 
 <header class="site-head">
   <div class="wrap">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler Lab</a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Euler’s Lab</a>
     <nav class="site-nav" aria-label="Site">
       <a href="learn/index.html">Learn</a>
       <a href="calculators/index.html">Calculators</a>
@@ -122,13 +124,13 @@
     <h2><a href="validation.html">Compared with a wind-tunnel test</a></h2>
     <p>Shock position in the Sajben transonic diffuser, in throat heights downstream of the throat (weak-shock case). Modelling the boundary layer
       closes most of the gap.</p>
-    <svg class="scale" viewBox="0 0 520 126" role="img" aria-label="Shock position: measured 1.35 to 1.49, Euler Lab with boundary layer 1.54, without it 2.53">
+    <svg class="scale" viewBox="0 0 520 126" role="img" aria-label="Shock position: measured 1.35 to 1.49, Euler’s Lab with boundary layer 1.54, without it 2.53">
       <path d="M20 88H500" stroke="var(--axis)"/>
       <g text-anchor="middle"><text x="20" y="120">1.0</text><text x="180" y="120">1.5</text><text x="340" y="120">2.0</text><text x="500" y="120">2.5</text></g>
       <rect x="132" y="76" width="44.8" height="24" fill="var(--data)"/>
       <path d="M192.8 62V100" stroke="var(--series)" stroke-width="3"/><path d="M509.6 62V100" stroke="var(--ref)" stroke-width="3" stroke-dasharray="4 3"/>
       <text x="126" y="60" text-anchor="end" class="v">measured 1.35–1.49</text>
-      <text x="192.8" y="34" class="v">Euler Lab 1.54</text><text x="192.8" y="50">with boundary layer</text>
+      <text x="192.8" y="34" class="v">Euler’s Lab 1.54</text><text x="192.8" y="50">with boundary layer</text>
       <text x="514" y="34" text-anchor="end" class="v">2.53</text><text x="514" y="50" text-anchor="end">without it</text>
     </svg>
     <p style="margin-top: 6px">The strong-shock case separates, which this model can’t follow, and the lab marks it unreliable.</p>
@@ -172,7 +174,7 @@
 <pre tabindex="0"><span class="c"># one case, then a back-pressure sweep</span>
 node run.js cases/sod.json --out results/
 node run.js cases/nozzle-m2.json --sweep pb=2e4,4e4,6e4
-<span class="c"># the 51 checks</span>
+<span class="c"># the 52 checks</span>
 node test.js</pre>
   </section>
 
@@ -194,7 +196,7 @@ node test.js</pre>
 
 <footer class="site-foot">
   <div class="wrap">
-    <span>Euler Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
+    <span>Euler’s Lab, MIT licence. Methods after Toro, <i>Riemann Solvers</i>; Anderson, <i>Modern Compressible Flow</i>; Teschner, <i>Write Your First CFD Solver</i>.</span>
     <nav class="foot-links" aria-label="Footer">
       <a href="learn/index.html">Learn</a><a href="calculators/index.html">Calculators</a><a href="teach.html">Teach</a><a href="validation.html">Validation</a><a href="about.html">About</a><a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/mehdiansari-cfd/cfdsolver">GitHub</a>

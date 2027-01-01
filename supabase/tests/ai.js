@@ -110,7 +110,7 @@ const fn = "/functions/v1/ai-assist";
     check("the reply gives the count and the limit", ok.data.used === 1 && ok.data.limit === LIMIT, JSON.stringify(ok.data));
     const g = seen()[0] || { body: {} };
     check("Gemini gets the server's key, the system prompt and the summary",
-          g.key === FAKE_KEY && /inside Euler Lab/.test(JSON.stringify(g.body.systemInstruction)) && /1\.66/.test(JSON.stringify(g.body.contents)), g.url);
+          g.key === FAKE_KEY && /inside Euler’s Lab/.test(JSON.stringify(g.body.systemInstruction)) && /1\.66/.test(JSON.stringify(g.body.contents)), g.url);
 
     const down = await ask(A, Object.assign({}, ASK, { question: "[down]" }));
     check("a Gemini failure isn't counted, and its details stay on the server",

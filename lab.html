@@ -4,30 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15181d">
-<title>Shock tube and nozzle simulator (1D) · Euler Lab</title>
-<meta name="description" content="Run 1D compressible-flow simulations in your browser: shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies, each checked against exact solutions.">
+<title>Shock tube and nozzle simulator (1D) · Euler’s Lab</title>
+<meta name="description" content="Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.">
 <link rel="canonical" href="https://eulerslab.vercel.app/lab.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Euler Lab">
+<meta property="og:site_name" content="Euler’s Lab">
 <meta property="og:title" content="Shock tube and nozzle simulator (1D)">
-<meta property="og:description" content="Run 1D compressible-flow simulations in your browser: shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies, each checked against exact solutions.">
+<meta property="og:description" content="Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.">
 <meta property="og:url" content="https://eulerslab.vercel.app/lab.html">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Euler Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
+<meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Shock tube and nozzle simulator (1D)", "url": "https://eulerslab.vercel.app/lab.html", "description": "Run 1D compressible-flow simulations in your browser: shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies, each checked against exact solutions.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Shock tube and nozzle simulator (1D)", "url": "https://eulerslab.vercel.app/lab.html", "description": "Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
   // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="lab.css?v=20270102">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="lab.css?v=20270103.2">
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
-  <h1>Euler Lab: 1D compressible-flow simulator</h1>
+  <h1>Euler’s Lab: 1D compressible-flow simulator</h1>
   <p>Shock tubes with real gases, quasi-1D converging–diverging nozzles, shock-tube facility design and grid-convergence studies.
     A second-order finite-volume solver (MUSCL, HLLC/HLL/Roe/Rusanov, SSP-RK2) runs in your browser and draws the exact solution
     beside every result.</p>
@@ -46,14 +48,14 @@
 <script>
   // Force the classic JSX runtime (React.createElement). The automatic runtime
   // emits `import ... "react/jsx-runtime"`, which a non-module page with UMD
-  // React can't resolve — leaving the page stuck on "Loading...".
+  // React can't resolve, leaving the page stuck on "Loading...".
   Babel.registerPreset('react-classic', {
     presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]]
   });
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270102"></script>
+<script src="labui.js?v=20270103.2"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -65,9 +67,9 @@
 <script src="caselink.js?v=20261213"></script>
 <script src="config.js?v=20261213"></script>
 <script src="account.js?v=20270101"></script>
-<script src="supabase/functions/ai-assist/core.js?v=20261228.3"></script>
+<script src="supabase/functions/ai-assist/core.js?v=20270103"></script>
 <script src="assistant.js?v=20261228.3"></script>
-<script src="report.js?v=20270102"></script>
+<script src="report.js?v=20270103"></script>
 
 <!-- UI layer: React components only. Math comes from the scripts above. -->
 <script type="text/babel" data-presets="react-classic">
@@ -75,12 +77,12 @@ window.__eulerBooted = true;
 const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, niceTicks, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, usePlayer, useShortcuts,
-  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, Colorbar, Probe,
+  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SiteLinks, Colorbar, Probe,
   downloadText, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog, AssistantPanel
 } = LabUI;
 
 // n significant figures (exponent form for very large / small magnitudes)
-const sig = (v, n) => !Number.isFinite(v) ? "—"
+const sig = (v, n) => !Number.isFinite(v) ? "–"
   : (Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0)) ? v.toExponential(n - 1) : String(+v.toPrecision(n));
 const FLUX_OPTIONS = ["HLLC", "HLL", "Roe", "Rusanov"];
 const FRAMES_1D = 300;       // recorded frames per run (scrub resolution)
@@ -605,7 +607,7 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
               {sol.Y && plot("driver-gas mass fraction Y", "Y")}
             </div>
           )}
-          <footer className="note">∂U/∂t + ∂F(U)/∂x = 0 · U = [ρ, ρu, E (, ρY)] · p = ρRT · finite volume</footer>
+          {sol && <footer className="note">∂U/∂t + ∂F(U)/∂x = 0 · U = [ρ, ρu, E (, ρY)] · p = ρRT · finite volume<SiteLinks /></footer>}
         </main>
       </div>
     </div>
@@ -1091,7 +1093,7 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
               )}
             </div>
           )}
-          <footer className="note">∂U/∂t + ∂F/∂x = H · H = −(A′/A)[ρu, ρu², u(E+p)] · reservoir inlet (p₀, T₀), back-pressure exit</footer>
+          {sol && <footer className="note">∂U/∂t + ∂F/∂x = H · H = −(A′/A)[ρu, ρu², u(E+p)] · reservoir inlet (p₀, T₀), back-pressure exit<SiteLinks /></footer>}
         </main>
       </div>
     </div>
@@ -1480,6 +1482,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
               {sol.Y && tubePlot("driver-gas mass fraction Y", "Y")}
             </div>
           )}
+          {sol && <footer className="note"><SiteLinks /></footer>}
         </main>
       </div>
     </div>
@@ -1696,7 +1699,7 @@ function VerifyApp({ onHelp }) {
                   <thead><tr><th>N</th><th>h</th><th>L1</th><th>L2</th><th>L∞</th><th>order L1</th><th>order L∞</th><th>steps</th></tr></thead>
                   <tbody>{result.rows.map((r, i) => (
                     <tr key={r.N}><td>{r.N}</td><td>{sig(r.h, 4)}</td><td>{sig(r.L1, 4)}</td><td>{sig(r.L2, 4)}</td><td>{sig(r.Linf, 4)}</td>
-                      <td>{i ? sig(ord.L1.pairwise[i - 1], 3) : "—"}</td><td>{i ? sig(ord.Linf.pairwise[i - 1], 3) : "—"}</td><td>{r.steps}</td></tr>
+                      <td>{i ? sig(ord.L1.pairwise[i - 1], 3) : "–"}</td><td>{i ? sig(ord.Linf.pairwise[i - 1], 3) : "–"}</td><td>{r.steps}</td></tr>
                   ))}</tbody>
                 </table>
               </div>
@@ -1738,6 +1741,7 @@ function VerifyApp({ onHelp }) {
               and overlay <code>cases/sajben-weak-measured.csv</code> with <b>Load p/p₀ CSV</b>.
             </div>
           </section>
+          <footer className="note"><SiteLinks /></footer>
         </main>
       </div>
     </div>
@@ -1859,7 +1863,7 @@ function App() {
         : mode === "verify" ? <VerifyApp key="verify" onHelp={toggleHelp} />
         : <ShockTubeApp {...props("shocktube")} />}
       <HelpDrawer open={help} onClose={() => setHelp(false)}>
-        <h2>Euler Lab</h2>
+        <h2>Euler’s Lab</h2>
         <p>Second-order finite-volume solutions of the compressible Euler equations, computed live in the browser.
           Real gases in SI units: air, N₂, O₂, Ar, He, H₂, CO₂ and frozen combustion products, calorically or
           thermally perfect (γ = γ(T), NASA polynomials).</p>

@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/learn", "destination": "/learn/", "permanent": true },
+    { "source": "/calculators", "destination": "/calculators/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -59,6 +63,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.md",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     }
