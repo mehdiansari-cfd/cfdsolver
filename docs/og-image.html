@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Source of og-image.png</title>
+<!-- The picture shown when someone shares a link. Every figure is computed here by the lab's math files.
+     To rebuild it, serve the repo root (python3 -m http.server 8765), then run
+       firefox --headless --window-size=1200,630 --screenshot "$PWD/og-image.png" http://localhost:8765/docs/og-image.html
+     and bump the ?v= on og-image.png in every page, so that sites which cached the old picture fetch the new one. -->
+<link rel="stylesheet" href="../lab.css?v=20270102">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  .bento { grid-template-columns: repeat(4, 1fr); grid-template-rows: 312px 262px; gap: 16px; padding: 20px; }
+  .tile { padding: 24px 28px; overflow: hidden; }
+  .tile.key { justify-content: space-between; }
+  .tile.key p { font-size: 21px; line-height: 1.35; }
+  .tile.key p.name { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700; margin: 0; }
+  .tile h1 { font-size: 48px; line-height: 1.08; margin: 0; }
+  .tile h2 { font-size: 23px; margin: 0; }
+  canvas { display: block; width: 100%; }
+  #tube { height: 44px; margin-top: 14px; border-radius: 6px; }
+  #plot { height: 184px; margin-top: 10px; }
+  #duct { height: 158px; margin-top: auto; }
+  .tile.full { position: relative; padding: 0; }
+  #field { width: 100%; height: 100%; }
+  .shock { font-size: 21px; margin: auto 0 0; }
+  .shock div { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 6px 0; }
+  .shock dt { color: var(--muted); } .shock dd { margin: 0; font-weight: 650; }
+</style>
+</head>
+<body>
+<main class="bento">
+  <section class="tile w2 key">
+    <p class="name"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 21.5h20"/><path d="M10 21.5 22 8"/><path d="M10 21.5 16.5 3" stroke-dasharray="3 2"/><path d="M10 21.5 7 3M10 21.5 4 5M10 21.5 2 10" stroke-width="1.2"/></g></svg>Euler Lab</p>
+    <h1>Compressible‑flow simulations you can check</h1>
+    <p>Shock tubes, nozzles and 2D flows, in the browser</p>
+  </section>
+  <section class="tile w2">
+    <h2>Sod’s shock tube, over the exact solution</h2>
+    <canvas id="tube" role="img" aria-label="Density along the tube, as colour"></canvas>
+    <canvas id="plot" role="img" aria-label="Computed density over the exact solution"></canvas>
+  </section>
+  <section class="tile w2">
+    <h2>Nozzle with a normal shock</h2>
+    <canvas id="duct" role="img" aria-label="Converging-diverging nozzle coloured by Mach number, with a normal shock"></canvas>
+  </section>
+  <section class="tile full"><canvas id="field" role="img" aria-label="Density in a two-dimensional Riemann problem"></canvas></section>
+  <section class="tile">
+    <h2>Shock at Mach 2</h2>
+    <dl class="shock" id="nums"></dl>
+  </section>
+</main>
+<script src="../gas.js?v=20261213"></script>
+<script src="../solver.js?v=20261213"></script>
+<script src="../nozzle.js?v=20261213"></script>
+<script src="../calc.js?v=20261213"></script>
+<script src="../solver2d.js?v=20261213"></script>
+<script>
+(function () {
+  "use strict";
+  const STOPS = [[0, 247, 242, 227], [0.38, 218, 178, 98], [0.72, 173, 88, 62], [1, 50, 34, 30]];   // lab colormap, as in home.js
+  const color = f => {
+    f = Math.max(0, Math.min(1, f));
+    let k = 1; while (k < STOPS.length - 1 && STOPS[k][0] < f) k++;
+    const a = STOPS[k - 1], b = STOPS[k], w = (f - a[0]) / (b[0] - a[0]);
+    return "rgb(" + [1, 2, 3].map(c => Math.round(a[c] + w * (b[c] - a[c]))) + ")";
+  };
+  const cs = getComputedStyle(document.documentElement), ink = n => cs.getPropertyValue("--" + n).trim();
+  const fit = id => {
+    const cv = document.getElementById(id), W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.lineJoin = "round";
+    return { ctx, W, H };
+  };
+
+  // Sod at t = 0.2, 200 cells, against the exact Riemann solution
+  const L = { rho: 1, u: 0, p: 1 }, R = { rho: 0.125, u: 0, p: 0.1 }, N = 200, T_END = 0.2;
+  const sol = extract(stepUntil(initState({ N, L: 1, gamma: 1.4, diaphragm: 0.5, leftState: L, rightState: R, bcType: "transmissive", flux: "HLLC", cfl: 0.4 }), T_END));
+  const exact = exactRiemann(L, R, 1.4, 0.5, T_END, sol.x);
+  const t = fit("tube");
+  for (let i = 0; i < N; i++) { const a = Math.round(i * t.W / N); t.ctx.fillStyle = color((sol.rho[i] - 0.08) / 0.97); t.ctx.fillRect(a, 0, Math.round((i + 1) * t.W / N) - a, t.H); }
+  const p = fit("plot"), Y = v => 8 + (1 - v / 1.05) * (p.H - 12);
+  p.ctx.strokeStyle = ink("axis"); p.ctx.lineWidth = 1.5; p.ctx.beginPath(); p.ctx.moveTo(0, Y(0)); p.ctx.lineTo(p.W, Y(0)); p.ctx.stroke();
+  const line = (rho, col, w, dash) => {
+    p.ctx.strokeStyle = col; p.ctx.lineWidth = w; p.ctx.setLineDash(dash); p.ctx.beginPath();
+    for (let i = 0; i < N; i++) p.ctx.lineTo(sol.x[i] * p.W, Y(rho[i]));
+    p.ctx.stroke();
+  };
+  line(exact.rho, ink("ref"), 2, [8, 5]);
+  line(sol.rho, ink("series"), 4, []);
+
+  // Exact steady nozzle flow at p_b/p0 = 0.75, the start page's setting
+  const AR = 2, NX = 260, nz = quasi1DSolution(initNozzleState({ N: NX, L: 1, gamma: 1.4, AR, type: "CD", p0: 1, T0: 1, pb: 0.75, flux: "HLLC", cfl: 0.4 }));
+  const d = fit("duct"), half = x => (nozzleArea(x, 1, AR, "CD") / AR) * (d.H / 2 - 2);
+  const wall = s => { for (let k = 0; k <= 100; k++) { const x = (s < 0 ? k : 100 - k) / 100; d.ctx.lineTo(x * d.W, d.H / 2 + s * half(x)); } };
+  d.ctx.save(); d.ctx.beginPath(); wall(-1); wall(1); d.ctx.clip();
+  for (let i = 0; i < NX; i++) { d.ctx.fillStyle = color(nz.M[i] / 2.2); d.ctx.fillRect(i / NX * d.W, 0, d.W / NX + 1, d.H); }
+  d.ctx.fillStyle = ink("ink"); d.ctx.fillRect(nz.xShock * d.W - 1.5, 0, 3, d.H);
+  d.ctx.restore();
+  d.ctx.strokeStyle = ink("ink"); d.ctx.lineWidth = 2.5;
+  for (const s of [-1, 1]) { d.ctx.beginPath(); wall(s); d.ctx.stroke(); }
+
+  // Lax-Liu configuration 3, 200 x 200 cells, at its end time
+  const P = PRESETS2D["2D Riemann (config 3)"], M = 200, rho = extract2D(stepUntil2D(initState2D({ Nx: M, Ny: M, Lx: P.Lx, Ly: P.Ly, gamma: P.gamma, cfl: P.cfl, flux: "HLLC", initFn: P.init }), P.tEnd)).rho;
+  const f = fit("field"), side = Math.max(f.W, f.H), off = document.createElement("canvas"); off.width = off.height = M;
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { off.getContext("2d").fillStyle = color((rho[j * M + i] - 0.13) / 1.62); off.getContext("2d").fillRect(i, M - 1 - j, 1, 1); }
+  f.ctx.drawImage(off, 0, f.H - side, side, side);
+
+  // Normal shock at M = 2, gamma = 1.4
+  const s = EulerCalc.normalShock(2, 1.4);
+  for (const [name, v] of [["p₂/p₁", s.p21], ["T₂/T₁", s.T21], ["M₂", s.M2], ["p₀₂/p₀₁", s.p0ratio]]) {
+    const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = name; dd.textContent = String(+v.toPrecision(4)); row.append(dt, dd);
+    document.getElementById("nums").append(row);
+  }
+})();
+</script>
+</body>
+</html>
