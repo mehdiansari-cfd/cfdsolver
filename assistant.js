@@ -121,7 +121,8 @@
       const a = d.analysis, st = k => ({ p: a.states[k].p, T: a.states[k].T, rho: a.states[k].rho, u: a.states[k].u });
       out.analysis = { incidentShockMach: a.Ms, incidentShockSpeed: a.W, reflectedShockMach: a.reflected.Mr, state2: st(2), state3: st(3), state5: st(5),
                        tailoring: a.interaction.tailoring, pressureRatioAfterInteraction: a.interaction.pStarOverP5,
-                       shockAtEndWall: a.times.shockAtWall, testTime: a.times.testTime, testTimeEndedBy: a.times.limitedBy };
+                       shockAtEndWall: a.times.shockAtWall, testTime: Math.max(0, a.times.testTime), testTimeEndedBy: a.times.limitedBy };
+      if (!(a.times.testTime > 0)) warnings.push("No test time: the expansion reflected from the driver's end wall overtakes the shock before it reaches the test section, so state 5 is not held.");
     }
 
     const T = Math.max(sol ? _range(sol.T).max : 0, d.analysis ? d.analysis.states[5].T : 0);

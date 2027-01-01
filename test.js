@@ -683,6 +683,8 @@ check("search: titles, descriptions, canonicals, one h1, schema, sitemap and no 
     heads.forEach((l, i) => assert(l <= (i ? heads[i - 1] : 0) + 1, p + ": skips to h" + l));
     for (const [, href] of s.replace(/<script(?![^>]*\bsrc=)[\s\S]*?<\/script>/g, "").matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (/^(https?:|data:|mailto:)/.test(href)) continue;
+      const c = require("./caselink").parseCaseLink(href.includes("?c") ? href.split("#")[0].slice(href.indexOf("?")) : "");     // links into the lab open a valid case
+      if (c) require("./case").normalizeCase(c.source === "file" ? JSON.parse(read(c.path)) : c.data);
       const file = href.split(/[?#]/)[0], frag = (href.split("#")[1] || "").split("?")[0], to = file ? path.posix.join(path.posix.dirname(p), file) : p;
       assert(fs.existsSync(path.join(__dirname, to)) && !fs.statSync(path.join(__dirname, to)).isDirectory(), p + ": broken link " + href);
       if (frag && to !== "lab.html" && /\.html$/.test(to)) assert(read(to).includes('id="' + frag + '"'), p + ": no such anchor " + href);
@@ -703,6 +705,25 @@ check("search: titles, descriptions, canonicals, one h1, schema, sitemap and no 
   const checks = (read("test.js").match(/^check\(/gm) || []).length;     // the count the pages quote
   for (const p of ["index.html", "validation.html", "README.md"])
     for (const [, n] of read(p).matchAll(/(\d+) (?:automated tests|checks\b)/g)) assert(+n === checks, p + " says " + n + " checks; there are " + checks);
+});
+
+check("quick search: presets match the solver files, links exist, matching finds them", () => {
+  const fs = require("fs"), path = require("path"), { ITEMS, PRESETS: listed, find } = require("./search");
+  const si = fs.readFileSync(path.join(__dirname, "lab.html"), "utf8").match(/const ST_SI_PRESETS = \{([\s\S]*?)\n\};/)[1];
+  const real = { shocktube: Object.keys(require("./solver").PRESETS).concat([...si.matchAll(/^  "([^"]+)":/gm)].map(m => m[1])),
+                 nozzle: Object.keys(require("./nozzle").NOZZLE_PRESETS), facility: Object.keys(require("./facility").FACILITY_PRESETS),
+                 "2d": Object.keys(require("./solver2d").PRESETS2D) };
+  assert.deepStrictEqual(listed, real);
+  const modules = Object.values(require("./teaching").MODULES).map(m => m.id);
+  for (const { href } of ITEMS) {
+    const u = new URL(href, "https://x.test/");
+    assert(fs.existsSync(path.join(__dirname, u.pathname)), "no page for " + href);
+    if (u.searchParams.has("m")) assert(modules.includes(u.searchParams.get("m")), "no exercise " + href);
+  }
+  const first = q => (find(q)[0] || {}).title;
+  assert(first("sod") === "Sod" && first("choked") === "Choked CD" && first("isen") === "Isentropic flow calculator");
+  assert(first("he n2") === "He → N₂, tailored (Ms 3.34)" && first("co2") === "Hot CO₂ (γ(T) matters)" && first("gci") === "Verify");
+  assert(find("").length > 5 && !find("zzz").length && !find("sod zzz").length);
 });
 
 console.log("Site headers (vercel.json and _headers):");

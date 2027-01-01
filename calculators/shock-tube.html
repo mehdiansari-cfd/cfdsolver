@@ -26,8 +26,9 @@
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../lab.css?v=20270103.2">
+<link rel="stylesheet" href="../lab.css?v=20270104">
 <script src="../site.js?v=20261213"></script>
+<script src="../search.js?v=20270104" defer></script>
 <!-- the same math files as the lab's Facility workspace -->
 <script src="../gas.js?v=20261213"></script>
 <script src="../solver.js?v=20261213"></script>
@@ -47,6 +48,7 @@
       <a href="../about.html">About</a>
     </nav>
     <div class="right">
+      <button class="btn icon ghost" type="button" data-search title="Search (Ctrl+K)" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20.5 20.5"/></svg></button>
       <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch theme"></button>
       <a class="btn btn-primary" href="../lab.html#facility">Open the lab</a>
     </div>
@@ -176,11 +178,13 @@
       $("h-first").textContent = mode === "p4" ? fmt(r.Ms) : fmt(cfg.p4 / KPA) + " kPa";
       $("h-p5").textContent = fmt(s[5].p / KPA) + " kPa";
       $("h-T5").textContent = fmt(s[5].T) + " K";
-      $("h-tt").textContent = fmt(r.times.testTime * MS) + " ms";
+      const held = r.times.testTime > 0;     // false when the reflected expansion overtakes the shock
+      $("h-tt").textContent = held ? fmt(r.times.testTime * MS) + " ms" : "none";
       const hot = s[5].T > FROZEN_LIMIT_K ? " Warning: T₅ is above about " + FROZEN_LIMIT_K + " K, where real gases dissociate and frozen composition over-predicts T₅." : "";
       $("summary").textContent = "Mₛ = " + fmt(r.Ms) + " (shock speed " + fmt(r.W) + " m/s), p₄/p₁ = " + fmt(r.p4p1) +
         ". Reflected shock Mᵣ = " + fmt(r.reflected.Mr) + ". Interface " + r.interaction.tailoring +
-        " (p*/p₅ = " + fmt(r.interaction.pStarOverP5) + "). Test time limited by the " + r.times.limitedBy + "." + hot;
+        " (p*/p₅ = " + fmt(r.interaction.pStarOverP5) + "). " + (held ? "Test time limited by the " + r.times.limitedBy + "."
+          : "No test time: the expansion reflected from the driver’s end wall overtakes the shock before it reaches the test section, so state 5 is not held. Use a longer driver or a shorter driven section.") + hot;
       $("states").innerHTML = [1, 2, 3, 4, 5].map(k => {
         const q = s[k];
         return "<tr><td>" + k + " · " + q.gas + "</td>" + [q.p / KPA, q.T, q.rho, q.u, q.a, q.gamma]

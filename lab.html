@@ -25,7 +25,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270103.2">
+<link rel="stylesheet" href="lab.css?v=20270104">
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -55,7 +55,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270103.2"></script>
+<script src="labui.js?v=20270104"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -64,11 +64,12 @@
 <script src="facility.js?v=20261213"></script>
 <script src="case.js?v=20261213"></script>
 <script src="verify.js?v=20261213"></script>
+<script src="search.js?v=20270104"></script>
 <script src="caselink.js?v=20261213"></script>
 <script src="config.js?v=20261213"></script>
 <script src="account.js?v=20270101"></script>
 <script src="supabase/functions/ai-assist/core.js?v=20270103"></script>
-<script src="assistant.js?v=20261228.3"></script>
+<script src="assistant.js?v=20270104"></script>
 <script src="report.js?v=20270103.2"></script>
 
 <!-- UI layer: React components only. Math comes from the scripts above. -->
@@ -78,7 +79,7 @@ const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, niceTicks, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, usePlayer, useShortcuts,
   NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SiteLinks, Colorbar, Probe,
-  downloadText, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog, AssistantPanel
+  downloadText, notify, useSearchPresets, takePresetParam, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog, AssistantPanel
 } = LabUI;
 
 // n significant figures (exponent form for very large / small magnitudes)
@@ -309,7 +310,7 @@ function stFromCase(c) {
   });
 }
 
-function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
+function ShockTubeApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
   const init = useMemo(() => (initialCase ? stFromCase(initialCase) : stDefaults()), []);
   const [preset, setPreset]       = useState(init.preset);
   const [gasL, setGasL]           = useState(init.gasL);
@@ -399,6 +400,10 @@ function ShockTubeApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenClou
   };
 
   useEffect(() => { run("solve"); /* eslint-disable-next-line */ }, []);
+  useEffect(() => {   // a preset chosen in the quick search or by link
+    if (!presetReq || presetReq.kind !== "shocktube") return;
+    (PRESETS[presetReq.name] ? loadPreset : loadSiPreset)(presetReq.name); onPresetDone();
+  }, [presetReq]);
   usePlayerKeys(player, stale, run, onHelp);
 
   // ---- what to show: the frame under the playback cursor ----
@@ -737,7 +742,7 @@ function resample(X, Y, xs) {
   });
 }
 
-function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
+function NozzleApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
   const init = useMemo(() => (initialCase ? nzFromCase(initialCase) : nzFromPreset(NOZZLE_PRESETS["Choked CD"])), []);
   const [preset, setPreset]     = useState(initialCase ? (initialCase.name || null) : "Choked CD");
   const [gas, setGas]           = useState(init.gas);
@@ -844,6 +849,10 @@ function NozzleApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, 
   }).catch(e => setErr(e.message));
 
   useEffect(() => { run("solve"); /* eslint-disable-next-line */ }, []);
+  useEffect(() => {   // a preset chosen in the quick search or by link
+    if (!presetReq || presetReq.kind !== "nozzle") return;
+    loadPreset(presetReq.name); onPresetDone();
+  }, [presetReq]);
   usePlayerKeys(player, stale, run, onHelp);
 
   const meta = solved.current.meta;
@@ -1165,8 +1174,10 @@ function XTDiagram({ player, meta, analysis, fieldKey, range, L4, L1, runId, cur
       }
       ctx.setLineDash([]);
       // test window at the end wall
-      const ty0 = Tt(analysis.times.shockAtWall), ty1 = Tt(analysis.times.testEnd);
-      ctx.fillStyle = "rgba(215,163,60,0.9)"; ctx.fillRect(X(L1) - 4, ty1, 4, ty0 - ty1);
+      if (analysis.times.testTime > 0) {
+        const ty0 = Tt(analysis.times.shockAtWall), ty1 = Tt(analysis.times.testEnd);
+        ctx.fillStyle = "rgba(215,163,60,0.9)"; ctx.fillRect(X(L1) - 4, ty1, 4, ty0 - ty1);
+      }
       ctx.restore();
     }
     // playback cursor
@@ -1224,7 +1235,7 @@ function facFromCase(c) {
            L4: c.L4, L1: c.L1, N: n.N || 600, cfl: n.cfl || 0.4, flux: n.flux || "HLLC" };
 }
 
-function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
+function FacilityApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
   const firstPreset = Object.keys(FACILITY_PRESETS)[0];
   const init = useMemo(() => initialCase ? facFromCase(initialCase)
     : Object.assign({ thermo: "thermally-perfect", N: 600, cfl: 0.4, flux: "HLLC" }, FACILITY_PRESETS[firstPreset]), []);
@@ -1270,7 +1281,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
     setErr(null);
     solved.current = { key: JSON.stringify(S), spec: S, run: solved.current.run + 1, analysis: a };
     const P = facilitySimParams(S, S.N, { cfl: S.cfl, flux: S.flux });
-    const tEnd = Number.isFinite(a.times.testEnd) ? a.times.testEnd + 0.3 * a.times.testTime : 3 * a.times.shockAtWall;
+    const tEnd = Number.isFinite(a.times.testEnd) && a.times.testTime > 0 ? a.times.testEnd + 0.3 * a.times.testTime : 3 * a.times.shockAtWall;
     startPlayer({
       tEnd, maxFrames: 240, playSeconds: 8,
       init: () => initState(P),
@@ -1290,6 +1301,10 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
   };
 
   useEffect(() => { run("solve"); /* eslint-disable-next-line */ }, []);
+  useEffect(() => {   // a preset chosen in the quick search or by link
+    if (!presetReq || presetReq.kind !== "facility") return;
+    loadPreset(presetReq.name); onPresetDone();
+  }, [presetReq]);
   usePlayerKeys(player, stale, run, onHelp);
 
   const SP = solved.current.spec, A = solved.current.analysis;
@@ -1422,7 +1437,7 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
                 <div><span>shock speed W</span><b>{sig(la.W, 4)} m/s</b></div>
                 <div><span>Mr (reflected)</span><b>{sig(la.reflected.Mr, 4)}</b></div>
                 <div><span>p₅ / T₅</span><b>{sig(la.states[5].p / 1e5, 4)} bar · {sig(la.states[5].T, 4)} K</b></div>
-                <div><span>test time</span><b>{sig(la.times.testTime * MS, 4)} ms</b></div>
+                <div><span>test time</span><b>{la.times.testTime > 0 ? sig(la.times.testTime * MS, 4) + " ms" : "none"}</b></div>
                 <div><span>limited by</span><b>{la.times.limitedBy}</b></div>
                 <div><span>interface</span><b className={la.interaction.tailoring === "tailored" ? "ok" : ""}>{la.interaction.tailoring}</b>
                   <small>p*/p₅ = {sig(la.interaction.pStarOverP5, 4)}</small></div>
@@ -1442,6 +1457,8 @@ function FacilityApp({ onHelp, initialCase, onLoadCase, onSaveCloud, onOpenCloud
               <div className="stage-foot"><span className="note">1 driven gas · 2 behind the incident shock · 3 expanded driver ·
                 4 driver · 5 behind the reflected shock (test gas at the end wall). Inviscid, ideal diaphragm burst,
                 no boundary-layer attenuation: real test times are shorter.</span></div>
+              {!(la.times.testTime > 0) && <div className="alert" style={{ margin: 12 }}>No test time: the expansion reflected from the
+                driver’s end wall overtakes the shock before it reaches the test section, so state 5 is not held. Use a longer driver or a shorter driven section.</div>}
               {la.states[5].T > T_WARN && <div className="alert" style={{ margin: 12 }}>T₅ above {T_WARN} K: dissociation
                 matters there and the frozen-composition gas over-predicts T₅.</div>}
             </section>
@@ -1651,7 +1668,7 @@ function VerifyApp({ onHelp }) {
             </label>
             {kind === "order" && <SelectField label="Riemann flux" value={flux} onChange={setFlux} options={FLUX_OPTIONS} />}
             <div className="grid-2">
-              <button className="btn btn-primary" onClick={runStudy} disabled={!!progress}>Run study</button>
+              <button className="btn btn-primary" onClick={runStudy} disabled={!!progress} aria-busy={!!progress}>Run study</button>
               <button className="btn" onClick={cancel} disabled={!progress}>Cancel</button>
             </div>
             <button className="btn" onClick={exportCSV} disabled={!result}>Export results CSV</button>
@@ -1736,7 +1753,7 @@ function VerifyApp({ onHelp }) {
               Verification shows the equations are solved correctly; validation shows they are the right equations for the
               hardware. The <a href="validation.html">validation page</a> compares the quasi-1D solver with the measured wall
               pressures of the Sajben transonic diffuser (NPARC data), with and without the boundary-layer displacement correction.
-              To run it here, <a href="lab.html?case=cases/sajben-weak.json">open the weak-shock case</a>, then overlay
+              To run it here, <a href="lab.html?case=cases/sajben-weak-quick.json">open the weak-shock case</a>, then overlay
               the <a href="cases/sajben-weak-measured.csv" download>measured pressures</a> with <b>Load p/p₀ CSV</b>.
             </div>
           </section>
@@ -1758,7 +1775,7 @@ function App() {
   const [help, setHelp] = useState(false);
   const [loaded, setLoaded] = useState({ n: 0, c: null });     // case handed to the next workspace mount
   const [loadErr, setLoadErr] = useState(null);
-  const [notice, setNotice] = useState(null);                  // short success message
+  const [presetReq, setPresetReq] = useState(null);            // { kind, name } for the workspace to load
   const [cloudOpen, setCloudOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
   const aiContext = useRef(null);                              // set by the workspace on screen
@@ -1778,24 +1795,37 @@ function App() {
     setLoaded(L => ({ n: L.n + 1, c }));
     if (location.hash !== "#" + c.kind) location.hash = c.kind; else setMode(c.kind);
   };
-  const loadCase = () => pickTextFile(".json,application/json").then(f => openCase(JSON.parse(f.text)))
+  const loadCase = () => pickTextFile(".json,application/json").then(f => { openCase(JSON.parse(f.text)); notify("Case opened: " + f.name); })
     .catch(e => setLoadErr("Could not load case: " + e.message));
 
   // Cloud projects (account.js). The case is validated by normalizeCase on the way in and on the way out.
   const saveToCloud = (caseObj, defaultName) => {
     const name = window.prompt("Name this project:", defaultName || caseObj.name || caseObj.kind);
     if (name == null) return;
-    setNotice(null);
     EulerAccount.saveProject(caseObj, name)
-      .then(p => { setLoadErr(null); setNotice("Saved “" + p.name + "” to your projects."); })
+      .then(p => { setLoadErr(null); notify("Saved “" + p.name + "” to your projects."); })
       .catch(e => setLoadErr("Could not save to the cloud: " + e.message));
   };
   const openFromCloud = row => {
     setCloudOpen(false);
-    try { openCase(EulerAccount.caseFromProjectRow(row)); setNotice("Opened “" + row.name + "”."); }
+    try { openCase(EulerAccount.caseFromProjectRow(row)); notify("Opened “" + row.name + "”."); }
     catch (e) { setLoadErr("Could not open “" + row.name + "”: " + e.message); }
   };
-  useEffect(() => { if (!notice) return undefined; const t = setTimeout(() => setNotice(null), 4000); return () => clearTimeout(t); }, [notice]);
+
+  // Presets by name: from the quick search, or a link such as lab.html?preset=Choked%20CD#nozzle.
+  const openPreset = ({ name }) => {
+    const has = t => Object.prototype.hasOwnProperty.call(t, name);
+    const kind = has(PRESETS) || has(ST_SI_PRESETS) ? "shocktube" : has(NOZZLE_PRESETS) ? "nozzle" : has(FACILITY_PRESETS) ? "facility" : null;
+    if (!kind) return false;
+    setLoadErr(null); setPresetReq({ kind, name });
+    if (location.hash !== "#" + kind) location.hash = kind; else setMode(kind);
+    return true;
+  };
+  useSearchPresets(openPreset);
+  useEffect(() => {
+    const name = takePresetParam();
+    if (name != null && !openPreset({ name })) setLoadErr("There is no preset called “" + name + "”.");
+  }, []);
 
   // Saved-project links (projects.html): lab.html?project=<uuid>. Signed-out visitors go to sign-in and come back.
   useEffect(() => {
@@ -1819,7 +1849,7 @@ function App() {
     EulerAccount.ready()
       .then(() => {
         if (!EulerAccount.user()) { location.assign("login.html?next=" + encodeURIComponent("lab.html?assignment=" + assignment + location.hash)); return null; }
-        return EulerAccount.getAssignment(assignment).then(a => { openCase(a.case_json); setNotice("Opened the case for “" + a.title + "”."); });
+        return EulerAccount.getAssignment(assignment).then(a => { openCase(a.case_json); notify("Opened the case for “" + a.title + "”."); });
       })
       .catch(e => setLoadErr("Could not open this assignment. " + e.message));
   }, []);
@@ -1843,17 +1873,17 @@ function App() {
 
   const caseFor = kind => (loaded.c && loaded.c.kind === kind ? loaded.c : null);
   const props = kind => ({ key: kind + loaded.n, onHelp: toggleHelp, onLoadCase: loadCase, initialCase: caseFor(kind),
+                           presetReq, onPresetDone: () => setPresetReq(null),
                            onSaveCloud: saveToCloud, onOpenCloud: () => setCloudOpen(true),
                            onAsk: () => setAskOpen(o => !o), aiContext });
   return (
     <React.Fragment>
-      {loadErr && <div className="alert toast" onClick={() => setLoadErr(null)}>{loadErr}</div>}
-      {!loadErr && notice && <div className="alert toast notice" role="status" onClick={() => setNotice(null)}>{notice}</div>}
+      {loadErr && <div className="alert toast" role="alert" onClick={() => setLoadErr(null)}>{loadErr}</div>}
       <CloudCaseDialog open={cloudOpen} onClose={() => setCloudOpen(false)} onPick={openFromCloud} />
       <AssistantPanel open={askOpen && mode !== "verify"} onClose={() => setAskOpen(false)} only={assignment != null ? "tutor" : null}
                       next={"lab.html" + (assignment != null ? "?assignment=" + encodeURIComponent(assignment) : "") + "#" + mode}
                       onLoadCase={c => { try {
-                        openCase(c); setNotice("Loaded “" + c.name + "”.");
+                        openCase(c); notify("Loaded “" + c.name + "”.");
                         if (window.matchMedia("(max-width: 860px)").matches) setAskOpen(false);   // full screen on phones: show the lab
                       } catch (e) { setLoadErr("Could not load the setup: " + e.message); } }}
                       getContext={() => (aiContext.current ? aiContext.current() : null)} />
