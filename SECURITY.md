@@ -10,7 +10,7 @@ Only the current version on `main` is supported.
 
 | Area | What is in place | Checked by |
 |---|---|---|
-| Without an account | Simulations run in the browser. No case or result is uploaded. | Code review |
+| Without an account | Simulations run in the browser. No case or result is uploaded, and links that open a case keep it after the `#`, which browsers don't send. Saving to an account or asking the AI assistant does send data. | `test.js`, code review |
 | Third-party scripts | React, ReactDOM, Babel and the Supabase client are pinned to exact versions with SHA-384 integrity hashes. | `test.js` |
 | Headers | Content-Security-Policy, `nosniff`, referrer, permissions and opener policies (`vercel.json`, mirrored in `_headers`). | `test.js` |
 | Database | Row Level Security on every table. Logged-out visitors have no table access. Users can't change their plan, or read another user's rows. | `supabase/tests/rls.js` |

@@ -65,7 +65,7 @@
 <script src="case.js?v=20261213"></script>
 <script src="verify.js?v=20261213"></script>
 <script src="search.js?v=20270104"></script>
-<script src="caselink.js?v=20261213"></script>
+<script src="caselink.js?v=20270105"></script>
 <script src="config.js?v=20261213"></script>
 <script src="account.js?v=20270101"></script>
 <script src="supabase/functions/ai-assist/core.js?v=20270103"></script>
@@ -1768,7 +1768,8 @@ function VerifyApp({ onHelp }) {
 // Shell: hash-routed workspaces, shared help drawer, case loading
 // ============================================================
 const ROUTES = ["shocktube", "nozzle", "facility", "verify"];
-function routeFromHash() { const r = location.hash.replace("#", ""); return ROUTES.includes(r) ? r : "shocktube"; }
+// "#nozzle", or "#nozzle&c=…" when the link carries a case (caselink.js).
+function routeFromHash() { const r = location.hash.replace("#", "").split("&")[0]; return ROUTES.includes(r) ? r : "shocktube"; }
 
 function App() {
   const [mode, setMode] = useState(routeFromHash());
@@ -1781,7 +1782,7 @@ function App() {
   const aiContext = useRef(null);                              // set by the workspace on screen
   const [assignment] = useState(() => new URLSearchParams(location.search).get("assignment"));   // opened from an assignment: tutor only
   useEffect(() => {
-    const onHash = () => setMode(routeFromHash());
+    const onHash = () => { setMode(routeFromHash()); if (location.hash.includes("&c=")) openLink(""); };   // a link pasted while the lab is open
     const onKey = e => { if (e.key === "Escape") setHelp(false); };
     window.addEventListener("hashchange", onHash);
     window.addEventListener("keydown", onKey);
@@ -1793,7 +1794,7 @@ function App() {
     const c = normalizeCase(raw);
     setLoadErr(null);
     setLoaded(L => ({ n: L.n + 1, c }));
-    if (location.hash !== "#" + c.kind) location.hash = c.kind; else setMode(c.kind);
+    if (location.hash.split("&")[0] !== "#" + c.kind) location.hash = c.kind; else setMode(c.kind);
   };
   const loadCase = () => pickTextFile(".json,application/json").then(f => { openCase(JSON.parse(f.text)); notify("Case opened: " + f.name); })
     .catch(e => setLoadErr("Could not load case: " + e.message));
@@ -1835,7 +1836,7 @@ function App() {
     if (!(window.EulerAccount && EulerAccount.isEnabled())) { setLoadErr("Saved projects need an account, and accounts aren’t available here."); return; }
     EulerAccount.ready()
       .then(() => {
-        if (!EulerAccount.user()) { location.assign("login.html?next=" + encodeURIComponent("lab.html?project=" + pid + location.hash)); return null; }
+        if (!EulerAccount.user()) { location.assign("login.html?next=" + encodeURIComponent("lab.html?project=" + pid + "#" + routeFromHash())); return null; }
         return EulerAccount.getProject(pid).then(openFromCloud);
       })
       .catch(e => setLoadErr("Could not open this project. " + e.message));
@@ -1848,16 +1849,16 @@ function App() {
     if (!(window.EulerAccount && EulerAccount.isEnabled())) { setLoadErr("Assignments need an account, and accounts aren’t available here."); return; }
     EulerAccount.ready()
       .then(() => {
-        if (!EulerAccount.user()) { location.assign("login.html?next=" + encodeURIComponent("lab.html?assignment=" + assignment + location.hash)); return null; }
+        if (!EulerAccount.user()) { location.assign("login.html?next=" + encodeURIComponent("lab.html?assignment=" + assignment + "#" + routeFromHash())); return null; }
         return EulerAccount.getAssignment(assignment).then(a => { openCase(a.case_json); notify("Opened the case for “" + a.title + "”."); });
       })
       .catch(e => setLoadErr("Could not open this assignment. " + e.message));
   }, []);
 
-  // Deep links (caselink.js): lab.html?case=cases/x.json or lab.html?c=<base64url JSON>, read once on load.
-  useEffect(() => {
+  // Deep links (caselink.js): lab.html?case=cases/x.json or lab.html#kind&c=<base64url JSON>.
+  function openLink(search) {
     let link;
-    try { link = CaseLink.parseCaseLink(location.search); }
+    try { link = CaseLink.parseCaseLink(search, location.hash); }
     catch (e) { setLoadErr("Could not open the case in this link: " + e.message); return; }
     if (!link) return;
     if (link.source === "inline") {
@@ -1869,7 +1870,8 @@ function App() {
       .then(openCase)
       .catch(e => setLoadErr("Could not open " + link.path + ": " +
         (location.protocol === "file:" ? "opening a case file by link needs the site served over http(s), not file://." : e.message)));
-  }, []);
+  }
+  useEffect(() => openLink(location.search), []);
 
   const caseFor = kind => (loaded.c && loaded.c.kind === kind ? loaded.c : null);
   const props = kind => ({ key: kind + loaded.n, onHelp: toggleHelp, onLoadCase: loadCase, initialCase: caseFor(kind),

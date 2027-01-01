@@ -94,7 +94,7 @@ The solvers ship with a zero-dependency verification suite, and [CI runs it on e
 | AI assistant | malformed or oversized requests are refused, raw field arrays never leave the browser, the system prompt is always sent; an AI-written case is loaded only if it is valid, in range and free of unknown fields |
 | Teaching modules | `teaching.js` answers come from the solver and match the known values; students never receive the answers; scores add up and export safely to CSV |
 | Site headers | `vercel.json` and `_headers` carry the same CSP, security and cache rules |
-| Lab links | `caselink.js` decodes `?case=` / `?c=` links and refuses malformed, oversized or outside ones |
+| Lab links | `caselink.js` decodes `?case=` / `#…&c=` links and refuses malformed, oversized or outside ones |
 | Verification | GCI recovers p = 2; smooth-wave L1 order > 1.8; GCI bands contain the exact answer |
 | Boundary layer | flat-plate θ(x) within 15% of the 1/7-power law and Hᵢ → 1.4; the coupled duct converges and the layer reduces the choked ṁ |
 | Validation | Sajben diffuser: pressure ahead of the shock and in the recovered flow match the NPARC data; the inviscid shock lies aft of the measured one, and the displacement correction brings the weak shock to within 0.4 H* of it; the separated strong case is flagged as unreliable |
@@ -319,7 +319,7 @@ eulerslab/
 ├── verify.js           Order-of-accuracy studies and grid convergence index (GCI)
 ├── solver2d.js         2D Cartesian Euler: 2D-aware HLLC/HLL/Roe/Rusanov, MUSCL, SSP-RK2
 ├── calc.js             Closed-form isentropic and normal-shock relations (calculator pages)
-├── caselink.js         ?case= / ?c= links that open a case in the lab
+├── caselink.js         ?case= / #…&c= links that open a case in the lab
 ├── config.js           Public site config and feature flags (accounts and AI off by default)
 ├── account.js          Optional accounts: the only file that talks to Supabase
 ├── assistant.js        Optional AI assistant: short run summaries and calls to the ai-assist function

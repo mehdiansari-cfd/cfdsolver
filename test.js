@@ -520,8 +520,10 @@ check("?c= round-trips a case (UTF-8 included) and the result passes normalizeCa
   const sod = JSON.parse(fs.readFileSync(path.join(__dirname, "cases", "sod.json"), "utf8"));
   sod.name = "Sod — ρ, p₄/p₁ test";                       // non-ASCII must survive the round trip
   const href = LINK.caseLinkHref(sod, "../");
-  assert(href.startsWith("../lab.html?c=") && href.endsWith("#shocktube"), "href " + href.slice(0, 40));
-  const link = LINK.parseCaseLink(href.slice(href.indexOf("?"), href.indexOf("#")));
+  assert(href.startsWith("../lab.html#shocktube&c=") && !href.includes("?"), "the case must sit after the # (never sent to the host): " + href.slice(0, 40));
+  const link = LINK.parseCaseLink("", href.slice(href.indexOf("#")));
+  assert.deepStrictEqual(LINK.parseCaseLink("?c=" + LINK.encodeCase(sod)), link, "old ?c= links still open");
+  assert.strictEqual(LINK.parseCaseLink("", "#nozzle"), null);
   assert.strictEqual(link.source, "inline");
   assert.deepStrictEqual(link.data, sod);
   assert.strictEqual(CASE.normalizeCase(link.data).kind, "shocktube");
@@ -683,7 +685,8 @@ check("search: titles, descriptions, canonicals, one h1, schema, sitemap and no 
     heads.forEach((l, i) => assert(l <= (i ? heads[i - 1] : 0) + 1, p + ": skips to h" + l));
     for (const [, href] of s.replace(/<script(?![^>]*\bsrc=)[\s\S]*?<\/script>/g, "").matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (/^(https?:|data:|mailto:)/.test(href)) continue;
-      const c = require("./caselink").parseCaseLink(href.includes("?c") ? href.split("#")[0].slice(href.indexOf("?")) : "");     // links into the lab open a valid case
+      const c = require("./caselink").parseCaseLink(href.includes("?case=") ? href.split("#")[0].slice(href.indexOf("?")) : "", href.includes("#") ? href.slice(href.indexOf("#")) : "");
+      assert(!/lab\.html\?c=/.test(href), p + ": a case must go after the #");     // links into the lab open a valid case
       if (c) require("./case").normalizeCase(c.source === "file" ? JSON.parse(read(c.path)) : c.data);
       const file = href.split(/[?#]/)[0], frag = (href.split("#")[1] || "").split("?")[0], to = file ? path.posix.join(path.posix.dirname(p), file) : p;
       assert(fs.existsSync(path.join(__dirname, to)) && !fs.statSync(path.join(__dirname, to)).isDirectory(), p + ": broken link " + href);

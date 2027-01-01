@@ -172,7 +172,7 @@ TypeScript runs on Supabase's Deno runtime. This is backend code, so it is outsi
 3. Receive `{ mode, question, case_json, results_summary }`. **Never send raw field arrays.** The browser sends a compact summary: key states, Mₛ, p₅, T₅, test time, regime, warnings.
 4. Build the prompt from a fixed system prompt (`prompts/system.md`) plus the case and summary, then call Gemini with `GEMINI_API_KEY` from function secrets.
 5. Return text. For `mode = "setup"`, return a **case JSON**. The browser then validates it with `case.js`'s existing validation before loading it, and never trusts it blindly.
-6. Log only counts and timestamps. Store no prompt or answer text unless `training_opt_in = true`.
+6. Log only counts and timestamps. Never store prompt or answer text.
 
 **AI modes**
 - `explain` explains what happened in this run and why (waves, regime, divergence, warnings).
