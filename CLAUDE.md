@@ -328,6 +328,7 @@ The goal is a clear, correct, extensible lab — not the most features, not the 
 
 The lab is becoming a public website (`PRODUCT-PLAN.md`: phases, site map, backend design). That work sits **on top of** everything above and never changes it.
 
+- **The lab is presented as browser-only** (the owner's decision, January 2027). Don't mention running it locally, Node or the command line on the site, in the lab or in the README's user sections. `run.js` and `test.js` stay as development tools.
 - **The math files don't change for website reasons.** `gas.js`, `solver.js`, `nozzle.js`, `boundary.js`, `facility.js`, `verify.js`, `solver2d.js` and `case.js` are off-limits for site work. If a feature seems to need a change there, stop and ask. (A pure helper in `case.js`, such as `summarizeResults`, is the only planned exception, and only after asking.)
 - **Progressive enhancement.** Every page must still run a simulation when the user is logged out, when the backend is down and when it is opened over `file://`. Accounts and AI are add-ons.
 - **Files:**

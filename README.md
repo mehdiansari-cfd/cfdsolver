@@ -1,27 +1,10 @@
 # Euler’s Lab
 
-A self-contained compressible-flow lab for the Euler equations — shock tubes, quasi-1D nozzles, a reflected-shock-tube facility designer, and 2D Cartesian flows on a shared finite-volume engine. Real gases in SI units (air, N₂, O₂, Ar, He, H₂, CO₂, combustion products; γ = γ(T) from NASA polynomials), JSON case files, CSV output, a headless command-line runner, and built-in verification (order of accuracy, grid convergence index). No build step, no dependencies, no server.
+A self-contained compressible-flow lab for the Euler equations — shock tubes, quasi-1D nozzles, a reflected-shock-tube facility designer, and 2D Cartesian flows on a shared finite-volume engine. Real gases in SI units (air, N₂, O₂, Ar, He, H₂, CO₂, combustion products; γ = γ(T) from NASA polynomials), JSON case files, CSV output, and built-in verification (order of accuracy, grid convergence index). No build step, no dependencies, no server.
 
 ## Quickstart in 30 seconds
 
 **▶ [Open the live demo](https://eulerslab.vercel.app/)** — nothing to install; pick a preset and hit *run*.
-
-Or run it locally:
-
-```bash
-git clone https://github.com/mehdiansari-cfd/eulerslab.git
-cd eulerslab
-# then just open the HTML files in a browser:
-open index.html        # start page, with links into every workspace (macOS; `start` on Windows, `xdg-open` on Linux)
-open lab.html          # straight into the lab: shock tube, nozzle, facility, verify
-open index2d.html      # 2D Cartesian
-
-# or headless, from scripts and parameter sweeps (Node ≥ 18, nothing to install):
-node run.js cases/air-shocktube.json
-node run.js cases/nozzle-m2.json --sweep pb=24000,150000,200000,280000
-```
-
-That's the whole setup. Each page loads React and Babel-standalone from a CDN, then the solver math, and renders. There is no toolchain, no `npm install`, no bundler.
 
 <!-- HERO — see docs/CAPTURE.md; uncomment once docs/hero.png is recorded.
 ![The 1D Euler shock-tube lab running the Sod problem, with the exact Riemann solution overlaid.](docs/hero.png)
@@ -41,17 +24,19 @@ That's the whole setup. Each page loads React and Babel-standalone from a CDN, t
 - **1D shock tube** — the Riemann problem with one gas or two (driver / driven), against an exact real-gas Riemann solution.
 - **Quasi-1D nozzle** — analytic or tabulated (CSV) area profiles, a stagnation reservoir and a back pressure; compared with the exact steady quasi-1D solution in every regime, including the location of a normal shock. An optional turbulent boundary-layer displacement correction couples the exact solution to an integral boundary layer. Measured p/p₀ data can be overlaid.
 - **Shock-tube facility** — design a reflected-shock tube: driver/driven gases, fill pressures and lengths → incident and reflected shock conditions (states 1–5), tailoring, test time, the p₄ for a target Mₛ, and an x–t wave diagram from a two-gas simulation.
-- **Verification and validation** — order-of-accuracy studies and grid convergence index (GCI) error bars, in the browser and from Node; comparison with the Sajben transonic-diffuser experiment (NPARC data).
-- **Case files and CLI** — save / load JSON cases, export CSV, and run any case headless with `node run.js`, including parameter sweeps.
+- **Verification and validation** — order-of-accuracy studies and grid convergence index (GCI) error bars; comparison with the Sajben transonic-diffuser experiment (NPARC data).
+- **Case files** — save and load JSON cases, and export results as CSV.
 - **2D Cartesian** — full 2D Euler on a Cartesian grid (non-dimensional), with the radial Sod problem, the Lax–Liu four-quadrant Riemann (config 3), the Sedov point blast and the Kelvin–Helmholtz instability.
 
-All modules share four selectable Riemann fluxes, MUSCL reconstruction and SSP-RK2 time integration. The math lives in `gas.js`, `solver.js`, `nozzle.js`, `boundary.js`, `facility.js`, `verify.js` and `solver2d.js` as pure modules with no DOM coupling, so you can also `require` them from Node for headless experiments, convergence studies, or test scripts.
+All modules share four selectable Riemann fluxes, MUSCL reconstruction and SSP-RK2 time integration. The math lives in `gas.js`, `solver.js`, `nozzle.js`, `boundary.js`, `facility.js`, `verify.js` and `solver2d.js` as pure modules with no DOM coupling.
 
 ## Who it's for
 
 **For students.** Land on the [live demo](https://eulerslab.vercel.app/), click a preset (start with Sod) — it solves immediately — then hit *play* or drag the timeline. Toggle the *exact overlay* to see how close the numerical solution gets, then switch the *flux* dropdown between HLLC, HLL, Roe, and Rusanov to watch a contact discontinuity sharpen or smear. The nozzle tab makes choking and shock-in-nozzle behaviour tangible; the 2D tab shows how a radial shock or a shear layer evolves. No setup stands between you and the physics.
 
-**For researchers / instructors.** The solvers are DOM-free CommonJS modules, so you can drive them headlessly from Node for convergence studies, order-of-accuracy checks against the exact Riemann and isentropic references, or as a scratchpad for a new flux or limiter. The [Programmatic API](#programmatic-api) section shows the entry points; [`test.js`](test.js) is a worked example (see [Validation](#validation)). Because everything is a few hundred lines of readable JavaScript with no build step, it's easy to fork, instrument, and drop a new scheme into the `FLUXES` table.
+**For instructors.** [Ready-made exercises](https://eulerslab.vercel.app/teach.html) cover the Sod tube, a nozzle sweep and a reflected shock, with answers checked against the exact solution. Students need no account.
+
+**For researchers.** The Verify tab runs order-of-accuracy and GCI studies in the browser, and every result can be exported as CSV. See [Validation](#validation) for how the solvers are tested.
 
 ---
 
@@ -91,13 +76,7 @@ solved on a uniform Cartesian grid with transmissive (zero-gradient) boundaries 
 
 ## Validation
 
-The solvers ship with a zero-dependency verification suite. Run it with:
-
-```bash
-node test.js
-```
-
-It uses only Node's built-in modules — no test framework, no dev-dependencies — and [CI runs it on every push and pull request](.github/workflows/test.yml). 52 checks in about a minute and a half:
+The solvers ship with a zero-dependency verification suite, and [CI runs it on every push and pull request](.github/workflows/test.yml). 52 checks in about a minute and a half:
 
 | Area | What is checked |
 |------|-----------------|
@@ -109,7 +88,7 @@ It uses only Node's built-in modules — no test framework, no dev-dependencies 
 | Real-gas numerics | thermally perfect air and two-gas He → air (Mₛ ≈ 4.1) vs exact, every flux |
 | Nozzle | choked mass flow vs theory; exact quasi-1D solution incl. the normal-shock position (within 2 cells) and an SI air M2 tunnel (ṁ to 0.2%); PCHIP area tables |
 | Facility | shock-tube equation, p₅/p₂ and the Mr–Mₛ relation to 10⁻⁶; a two-gas simulation reproduces the reflection time, p₅ and T₅ to < 1% and the under-tailored pressure rise |
-| Case files / CLI | validation messages; `node run.js` output, `--set`, `--sweep` |
+| Case files | validation messages; CSV output, overrides and sweeps |
 | Calculators | `calc.js` isentropic and normal-shock relations vs Anderson's tables, exact inverses, and agreement with the real-gas solver for constant γ |
 | Cloud projects | `account.js` validates every saved or loaded case with `normalizeCase`; post-sign-in redirects stay on the site |
 | AI assistant | malformed or oversized requests are refused, raw field arrays never leave the browser, the system prompt is always sent; an AI-written case is loaded only if it is valid, in range and free of unknown fields |
@@ -191,21 +170,9 @@ Checks: in the calorically perfect limit it reproduces the shock-tube equation, 
 | H₂ → N₂ | H₂ 351 kPa → N₂ 5 kPa | 70 | 4.00 | 2077 K |
 | air → air, weak | air 50 kPa → air 10 kPa | 5 | 1.40 | 460 K |
 
-## Case files and the command line
+## Case files
 
-Every workspace can **Save case** (JSON), **Load case** and **Export CSV**. A case saved in the browser runs unchanged from Node:
-
-```bash
-node run.js case.json [--out DIR] [--set key=value]... [--sweep key=v1,v2,...] [--area profile.csv] [--quiet]
-```
-
-- `--set numerics.N=800 --set pb=2e4` overrides fields (dotted paths).
-- `--sweep pb=24000,150000,280000` runs once per value and writes `<name>.sweep.csv` with the scalar outputs (mass flow, exit Mach, regime, Mₛ, p₅, T₅, test time …).
-- `--area profile.csv` reads a two-column x, A table for the nozzle.
-- Each run writes `<name>.csv` (fields with SI units), `<name>.exact.csv` when a reference exists, snapshots and probe histories when the case asks for them, and `<name>.summary.json`.
-- Nozzle cases can run to steady state instead of a fixed time: `"steady": { "tol": 1e-5, "tMax": 0.5 }`.
-
-Example cases are in [`cases/`](cases/); the case format is documented at the top of [`case.js`](case.js).
+Every workspace can **Save case** (JSON), **Load case** and **Export CSV**. Example cases are in [`cases/`](cases/); the format is documented at the top of [`case.js`](case.js).
 
 ---
 
@@ -347,7 +314,7 @@ eulerslab/
 ├── boundary.js         Turbulent integral boundary layer + displacement coupling for quasi-1D ducts
 ├── facility.js         Shock-tube facility analysis: incident / reflected shocks, tailoring, test time
 ├── case.js             Case files (JSON), batch runs, CSV — shared by the UI and run.js
-├── run.js              Headless command-line runner (node run.js case.json …)
+├── run.js              Runs case files for the test suite (not a user feature)
 ├── verify.js           Order-of-accuracy studies and grid convergence index (GCI)
 ├── solver2d.js         2D Cartesian Euler: 2D-aware HLLC/HLL/Roe/Rusanov, MUSCL, SSP-RK2
 ├── calc.js             Closed-form isentropic and normal-shock relations (calculator pages)
@@ -382,133 +349,6 @@ The math files know nothing about the DOM; the HTML files know nothing about HLL
 
 ---
 
-## Programmatic API
-
-Every math file exports everything as browser globals and as CommonJS modules. Real-gas runs take a gas model from `gas.js`:
-
-```js
-const G = require("./gas"), S = require("./solver");
-const air = G.gasModel("air");                         // or gasModel("air", "calorically-perfect")
-let s = S.initState({ N: 400, L: 1, cfl: 0.4, diaphragm: 0.5, bcType: "transmissive", flux: "HLLC",
-                      gas: air, leftState: { p: 1e6, T: 300, u: 0 }, rightState: { p: 1e5, T: 300, u: 0 } });
-s = S.stepUntil(s, 6e-4);                              // SI: seconds
-const sol = S.extract(s);                              // T [K], e, s [J/(kg K)], gamma, ...
-const ex  = S.exactRiemannGas(air, { p: 1e6, T: 300, u: 0 }, air, { p: 1e5, T: 300, u: 0 }, 0.5, 6e-4, sol.x);
-// two gases: replace `gas` by gasLeft: G.gasModel("He"), gasRight: air
-```
-
-### Shock tube
-
-```js
-const S = require("./solver");
-
-const params = {
-  N: 400, L: 1.0, gamma: 1.4, cfl: 0.4,
-  diaphragm: 0.5, bcType: "transmissive", flux: "HLLC",
-  leftState:  { rho: 1.0,   u: 0.0, p: 1.0 },
-  rightState: { rho: 0.125, u: 0.0, p: 0.1 }
-};
-
-let state = S.initState(params);
-state = S.stepUntil(state, 0.2);
-
-const sol   = S.extract(state);                                  // { x, rho, u, p, e, M, T, s, a }
-const exact = S.exactRiemann(params.leftState, params.rightState,
-                             params.gamma, params.diaphragm, 0.2, sol.x);
-```
-
-Public surface:
-
-- `primToCons(ρ, u, p, γ)` / `fluxFromCons(ρ, m, E, γ)` — variable conversions.
-- `hllc`, `hll`, `roe`, `rusanov` — flux functions. All have the same signature `(UL, UR, γ) → F`.
-- `FLUXES` — `{ HLLC, HLL, Roe, Rusanov }` name-to-function table.
-- `minmod(a, b)` — the slope limiter.
-- `applyBcs(ρ, m, E, "transmissive" | "reflective")`.
-- `computeRhs(ρ, m, E, N, Δx, γ, fluxFn?)` — MUSCL + flux divergence on interior cells.
-- `stableDt(state)` — the CFL-limited time step `CFL · Δx / max(|u| + a)` (2D: `stableDt2D`).
-- `initState(params)` / `stepUntil(state, tTarget)` — drive the simulation forward.
-- `extract(state)` — primitive + derived fields on interior cells.
-- `exactRiemann(left, right, γ, x₀, t, xArr)` — analytical solution sampled at `xArr`; returns `null` if vacuum forms.
-- `localVelocity(state, x)` — used by the particle tracer.
-- `PRESETS` — the five canonical shock-tube problems above.
-
-### Nozzle
-
-```js
-const Z = require("./nozzle");       // requires ./solver itself
-
-const params = {
-  type: "CD", AR: 2.0,               // convergent-divergent, area ratio 2
-  p0: 1.0, T0: 1.0, pb: 0.09,        // reservoir + back pressure (design point)
-  N: 300, L: 1.0, gamma: 1.4, cfl: 0.35,
-  flux: "HLLC"
-};
-
-let state = Z.initNozzleState(params);
-state = Z.nozzleStepUntil(state, 20);            // march to steady state
-
-const sol   = Z.extractNozzle(state);            // adds pt (total pressure), A(x), mdot
-const exact = Z.quasi1DSolution(state, "auto");  // regime, xShock, M, p, T, ... for any gas
-// SI: add gas: require("./gas").gasModel("air"), Athroat: 1e-3 (m²), p0 in Pa, T0 in K
-// tabulated: type: "table", areaTable: { x: [...], A: [...] }
-```
-
-Public surface:
-
-- `nozzleArea(x, L, AR, type)` / `nozzleAreaDeriv(...)` — the three analytic profiles `"convergent" | "divergent" | "CD"` and their derivatives.
-- `makeAreaTable(xs, As)` / `nozzleGeometry(params)` / `nozzleAreaAt(state, x)` — tabulated (PCHIP) and general area functions.
-- `buildAreaArrays(N, dx, L, AR, type, geom?)` — precomputed `A` and `dA/dx` on the ghosted grid.
-- `computeNozzleRhs(ρ, m, E, N, Δx, eos, fluxFn, A, dA)` — flux divergence plus the geometric source.
-- `applyNozzleInletBC(ρ, m, E, state)` — reservoir closure: extrapolated velocity, stagnation `(p₀, T₀)` held fixed.
-- `applyNozzleExitBC(ρ, m, E, state)` — back-pressure / supersonic-extrapolation switch.
-- `initNozzleState(params)` / `nozzleStepUntil(state, tTarget)` — drive the nozzle simulation.
-- `extractNozzle(state)` — primitives + derived fields, *plus* `pt` (total pressure), `A(x)` and `mdot`.
-- `quasi1DSolution(state, "auto" | "subsonic" | "supersonic")` — exact steady quasi-1D solution (any gas, incl. normal shock); `isentropicSolution` is the old name.
-- `areaMachRelation(M, γ)` and `machFromAreaRatio(AR, γ, supersonic)` — the calorically perfect A/A* relation and its inverse.
-- `NOZZLE_PRESETS` — the regimes tabulated above.
-
-### Gases, facility, cases, verification
-
-- `gas.js`: `GASES`, `gasModel(name, model)`, `caloricallyPerfect(gas)`, `mixGases(A, B, Y)`, `gasE / gasGamma / gasSound`, `gasTfromE / gasTfromH`, `gasIsentropeT`, `gasStagnation`, `gasStaticFromStagnation`.
-- `solver.js` (additions): `idealEos / gasEos / binaryEos`, `stableDt(state)`, `riemannGasSolve(gasL, left, gasR, right)` (star state + wave pattern), `exactRiemannGas(...)`; `applyBcs` gains `"periodic"`.
-- `facility.js`: `facilityAnalysis(cfg)`, `facilityDesignP4(cfg, Ms)`, `facilitySimParams(cfg, N)`, `FACILITY_PRESETS`.
-- `case.js`: `normalizeCase`, `caseToParams`, `runCase(case, onProgress)`, `fieldsToCSV`, `tableToCSV`.
-- `verify.js`: `gci3(f1, f2, f3, h1, h2, h3)`, `observedOrder(hs, errs)`, `orderStudy(name, Ns)`, `gciStudy(name, Ns)` (and `*Gen` generator versions for time-sliced UIs).
-
-### 2D
-
-```js
-const S2 = require("./solver2d");
-
-const preset = S2.PRESETS2D["Sod-radial"];
-const params = {
-  Nx: 200, Ny: 200,
-  Lx: preset.Lx, Ly: preset.Ly,
-  gamma: preset.gamma, cfl: preset.cfl, flux: "HLLC",
-  initFn: preset.init                  // (x, y) => { rho, u, v, p }
-};
-
-let state = S2.initState2D(params);
-state = S2.stepUntil2D(state, 0.25);
-
-const sol = S2.extract2D(state);       // { Nx, Ny, xs, ys, rho, u, v, p, e, M }  flat Nx*Ny arrays
-const midRow = S2.slice2D(sol.rho, sol.Nx, sol.Ny, "x", Math.floor(sol.Ny / 2));
-```
-
-Public surface:
-
-- `hllc2d`, `hll2d`, `roe2d`, `rusanov2d` — 4-component Riemann solvers with signature `(UL, UR, γ, axis)` where `axis = 0` is x-faces and `axis = 1` is y-faces. The tangential momentum is advected with the contact wave.
-- `FLUXES2D` — `{ HLLC, HLL, Roe, Rusanov }` name-to-function table.
-- `applyBcs2D(state)` — transmissive (zero-gradient) on all four walls.
-- `computeRhs2D(state, fluxFn, rho, mu, mv, E)` — spatial operator. Reads from the supplied arrays, writes the RHS into `state.work.r1..r4` and intermediate buffers.
-- `initState2D(params)` — allocates state plus persistent work arrays. The `initFn(x, y)` callback returns the primitive state at the cell centre.
-- `stepUntil2D(state, tTarget)` — SSP-RK2 + adaptive CFL.
-- `extract2D(state)` — primitive + derived fields on interior cells, as flat `Float64Array`s of length `Nx*Ny`.
-- `slice2D(field, Nx, Ny, "x" | "y", idx)` — extract a row or column for line-out plots.
-- `PRESETS2D` — the four 2D problems tabulated above.
-
----
-
 ## UI quick reference
 
 | Control            | What it does                                                                  |
@@ -528,7 +368,7 @@ Public surface:
 | Timeline / speed   | Scrub to any moment; playback at 0.25×–4×.                                    |
 | Hover              | Linked probe cursor across the field view and every plot.                     |
 | ? button / key     | Help panel with the keyboard shortcuts.                                       |
-| Save / Load case   | JSON case file; runs unchanged with `node run.js`.                            |
+| Save / Load case   | JSON case file, to keep a setup or pass it on.                                |
 | Export CSV         | Fields at the current time (plus end-wall histories, study tables, 2D snapshots). |
 
 ---

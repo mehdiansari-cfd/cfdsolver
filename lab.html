@@ -69,7 +69,7 @@
 <script src="account.js?v=20270101"></script>
 <script src="supabase/functions/ai-assist/core.js?v=20270103"></script>
 <script src="assistant.js?v=20261228.3"></script>
-<script src="report.js?v=20270103"></script>
+<script src="report.js?v=20270103.2"></script>
 
 <!-- UI layer: React components only. Math comes from the scripts above. -->
 <script type="text/babel" data-presets="react-classic">
@@ -262,7 +262,7 @@ function CaseSection({ onReport, onSave, onLoad, onExport, exportLabel, onSaveCl
   return (
     <Section title="Case & export">
       <div className="grid-2">
-        <button className="btn" onClick={onSave} title="Download this setup as a JSON case (runs with node run.js)">Save case</button>
+        <button className="btn" onClick={onSave} title="Download this setup as a JSON case">Save case</button>
         <button className="btn" onClick={onLoad} title="Load a JSON case file">Load case…</button>
       </div>
       {acct.enabled && acct.ready && (acct.user
@@ -274,7 +274,7 @@ function CaseSection({ onReport, onSave, onLoad, onExport, exportLabel, onSaveCl
              title="Save case first if you want to keep this setup: signing in leaves the page">Sign in to save to the cloud</a>)}
       <button className="btn" onClick={onExport} title="Download the fields at the current time as CSV">{exportLabel || "Export CSV (current time)"}</button>
       <button className="btn" onClick={onReport} title="Setup, key numbers and the plots on screen, through your browser's print dialog">Print or save as PDF</button>
-      <div className="note">Saved cases run headless: <code>node run.js case.json</code></div>
+      <div className="note">A saved case opens again with <b>Load case</b>.</div>
     </Section>
   );
 }
@@ -1663,8 +1663,7 @@ function VerifyApp({ onHelp }) {
               minmod clips extrema so L∞ stays lower). Discontinuous problems cap L1 near 1 for every scheme.<br /><br />
               <b>GCI</b> (Celik et al., J. Fluids Eng. 130, 2008): three grids give the apparent order p and a Richardson
               extrapolation f_ext; GCI_fine = 1.25 |(f₁ − f₂)/f₁| / (rᵖ − 1). The asymptotic ratio ≈ 1 confirms the grids
-              are fine enough for the estimate to be trusted.<br /><br />
-              Headless: <code>node -e 'console.log(require("./verify").gciStudy("nozzle-shock-position",[100,200,400]))'</code>
+              are fine enough for the estimate to be trusted.
             </div>
           </Section>
         </aside>
@@ -1735,10 +1734,10 @@ function VerifyApp({ onHelp }) {
             <div className="stage-head"><span className="stage-title">Validation against experiment</span></div>
             <div className="note">
               Verification shows the equations are solved correctly; validation shows they are the right equations for the
-              hardware. <code>node validation/sajben.js</code> compares the quasi-1D solver with the measured wall pressures of
-              the Sajben transonic diffuser (NPARC data), with and without the boundary-layer displacement correction; see
-              <code>validation/sajben/README.md</code>. To see it here, load <code>cases/sajben-weak.json</code> in the Nozzle tab
-              and overlay <code>cases/sajben-weak-measured.csv</code> with <b>Load p/p₀ CSV</b>.
+              hardware. The <a href="validation.html">validation page</a> compares the quasi-1D solver with the measured wall
+              pressures of the Sajben transonic diffuser (NPARC data), with and without the boundary-layer displacement correction.
+              To run it here, <a href="lab.html?case=cases/sajben-weak.json">open the weak-shock case</a>, then overlay
+              the <a href="cases/sajben-weak-measured.csv" download>measured pressures</a> with <b>Load p/p₀ CSV</b>.
             </div>
           </section>
           <footer className="note"><SiteLinks /></footer>
@@ -1876,8 +1875,8 @@ function App() {
         <h3>Workflow</h3>
         <p>Presets solve immediately; after editing press <b>Solve</b>. Runs compute in small slices between
           animation frames, so the page stays responsive; <b>Play</b> replays a run and the timeline scrubs it. Hover any
-          plot or field to probe values. <b>Save case</b> writes a JSON file that also runs headless with
-          <code> node run.js case.json</code>; <b>Export CSV</b> writes the fields at the current time.</p>
+          plot or field to probe values. <b>Save case</b> writes a JSON file that <b>Load case</b>
+          opens again; <b>Export CSV</b> writes the fields at the current time.</p>
       </HelpDrawer>
     </React.Fragment>
   );

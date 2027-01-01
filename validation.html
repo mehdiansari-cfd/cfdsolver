@@ -73,7 +73,7 @@
   </ul>
 
   <h2>Code verification: the test suite</h2>
-  <p>A zero-dependency suite (<code>node test.js</code>) runs on every push and pull request. Each check compares the solver
+  <p>A zero-dependency suite of 52 checks runs on every push and pull request. Each check compares the solver
     with something it must reproduce:</p>
   <div class="table-wrap">
     <table>
@@ -87,7 +87,7 @@
         <tr><td>Real-gas numerics</td><td>Thermally perfect air and a two-gas He → air tube (Mₛ ≈ 4.1) match the exact solution with every flux</td></tr>
         <tr><td>Nozzle</td><td>Choked mass flow vs theory; the exact quasi-1D solution including the normal-shock position (within 2 cells) and an SI air Mach 2 tunnel (ṁ to 0.2%)</td></tr>
         <tr><td>Facility</td><td>Shock-tube equation, p₅/p₂ and the reflected-shock Mach relation to 10⁻⁶; a two-gas simulation reproduces the reflection time, p₅ and T₅ to &lt; 1%</td></tr>
-        <tr><td>Case files and CLI</td><td>Bad input is rejected with a clear message; <code>node run.js</code> output, <code>--set</code> and <code>--sweep</code></td></tr>
+        <tr><td>Case files</td><td>Bad input is rejected with a clear message; results export correctly as CSV</td></tr>
         <tr><td>Calculators</td><td>The closed-form isentropic and normal-shock relations match Anderson’s tables, invert exactly, and reproduce the real-gas solver and stagnation code for constant γ</td></tr>
         <tr><td>Saved projects</td><td>Every case saved to or opened from an account is validated first; after sign-in you are only ever sent to a page on this site</td></tr>
         <tr><td>AI assistant</td><td>Malformed or oversized requests are refused, and only a short summary of a run can be sent, never the raw fields; a setup written by the AI is range-checked before it can be loaded</td></tr>
@@ -165,12 +165,11 @@
       2500 K and increasingly wrong above it.</p>
   </div>
 
-  <h2>Reproduce it yourself</h2>
-  <p>Everything above runs from the repository with Node and nothing else installed:</p>
-<pre><code>node test.js                  # the 52 checks
-node validation/sajben.js     # the Sajben comparison and plots</code></pre>
-  <p>The Sajben cases also load in the <a href="lab.html#nozzle">Nozzle workspace</a>: use <i>Load case</i> with
-    <code>cases/sajben-weak.json</code> and overlay <code>cases/sajben-weak-measured.csv</code> with <i>Load p/p₀ CSV</i>.</p>
+  <h2>Try it yourself</h2>
+  <p>Order-of-accuracy and GCI studies run in the <a href="lab.html#verify">Verify workspace</a>. The Sajben cases open in the lab:
+    the <a href="lab.html?case=cases/sajben-weak.json">weak shock</a> and the <a href="lab.html?case=cases/sajben-strong.json">strong shock</a>.
+    To overlay the measurements, download them (<a href="cases/sajben-weak-measured.csv" download>weak</a>,
+    <a href="cases/sajben-strong-measured.csv" download>strong</a>) and load the file with <i>Load p/p₀ CSV</i>.</p>
 
   <h2>Data and references</h2>
   <ul>
