@@ -60,16 +60,13 @@
           <select id="role"><option value="">Prefer not to say</option><option value="student">Student</option><option value="instructor">Instructor</option>
             <option value="researcher">Researcher</option><option value="other">Other</option></select></label>
       </div>
-      <label class="toggle"><input type="checkbox" id="training"> <span>Allow my saved cases to be used to improve Euler’s Lab</span></label>
-      <p class="note">Off unless you turn it on. While it is off, nothing you save is used for anything except showing it back to you.
-        You can change this at any time.</p>
       <p class="msg" id="profileMsg" hidden></p>
       <div class="row"><button class="btn btn-primary" type="submit" id="saveProfile">Save</button></div>
     </form>
 
     <div class="panel">
       <h2>Your data</h2>
-      <p>Download everything we hold about you (your profile, saved projects, courses you teach, and your own assignment answers) as one JSON file.</p>
+      <p>Download your profile, saved projects, courses you teach, your own assignment answers and your daily assistant counts as one JSON file.</p>
       <div class="row"><button class="btn" type="button" id="export">Export my data</button><button class="btn" type="button" id="signout">Sign out</button></div>
     </div>
 
@@ -113,7 +110,7 @@
     show("in");
     try {
       const p = await A.profile();
-      $("name").value = p.display_name || ""; $("role").value = p.role || ""; $("training").checked = !!p.training_opt_in;
+      $("name").value = p.display_name || ""; $("role").value = p.role || "";
     } catch (e) { msg("profileMsg", e.message, "err"); }
   }
   A.ready().then(() => { load(A.user()); A.onChange(load); }).catch(e => { $("offText").textContent = e.message; show("off"); });
@@ -122,7 +119,7 @@
     ev.preventDefault();
     $("saveProfile").disabled = true;
     try {
-      await A.updateProfile({ display_name: $("name").value, role: $("role").value, training_opt_in: $("training").checked });
+      await A.updateProfile({ display_name: $("name").value, role: $("role").value });
       msg("profileMsg", "Saved.", "ok");
     } catch (e) { msg("profileMsg", e.message, "err"); }
     finally { $("saveProfile").disabled = false; }

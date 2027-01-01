@@ -59,7 +59,8 @@
   <div class="callout warn">
     <b>Draft</b>
     <p>This policy has not yet been reviewed by a lawyer. Accounts and the AI assistant are built but <b>not yet switched on</b> on the live site; until they are,
-      the site collects no personal data at all. This policy will be reviewed before accounts or the AI assistant are switched on.</p>
+      we don’t ask for or store any personal data ourselves. The services that deliver the site’s files still see technical details
+      such as your IP address, as described under “Services that see your visit”. This policy will be reviewed before accounts or the AI assistant are switched on.</p>
   </div>
 
   <h2>Using the site without an account</h2>
@@ -67,6 +68,8 @@
   <ul>
     <li><b>Your simulations.</b> Every calculation runs on your own computer. Case files you save or load, and the CSV files you export,
       move between the page and your own disk and are never uploaded.</li>
+    <li><b>Links that open a case in the lab</b> carry its settings after the <code>#</code> in the address, a part browsers don’t send to web servers.
+      Links made before January 2027 carry them after a <code>?</code>; opening one of those does send the settings to our web host as part of the page request.</li>
     <li><b>Your light or dark theme choice</b> is saved in your browser’s local storage under the key <code>eulerlab-theme</code>,
       so the site remembers it next time. It never leaves your device. Choosing “System” in the lab’s settings removes it,
       and clearing your browser’s site data removes it too.</li>
@@ -80,7 +83,6 @@
     <li><b>Your email address</b>, to sign you in.</li>
     <li><b>That you confirmed you are 18 or older</b>, which you do when you sign up.</li>
     <li><b>Optional profile details</b> you choose to add: a display name, and whether you are mainly a student, instructor or researcher.</li>
-    <li><b>Your training choice</b> (see below). It is off unless you turn it on.</li>
     <li><b>The projects you save</b>: each one is a name and the case settings, the same JSON a downloaded case file holds, with the times it was
       created and last saved. Simulation results are not stored; the lab recomputes them when you open a project.</li>
     <li><b>Sign-in records.</b> The sign-in service keeps a technical log of sign-in events, which can include your IP address,
@@ -89,10 +91,8 @@
   <p>We use this only to sign you in, to give your saved projects back to you, and to run the courses you join or teach. We don’t sell it, don’t use it for advertising,
     and don’t share it except with the service that stores it (below).</p>
 
-  <h3>Training choice</h3>
-  <p>Your account page has a switch, off by default, that asks whether your saved cases
-    may be used to improve Euler’s Lab. While it is off, they are not used for anything except showing them back to you. Today nothing is used for
-    training even when it is on: the switch only records your choice. If that changes, this page will say how.</p>
+  <h3>No training on your work</h3>
+  <p>Your saved cases are not used to train AI models or to improve Euler’s Lab. We use them only to show them back to you.</p>
 
   <h3>How often you use the AI assistant</h3>
   <p>For the daily limit we keep a count of your assistant requests per day. We don’t keep your questions or the answers.</p>
@@ -120,14 +120,17 @@
     <li><b>See and download your data</b>: <i>Export my data</i> on your account page gives you your profile, every saved project, your courses,
       your own assignment answers and your daily assistant counts as one JSON file.</li>
     <li><b>Correct it</b>: edit your profile on the account page, and rename or delete projects on the projects page.</li>
-    <li><b>Delete your account</b>: <i>Delete my account</i> on the account page immediately removes your sign-in, your profile, all your projects
-      and your assignment answers from the database. Deleting an instructor’s account or course also deletes its students’ answers and scores. If database backups are turned on, deleted data leaves them when they expire; how long that takes will be stated here
-      before accounts are switched on.</li>
-    <li><b>Withdraw consent</b> to training at any time with the switch on your account page.</li>
+    <li><b>Delete your account</b>: <i>Delete my account</i> on the account page removes your sign-in, your profile, all your projects
+      and your assignment answers from the live service. Deleting an instructor’s account or course also deletes its students’ answers and scores. If database backups are turned on, deleted data leaves them when they expire; how long that takes will be stated here
+      before accounts are switched on, together with any records the law requires us to keep.</li>
   </ul>
   <p>We keep your data until you delete your account. If you can’t use these controls, ask through the <a href="contact.html">contact page</a>.
     Depending on where you live, laws such as India’s Digital Personal Data Protection Act and the EU’s GDPR give you these rights;
     the controls above are how you use them here.</p>
+
+  <h3>If something goes wrong</h3>
+  <p>If a breach affects your personal data, we will tell you without delay what happened, what it could mean for you, what we are doing and what you can do.
+    We will also notify the Data Protection Board of India as the law requires.</p>
 
   <h2>If you use the AI assistant</h2>
   <p>The assistant is optional and does nothing until you send a question. It is for people aged 18 or older.</p>
@@ -163,7 +166,7 @@
   <p>Some pages link to other websites, such as GitHub and the NASA data archive. Their own privacy policies apply once you follow those links.</p>
 
   <h2>Children</h2>
-  <p>The lab, tutorials, calculators and practice questions collect no personal data and can be used at any age without an account.
+  <p>The lab, tutorials, calculators and practice questions don’t ask for or store personal data and can be used at any age without an account.
     Accounts are only for people aged 18 or older, who confirm this when they sign up.</p>
 
   <h2>Changes</h2>
