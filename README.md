@@ -191,7 +191,7 @@ Every workspace can **Save case** (JSON), **Load case** and **Export CSV**. Exam
 
 **Two boundary conditions.** Transmissive (zero-gradient) or reflective (mirror with sign flip on momentum). The exact overlay auto-disables for reflective BCs, since the analytical solution assumes an infinite domain.
 
-**Four tube views.** The horizontal "inside the tube" strip can render density, schlieren-style `|∂ρ/∂x|`, pressure, or Mach number through a warm cream → rust colormap, with a colour bar.
+**Four tube views.** The horizontal "inside the tube" strip can render density, schlieren-style `|∂ρ/∂x|`, pressure, or Mach number through a white → blue → navy colormap, with a colour bar.
 
 **Scalar plots.** ρ, u, p, T, plus (toggleable) Mach number, internal energy, entropy, sound speed and, for real gases, γ(T) and the driver-gas mass fraction. Non-dimensional runs use T = p/ρ (R = 1) and s = ln(p/ρ^γ); SI runs use kelvin, kPa and J/(kg·K).
 
@@ -255,7 +255,7 @@ Quasi-1D Euler in a duct with cross-section `A(x)`, for any gas. The flux diverg
 
 - **Boundary layer.** Turbulent, adiabatic wall, integral method: the compressible von Kármán momentum equation, Head's entrainment equation in Green's compressible form, the adiabatic-wall shape factor (H + 1 = (Hᵢ + 1)(1 + r(γ−1)/2 Mₑ²), r = 0.89), and Ludwieg–Tillmann skin friction at Eckert's reference temperature with Sutherland viscosity. It reproduces the flat-plate 1/7-power law to ~10% and Hᵢ → 1.4. Separation (Hᵢ ≥ 2.4) is detected and reported.
 - **Coupling.** The exact steady quasi-1D solution is computed on the effective area A − δ* (channel: `span · (h − nWalls·δ*)`; axisymmetric: `π(r − δ*)²`), the layer is integrated along it, and the two are iterated with under-relaxation. With a shock in the duct, direct iteration falls into a limit cycle, so the shock position is solved for instead. For a trial x_s the layer is converged with the shock held there; the exit pressure that holds it is read off; then x_s is bisected until that pressure equals p_b.
-- **Use.** Tick **Boundary layer → displacement correction** in the Nozzle tab (SI gases). Teal dashed curves overlay the result, and δ* and H get their own plots. In a nozzle case, add `"boundaryLayer": { "geometry": "channel", "span": 0.1, "nWalls": 2, "theta0": 0 }`; `run.js` then writes `<name>.viscous.csv` (p, M, A_eff, δ*, θ, H, Cf) and adds `xShockViscous`, `mdotViscous` and `viscousReliable` to the summary.
+- **Use.** Tick **Boundary layer → displacement correction** in the Nozzle tab (SI gases). Light-blue long-dashed curves overlay the result, and δ* and H get their own plots. In a nozzle case, add `"boundaryLayer": { "geometry": "channel", "span": 0.1, "nWalls": 2, "theta0": 0 }`; `run.js` then writes `<name>.viscous.csv` (p, M, A_eff, δ*, θ, H, Cf) and adds `xShockViscous`, `mdotViscous` and `viscousReliable` to the summary.
 - **Not modelled.**
   - Wall friction does not take momentum from the core.
   - Side-wall layers in "channel" mode.

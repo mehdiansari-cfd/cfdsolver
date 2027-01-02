@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#15181d">
+<meta name="theme-color" content="#e4edfb">
 <title>Privacy · Euler’s Lab</title>
 <meta name="description" content="The privacy policy in plain language: no account needed, no cookies and no analytics. Simulations run on your own computer.">
 <link rel="canonical" href="https://eulerslab.vercel.app/privacy.html">
@@ -12,21 +12,21 @@
 <meta property="og:title" content="Privacy">
 <meta property="og:description" content="The privacy policy in plain language: no account needed, no cookies and no analytics. Simulations run on your own computer.">
 <meta property="og:url" content="https://eulerslab.vercel.app/privacy.html">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270106">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Privacy", "url": "https://eulerslab.vercel.app/privacy.html", "description": "The privacy policy in plain language: no account needed, no cookies and no analytics. Simulations run on your own computer.", "isPartOf": {"@type": "WebSite", "name": "Euler’s Lab", "url": "https://eulerslab.vercel.app/"}, "inLanguage": "en"}</script>
 <script>
-  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  // Apply a saved theme choice before first paint (blue and white unless navy was chosen).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270104">
-<script src="site.js?v=20261213"></script>
+<link rel="stylesheet" href="lab.css?v=20270106">
+<script src="site.js?v=20270106"></script>
 <script src="search.js?v=20270104" defer></script>
 </head>
 <body>
@@ -71,8 +71,7 @@
     <li><b>Links that open a case in the lab</b> carry its settings after the <code>#</code> in the address, a part browsers don’t send to web servers.
       Links made before January 2027 carry them after a <code>?</code>; opening one of those does send the settings to our web host as part of the page request.</li>
     <li><b>Your light or dark theme choice</b> is saved in your browser’s local storage under the key <code>eulerlab-theme</code>,
-      so the site remembers it next time. It never leaves your device. Choosing “System” in the lab’s settings removes it,
-      and clearing your browser’s site data removes it too.</li>
+      so the site remembers it next time. It never leaves your device. Clearing your browser’s site data removes it.</li>
   </ul>
 
   <h2>If you create an account</h2>
