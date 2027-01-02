@@ -34,7 +34,7 @@ Note the phone model and iOS version with anything that fails.
 5. Apply the schema:
    ```bash
    npx supabase@3.6.0 link
-   npx supabase@3.6.0 db push
+   npx supabase@3.6.0 db push --remote
    ```
 6. In **one** commit: set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `ACCOUNTS_ENABLED: true` in `config.js`, add that exact Supabase origin to `connect-src` in both `vercel.json` and `_headers`, and bump `config.js?v=`.
 7. On the live site: sign up with two addresses, save a project in each, and check neither can open the other's `?project=` link. Create a course, join it, answer a question, export your data, delete both accounts.

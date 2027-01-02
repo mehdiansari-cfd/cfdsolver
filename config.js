@@ -7,7 +7,7 @@
    - NEVER put the service_role key, the Gemini key or anything from a
      .env file here. Those live only in Supabase Edge Function secrets.
 
-   With the flags off (the default) the site is the plain static lab:
+   With the flags off the site is the plain static lab:
    no network calls, nothing to log in to. Pages must keep working with
    the flags off, with the backend down, and over file:// (PRODUCT-PLAN.md §2).
 
@@ -19,9 +19,9 @@
   "use strict";
 
   const config = Object.freeze({
-    SUPABASE_URL: "",          // e.g. "https://<project-ref>.supabase.co" (Phase 2)
-    SUPABASE_ANON_KEY: "",     // public anon key (Phase 2)
-    ACCOUNTS_ENABLED: false,   // login, cloud-saved projects (Phase 2)
+    SUPABASE_URL: "https://ienzyjhozgygdgdjvdgj.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_HMICeG3j6F6LhAgiXjV8qw_-we1V4Aa",   // the publishable key: public by design
+    ACCOUNTS_ENABLED: true,    // login, cloud-saved projects (Phase 2)
     AI_ENABLED: false,         // the Ask AI panel (Phase 3)
   });
 

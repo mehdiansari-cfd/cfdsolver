@@ -36,7 +36,7 @@ To try real answers locally, put `GEMINI_API_KEY=...` in `supabase/.env.local` (
 `npx supabase@3.6.0 functions serve --env-file supabase/.env.local`. On the hosted project:
 
 ```bash
-npx supabase@3.6.0 db push
+npx supabase@3.6.0 db push --remote
 npx supabase@3.6.0 secrets set --env-file supabase/.env.local
 npx supabase@3.6.0 functions deploy ai-assist
 ```
