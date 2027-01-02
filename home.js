@@ -16,7 +16,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STOPS = [[0, 247, 242, 227], [0.38, 218, 178, 98], [0.72, 173, 88, 62], [1, 50, 34, 30]];   // lab colormap
+  const STOPS = [[0, 238, 245, 255], [0.333, 143, 187, 250], [0.667, 31, 91, 234], [1, 8, 22, 64]];   // lab colormap
   const color = f => {
     f = Math.max(0, Math.min(1, f));
     let k = 1; while (k < STOPS.length - 1 && STOPS[k][0] < f) k++;
@@ -118,7 +118,7 @@
       const wall = sgn => { for (let k = 0; k <= 80; k++) { const x = (sgn < 0 ? k : 80 - k) / 80; ctx.lineTo(x * W, cy + sgn * half(x)); } };
       ctx.save(); ctx.beginPath(); wall(-1); wall(1); ctx.closePath(); ctx.clip();
       for (let i = 0; i < N; i++) { ctx.fillStyle = "rgb(" + color(sol.M[i] / M_MAX) + ")"; ctx.fillRect(i / N * W, 0, W / N + 1, H); }
-      if (sol.xShock != null) { ctx.fillStyle = C.ink; ctx.fillRect(sol.xShock * W - 1, 0, 2, H); }
+      if (sol.xShock != null) { ctx.fillStyle = "#ffffff"; ctx.fillRect(sol.xShock * W - 2.5, 0, 5, H); ctx.fillStyle = "#0b1f4d"; ctx.fillRect(sol.xShock * W - 1, 0, 2, H); }
       ctx.restore();
       ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
       for (const sgn of [-1, 1]) { ctx.beginPath(); wall(sgn); ctx.stroke(); }
@@ -209,6 +209,5 @@
   $("mach").addEventListener("input", calculator); calculator();
   const redraw = () => { readColors(); tiles.forEach(t => t.draw()); };
   window.addEventListener("eulerlab-theme", redraw);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
   window.addEventListener("resize", redraw);
 })();

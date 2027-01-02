@@ -8,7 +8,7 @@
      To rebuild it, serve the repo root (python3 -m http.server 8765), then run
        firefox --headless --window-size=1200,630 --screenshot "$PWD/og-image.png" http://localhost:8765/docs/og-image.html
      and bump the ?v= on og-image.png in every page, so that sites which cached the old picture fetch the new one. -->
-<link rel="stylesheet" href="../lab.css?v=20270104">
+<link rel="stylesheet" href="../lab.css?v=20270106">
 <style>
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   .bento { grid-template-columns: repeat(4, 1fr); grid-template-rows: 312px 262px; gap: 16px; padding: 20px; }
@@ -59,7 +59,7 @@
 <script>
 (function () {
   "use strict";
-  const STOPS = [[0, 247, 242, 227], [0.38, 218, 178, 98], [0.72, 173, 88, 62], [1, 50, 34, 30]];   // lab colormap, as in home.js
+  const STOPS = [[0, 238, 245, 255], [0.333, 143, 187, 250], [0.667, 31, 91, 234], [1, 8, 22, 64]];   // lab colormap, as in home.js
   const color = f => {
     f = Math.max(0, Math.min(1, f));
     let k = 1; while (k < STOPS.length - 1 && STOPS[k][0] < f) k++;
@@ -96,6 +96,7 @@
   const wall = s => { for (let k = 0; k <= 100; k++) { const x = (s < 0 ? k : 100 - k) / 100; d.ctx.lineTo(x * d.W, d.H / 2 + s * half(x)); } };
   d.ctx.save(); d.ctx.beginPath(); wall(-1); wall(1); d.ctx.clip();
   for (let i = 0; i < NX; i++) { d.ctx.fillStyle = color(nz.M[i] / 2.2); d.ctx.fillRect(i / NX * d.W, 0, d.W / NX + 1, d.H); }
+  d.ctx.fillStyle = "#ffffff"; d.ctx.fillRect(nz.xShock * d.W - 3.5, 0, 7, d.H);
   d.ctx.fillStyle = ink("ink"); d.ctx.fillRect(nz.xShock * d.W - 1.5, 0, 3, d.H);
   d.ctx.restore();
   d.ctx.strokeStyle = ink("ink"); d.ctx.lineWidth = 2.5;

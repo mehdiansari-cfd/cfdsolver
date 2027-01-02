@@ -633,12 +633,13 @@ const luminance = c => {
 };
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
 
-check("text colours reach 4.5:1 and plot lines 3:1 in both themes; the two dark blocks match", () => {
+check("text colours reach 4.5:1 and plot lines 3:1 in both themes, and every colour is a blue, navy or white", () => {
   const css = require("fs").readFileSync(require("path").join(__dirname, "lab.css"), "utf8");
   near(contrast(parseColour("#000000"), parseColour("#ffffff")), 21, 1e-9, "black on white");
   const tokens = re => Object.fromEntries([...re.exec(css)[1].matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6}|rgba\([^)]*\))/g)].map(m => [m[1], m[2]]));
   const light = tokens(/^:root \{([\s\S]*?)\n\}/m), dark = tokens(/^:root\[data-theme="dark"\] \{([\s\S]*?)\n\}/m);
-  assert.deepStrictEqual(tokens(/:root:not\(\[data-theme="light"\]\) \{([\s\S]*?)\n {2}\}/), dark);
+  // Blue and white only: in every token, blue is the strongest channel and red the weakest.
+  for (const t of [light, dark]) for (const [k, v] of Object.entries(t)) { const [r, g, b] = parseColour(v); assert(b >= g && g >= r, "--" + k + " is not a blue or white: " + v); }
   for (const [theme, t] of [["light", light], ["dark", dark]]) {
     const c = k => parseColour(t[k]);
     const need = (f, b, min, what) => { const r = contrast(f, b); assert(r >= min, theme + " " + what + ": " + r.toFixed(2)); };
@@ -650,6 +651,8 @@ check("text colours reach 4.5:1 and plot lines 3:1 in both themes; the two dark 
     for (const b of ["accent", "accent-hi"]) need(c("accent-ink"), c(b), 4.5, "button text on " + b);
     for (const b of ["plot", "stage"]) need(c("tick"), c(b), 4.5, "tick on " + b);
     for (const f of ["series", "ref", "ref2", "data"]) need(c(f), c("plot"), 3, f + " on plot");
+    for (const b of ["key", "deep", "tint"]) need(c(b + "-ink"), c(b), 4.5, "text on the " + b + " card");
+    for (const f of ["ink", "muted", "accent"]) for (const g of ["glass", "card"]) need(c(f), overlay(c(g), overlay(c("wash-1"), c("bg"))), 4.5, f + " on " + g + " over the darkest wash");
   }
 });
 

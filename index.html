@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#15181d">
+<meta name="theme-color" content="#e4edfb">
 <title>Euler’s Lab: shock tube and nozzle flow simulator</title>
 <meta name="description" content="Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.">
 <link rel="canonical" href="https://eulerslab.vercel.app/">
@@ -12,7 +12,7 @@
 <meta property="og:title" content="Euler’s Lab: shock tube and nozzle flow simulator">
 <meta property="og:description" content="Simulate shock tubes, nozzles and 2D compressible flow in your browser, with real gases, exact solutions and a comparison with a wind-tunnel test. Free.">
 <meta property="og:url" content="https://eulerslab.vercel.app/">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270106">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
@@ -21,17 +21,17 @@
 <script>
   // Old links to the solver (index.html#nozzle, …) now live at lab.html.
   if (/^#(shocktube|nozzle|facility|verify)$/.test(location.hash)) location.replace("lab.html" + location.hash);
-  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  // Apply a saved theme choice before first paint (blue and white unless navy was chosen).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270104">
+<link rel="stylesheet" href="lab.css?v=20270106">
 <style>
   /* Start-page tiles; the grid, tiles, colours and header/footer come from lab.css. */
   .bento { grid-auto-rows: minmax(264px, auto); padding-top: 4px; }
-  .tile canvas { display: block; width: 100%; border-radius: 6px; }
+  .tile canvas { display: block; width: 100%; border-radius: 14px; }
   .live { margin: 0; }
   #tube { height: 48px; margin-top: 8px; }
   #plot { flex: 1; min-height: 220px; height: 220px; margin-top: 12px; border-radius: 0; }
@@ -44,14 +44,12 @@
   .row input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
   .row input[type=number], .row select { width: auto; flex: 1; font-size: 15px; }
   .row output { font-weight: 600; min-width: 2.6em; text-align: right; }
-  .scale { width: 100%; height: auto; margin: auto 0; padding-top: 10px; font: 12px var(--font-ui); }
-  .scale text { fill: var(--muted); } .scale .v { fill: var(--ink); font-weight: 600; }
-  .tile ul { list-style: none; margin: 8px 0 0; padding: 0; }
-  .tile li { border-top: 1px solid var(--line); }
-  .tile li a { display: block; padding: 7px 0; }
+  .tile ul { list-style: none; margin: 12px 0 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
+  .tile li { border-top: 1px solid var(--line); flex: 1 1 auto; max-height: 64px; display: flex; align-items: center; }
+  .tile li a { flex: 1; padding: 7px 0; }
   @media (max-width: 620px) { .bento { grid-auto-rows: auto; } }
 </style>
-<script src="site.js?v=20261213"></script>
+<script src="site.js?v=20270106"></script>
 <script src="search.js?v=20270104" defer></script>
 </head>
 <body>
@@ -77,7 +75,7 @@
 <div class="bento">
 
   <section class="tile w2 key">
-    <h1>Compressible-flow simulations you can check</h1>
+    <h1><span class="nb">Compressible-flow</span> simulations you can check</h1>
     <p>Shock tubes, nozzles and 2D flows, solved in your browser and plotted against exact solutions. Free, with nothing to install.</p>
     <a class="btn push" href="lab.html#shocktube">Open the lab</a>
   </section>
@@ -122,21 +120,12 @@
 
   <section class="tile w2">
     <h2><a href="validation.html">Compared with a wind-tunnel test</a></h2>
-    <p>Shock position in the Sajben transonic diffuser, in throat heights downstream of the throat (weak-shock case). Modelling the boundary layer
-      closes most of the gap.</p>
-    <svg class="scale" viewBox="0 0 520 126" role="img" aria-label="Shock position: measured 1.35 to 1.49, Euler’s Lab with boundary layer 1.54, without it 2.53">
-      <path d="M20 88H500" stroke="var(--axis)"/>
-      <g text-anchor="middle"><text x="20" y="120">1.0</text><text x="180" y="120">1.5</text><text x="340" y="120">2.0</text><text x="500" y="120">2.5</text></g>
-      <rect x="132" y="76" width="44.8" height="24" fill="var(--data)"/>
-      <path d="M192.8 62V100" stroke="var(--series)" stroke-width="3"/><path d="M509.6 62V100" stroke="var(--ref)" stroke-width="3" stroke-dasharray="4 3"/>
-      <text x="126" y="60" text-anchor="end" class="v">measured 1.35–1.49</text>
-      <text x="192.8" y="34" class="v">Euler’s Lab 1.54</text><text x="192.8" y="50">with boundary layer</text>
-      <text x="514" y="34" text-anchor="end" class="v">2.53</text><text x="514" y="50" text-anchor="end">without it</text>
-    </svg>
+    <p>Distance of the shock from the throat in the Sajben diffuser, in throat heights (weak-shock case). Modelling the boundary layer closes most of the gap.</p>
+    <!-- fig:sajben --><svg class="fig cols" viewBox="0 0 480 190" role="img" aria-label="Shock position: measured 1.35 to 1.49 throat heights, Euler’s Lab with boundary layer 1.54, without it 2.53"><rect class="" x="48.0" y="89.9" width="64.0" height="74.1" rx="16.0"/><text class="v" x="80.0" y="80.9">1.35–1.49</text><text x="80.0" y="184">measured</text><rect class="on" x="208.0" y="83.7" width="64.0" height="80.3" rx="16.0"/><text class="v" x="240.0" y="74.7">1.54</text><text x="240.0" y="184">with boundary layer</text><rect class="" x="368.0" y="32.0" width="64.0" height="132.0" rx="16.0"/><text class="v" x="400.0" y="23.0">2.53</text><text x="400.0" y="184">without it</text></svg><!-- /fig -->
     <p style="margin-top: 6px">The strong-shock case separates, which this model can’t follow, and the lab marks it unreliable.</p>
   </section>
 
-  <section class="tile">
+  <section class="tile tint">
     <h2><a href="learn/index.html">Learn</a></h2>
     <p>Tutorials with worked numbers</p>
     <ul>
@@ -167,16 +156,17 @@
     <dl class="nums"><div><dt>Shock Mach</dt><dd id="fcMs">–</dd></div><div><dt>T₅</dt><dd id="fcT5">–</dd></div><div><dt>Test time</dt><dd id="fcTest">–</dd></div></dl>
   </section>
 
-  <section class="tile w2">
+  <section class="tile w2 deep">
     <h2><a href="lab.html#verify">Accuracy</a></h2>
-    <p>Measured on a smooth wave, where the scheme should reach second order.</p>
-    <dl class="nums push" style="grid-template-columns: 1fr 1fr"><div><dt>Order of accuracy (L1), 2 by design</dt><dd>1.89</dd></div>
-      <div><dt>Sod density error, 800 cells</dt><dd>1.5×10⁻³</dd></div></dl>
+    <p>Density error for Sod’s shock tube on five grids, as a percentage. On a smooth wave the measured order is 1.89, where the scheme is built for 2.</p>
+    <!-- fig:errors --><svg class="fig cols" viewBox="0 0 480 190" role="img" aria-label="Sod density error by grid: 50 cells 2.68%, 100 cells 1.52%, 200 cells 0.81%, 400 cells 0.46%, 800 cells 0.26%"><rect class="" x="18.2" y="32.0" width="59.5" height="132.0" rx="16.0"/><text class="v" x="48.0" y="23.0">2.68%</text><text x="48.0" y="184">50 cells</text><rect class="" x="114.2" y="89.4" width="59.5" height="74.6" rx="16.0"/><text class="v" x="144.0" y="80.4">1.52%</text><text x="144.0" y="184">100 cells</text><rect class="" x="210.2" y="123.9" width="59.5" height="40.1" rx="16.0"/><text class="v" x="240.0" y="114.9">0.81%</text><text x="240.0" y="184">200 cells</text><rect class="" x="306.2" y="141.6" width="59.5" height="22.4" rx="11.2"/><text class="v" x="336.0" y="132.6">0.46%</text><text x="336.0" y="184">400 cells</text><rect class="on" x="402.2" y="151.3" width="59.5" height="12.7" rx="6.4"/><text class="v" x="432.0" y="142.3">0.26%</text><text x="432.0" y="184">800 cells</text></svg><!-- /fig -->
   </section>
 
   <section class="tile w2">
     <h2>Gases and limits</h2>
-    <p>Air, N₂, O₂, Ar, He, H₂, CO₂ and combustion products in SI units, with cₚ constant or varying with temperature.</p>
+    <p>Air, N₂, O₂, Ar, He, H₂, CO₂ and combustion products in SI units, with cₚ constant or varying with temperature.
+      Columns: speed of sound at 300 K, in m/s. Light gases make the strongest shock-tube drivers.</p>
+    <!-- fig:gases --><svg class="fig cols" viewBox="0 0 480 190" role="img" aria-label="Speed of sound at 300 K in m/s: CO₂ 270, Ar 323, O₂ 330, air 347, N₂ 353, He 1019, H₂ 1318"><rect class="" x="13.0" y="137.0" width="42.5" height="27.0" rx="13.5"/><text class="v" x="34.3" y="128.0">270</text><text x="34.3" y="184">CO₂</text><rect class="" x="81.6" y="131.7" width="42.5" height="32.3" rx="16.0"/><text class="v" x="102.9" y="122.7">323</text><text x="102.9" y="184">Ar</text><rect class="" x="150.2" y="131.0" width="42.5" height="33.0" rx="16.0"/><text class="v" x="171.4" y="122.0">330</text><text x="171.4" y="184">O₂</text><rect class="" x="218.7" y="129.2" width="42.5" height="34.8" rx="16.0"/><text class="v" x="240.0" y="120.2">347</text><text x="240.0" y="184">air</text><rect class="" x="287.3" y="128.7" width="42.5" height="35.3" rx="16.0"/><text class="v" x="308.6" y="119.7">353</text><text x="308.6" y="184">N₂</text><rect class="" x="355.9" y="62.0" width="42.5" height="102.0" rx="16.0"/><text class="v" x="377.1" y="53.0">1019</text><text x="377.1" y="184">He</text><rect class="on" x="424.5" y="32.0" width="42.5" height="132.0" rx="16.0"/><text class="v" x="445.7" y="23.0">1318</text><text x="445.7" y="184">H₂</text></svg><!-- /fig -->
     <p class="push">Composition is frozen: trust it to about 2500 K. The 2D solver is ideal gas only.</p>
   </section>
 
@@ -200,6 +190,6 @@
 <script src="facility.js?v=20261213"></script>
 <script src="calc.js?v=20261213"></script>
 <script src="solver2d.js?v=20261213"></script>
-<script src="home.js?v=20270102"></script>
+<script src="home.js?v=20270106"></script>
 </body>
 </html>

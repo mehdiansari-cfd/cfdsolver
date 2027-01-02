@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#15181d">
+<meta name="theme-color" content="#e4edfb">
 <title>2D compressible flow simulator · Euler’s Lab</title>
 <meta name="description" content="Run 2D compressible Euler flows in your browser: radial Sod, four-quadrant Riemann problems, Sedov blast and Kelvin–Helmholtz, with four Riemann solvers.">
 <link rel="canonical" href="https://eulerslab.vercel.app/index2d.html">
@@ -12,20 +12,20 @@
 <meta property="og:title" content="2D compressible flow simulator">
 <meta property="og:description" content="Run 2D compressible Euler flows in your browser: radial Sod, four-quadrant Riemann problems, Sedov blast and Kelvin–Helmholtz, with four Riemann solvers.">
 <meta property="og:url" content="https://eulerslab.vercel.app/index2d.html">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270106">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "2D compressible flow simulator", "url": "https://eulerslab.vercel.app/index2d.html", "description": "Run 2D compressible Euler flows in your browser: radial Sod, four-quadrant Riemann problems, Sedov blast and Kelvin–Helmholtz, with four Riemann solvers.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
-  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  // Apply a saved theme choice before first paint (blue and white unless navy was chosen).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270104">
+<link rel="stylesheet" href="lab.css?v=20270106">
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -54,7 +54,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270104"></script>
+<script src="labui.js?v=20270106"></script>
 <script src="search.js?v=20270104"></script>
 <script src="config.js?v=20261213"></script>
 <script src="account.js?v=20270101"></script>
@@ -67,7 +67,7 @@ window.__eulerBooted = true;
 const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, useCanvas, useSmoothRange, finiteRange, usePlayer, useShortcuts,
-  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SiteLinks, Colorbar, Probe,
+  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, PageHead, SummaryCard, ColumnChart, binMeans, HelpDrawer, SiteLinks, Colorbar, Probe,
   downloadText, useSearchPresets, takePresetParam
 } = LabUI;
 
@@ -167,11 +167,11 @@ function Heatmap({ fieldLabel, sol, field, lo, hi, Lx, Ly, smooth, cut, hover, o
 
     const X = x => ix + (x / Lx) * iw, Y = y => iy + (1 - y / Ly) * ih;
     ctx.lineWidth = 1;
-    ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(16,19,23,0.75)";
     ctx.beginPath();
     ctx.moveTo(ix, Math.round(Y(cut.y)) + 0.5); ctx.lineTo(ix + iw, Math.round(Y(cut.y)) + 0.5);
     ctx.moveTo(Math.round(X(cut.x)) + 0.5, iy); ctx.lineTo(Math.round(X(cut.x)) + 0.5, iy + ih);
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 2; ctx.stroke();        // white under navy dashes: visible on any blue
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = "#0b1f4d"; ctx.lineWidth = 1.25; ctx.stroke(); ctx.setLineDash([]);
     if (hover) {
       ctx.strokeStyle = THEME.cursor;
       ctx.beginPath(); ctx.arc(X(hover.x), Y(hover.y), 5, 0, Math.PI * 2); ctx.stroke();
@@ -192,6 +192,9 @@ function Heatmap({ fieldLabel, sol, field, lo, hi, Lx, Ly, smooth, cut, hover, o
                  onPointerMove={e => onHover(toDomain(e))} onPointerLeave={e => e.pointerType !== "touch" && onHover(null)}
                  onClick={e => { const p = toDomain(e); if (p) onCut(p); }} />;
 }
+
+const COLUMNS = 14;
+const fieldMax = (a, sign = 1) => { let m = -Infinity; for (let i = 0; i < a.length; i++) if (sign * a[i] > m) m = sign * a[i]; return m; };
 
 // ============================================================
 // 2D workspace
@@ -321,8 +324,62 @@ function App() {
 
   return (
     <div className="app">
-      <TopBar active="2d" scheme={flux + " · MUSCL–minmod · SSP-RK2 · dimension-by-dimension"} onHelp={() => setHelp(h => !h)} />
+      <TopBar active="2d" onHelp={() => setHelp(h => !h)} />
       <div className="workspace">
+        <main className="main" id="main" tabIndex={-1}>
+          <PageHead title="2D field" name={preset} scheme={flux + " · MUSCL–minmod · SSP-RK2 · dimension-by-dimension"} />
+          <Transport player={player} stale={stale}
+                     onSolve={() => run("solve")} onPlay={() => run("play")}
+                     info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
+          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
+          {err && <div className="alert">{err}</div>}
+          {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov or a lower CFL.</div>}
+
+          <section className="stage">
+            <div className="stage-head">
+              <span className="stage-title">{preset}</span>
+              <span className="muted">{modeLabel} · {(SP ? SP.Nx : Nx) + " × " + (SP ? SP.Ny : Ny)}</span>
+              <span className="muted" style={{ marginLeft: "auto" }}>
+                cuts at x = {fmt(cut.x, 3)}, y = {fmt(cut.y, 3)}</span>
+            </div>
+            <div className="stage-body">
+              <Heatmap fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} Lx={SLx} Ly={SLy} smooth={smooth}
+                       cut={cut} hover={hover} onHover={setHover}
+                       onCut={p => setCutF({ x: p.x / SLx, y: p.y / SLy })} />
+            </div>
+            <div className="stage-foot">
+              <Colorbar lo={lo} hi={hi} label={modeLabel} />
+              <Probe items={probe} where={where} />
+            </div>
+          </section>
+
+          {sol && (
+            <div className="summary">
+              <SummaryCard tone="key" title="Highest Mach number" big={fieldMax(sol.M).toFixed(3)}
+                           sub={Math.round(100 * frame.t / SP.tEnd) + "% through the run"} progress={frame.t / SP.tEnd} />
+              <SummaryCard tone="deep" title="Highest density" big={fmt(fieldMax(sol.rho), 3)} sub={"over " + (sol.Nx * sol.Ny).toLocaleString("en") + " cells"}
+                           rows={[["highest pressure", fmt(fieldMax(sol.p), 3)], ["lowest density", fmt(-fieldMax(sol.rho, -1), 3)]]} />
+              {slices && <ColumnChart title="Density along the horizontal cut" note={"y = " + fmt(slices.yAt, 3) + ", " + COLUMNS + " equal stretches"} values={binMeans(slices.rhoX, COLUMNS)}
+                                      labels={Array.from({ length: COLUMNS }, (_, i) => (i === 0 ? "x = 0" : i === COLUMNS - 1 ? String(SLx) : ""))} axis="from left to right" />}
+            </div>
+          )}
+
+          {slices && (
+            <div className="plots">
+              <PlotCard title={"density ρ along x (y = " + fmt(slices.yAt, 3) + ")"} x={slices.xs} y={slices.rhoX}
+                        hoverX={hover ? hover.x : null} onHover={hoverAlongX} resetKey={resetKey + "rx" + cutF.y} />
+              <PlotCard title={"pressure p along x (y = " + fmt(slices.yAt, 3) + ")"} x={slices.xs} y={slices.pX}
+                        hoverX={hover ? hover.x : null} onHover={hoverAlongX} resetKey={resetKey + "px" + cutF.y} />
+              <PlotCard title={"density ρ along y (x = " + fmt(slices.xAt, 3) + ")"} x={slices.ys} y={slices.rhoY}
+                        hoverX={hover ? hover.y : null} onHover={hoverAlongY} resetKey={resetKey + "ry" + cutF.x} />
+              <PlotCard title={"pressure p along y (x = " + fmt(slices.xAt, 3) + ")"} x={slices.ys} y={slices.pY}
+                        hoverX={hover ? hover.y : null} onHover={hoverAlongY} resetKey={resetKey + "py" + cutF.x} />
+            </div>
+          )}
+          {/* after the plots, so their arrival does not push it down */}
+          {sol && <footer className="note">∂U/∂t + ∂F/∂x + ∂G/∂y = 0 · U = [ρ, ρu, ρv, E] · finite volume, 2D Cartesian, ideal gas<SiteLinks /></footer>}
+        </main>
+
         <aside className="rail">
           <p className="rail-intro">
             Full 2D compressible Euler on a Cartesian grid. Click the field to move the line-out cuts.
@@ -368,48 +425,6 @@ function App() {
             <div className="note">All cells: x, y, ρ, u, v, p, M (non-dimensional).</div>
           </Section>
         </aside>
-
-        <main className="main" id="main" tabIndex={-1}>
-          <Transport player={player} stale={stale}
-                     onSolve={() => run("solve")} onPlay={() => run("play")}
-                     info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
-          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
-          {err && <div className="alert">{err}</div>}
-          {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov or a lower CFL.</div>}
-
-          <section className="stage">
-            <div className="stage-head">
-              <span className="stage-title">{preset}</span>
-              <span className="muted">{modeLabel} · {(SP ? SP.Nx : Nx) + " × " + (SP ? SP.Ny : Ny)}</span>
-              <span className="muted" style={{ marginLeft: "auto" }}>
-                cuts at x = {fmt(cut.x, 3)}, y = {fmt(cut.y, 3)}</span>
-            </div>
-            <div className="stage-body">
-              <Heatmap fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} Lx={SLx} Ly={SLy} smooth={smooth}
-                       cut={cut} hover={hover} onHover={setHover}
-                       onCut={p => setCutF({ x: p.x / SLx, y: p.y / SLy })} />
-            </div>
-            <div className="stage-foot">
-              <Colorbar lo={lo} hi={hi} label={modeLabel} />
-              <Probe items={probe} where={where} />
-            </div>
-          </section>
-
-          {slices && (
-            <div className="plots">
-              <PlotCard title={"density ρ along x (y = " + fmt(slices.yAt, 3) + ")"} x={slices.xs} y={slices.rhoX}
-                        hoverX={hover ? hover.x : null} onHover={hoverAlongX} resetKey={resetKey + "rx" + cutF.y} />
-              <PlotCard title={"pressure p along x (y = " + fmt(slices.yAt, 3) + ")"} x={slices.xs} y={slices.pX}
-                        hoverX={hover ? hover.x : null} onHover={hoverAlongX} resetKey={resetKey + "px" + cutF.y} />
-              <PlotCard title={"density ρ along y (x = " + fmt(slices.xAt, 3) + ")"} x={slices.ys} y={slices.rhoY}
-                        hoverX={hover ? hover.y : null} onHover={hoverAlongY} resetKey={resetKey + "ry" + cutF.x} />
-              <PlotCard title={"pressure p along y (x = " + fmt(slices.xAt, 3) + ")"} x={slices.ys} y={slices.pY}
-                        hoverX={hover ? hover.y : null} onHover={hoverAlongY} resetKey={resetKey + "py" + cutF.x} />
-            </div>
-          )}
-          {/* after the plots, so their arrival does not push it down */}
-          {sol && <footer className="note">∂U/∂t + ∂F/∂x + ∂G/∂y = 0 · U = [ρ, ρu, ρv, E] · finite volume, 2D Cartesian, ideal gas<SiteLinks /></footer>}
-        </main>
       </div>
 
       <HelpDrawer open={help} onClose={() => setHelp(false)}>

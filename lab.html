@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#15181d">
+<meta name="theme-color" content="#e4edfb">
 <title>Shock tube and nozzle simulator (1D) · Euler’s Lab</title>
 <meta name="description" content="Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.">
 <link rel="canonical" href="https://eulerslab.vercel.app/lab.html">
@@ -12,20 +12,20 @@
 <meta property="og:title" content="Shock tube and nozzle simulator (1D)">
 <meta property="og:description" content="Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.">
 <meta property="og:url" content="https://eulerslab.vercel.app/lab.html">
-<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270103.2">
+<meta property="og:image" content="https://eulerslab.vercel.app/og-image.png?v=20270106">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Euler’s Lab: tiles showing Sod’s shock tube over the exact solution, a nozzle with a normal shock, a 2D flow and normal-shock ratios at Mach 2">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Shock tube and nozzle simulator (1D)", "url": "https://eulerslab.vercel.app/lab.html", "description": "Run shock tubes with real gases, quasi-1D nozzles, shock-tube facility design and convergence studies in your browser, checked against exact solutions.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Mehdi Ansari", "url": "https://github.com/mehdiansari-cfd"}}</script>
 <script>
-  // Apply a saved light / dark choice before first paint (otherwise the system setting decides).
+  // Apply a saved theme choice before first paint (blue and white unless navy was chosen).
   try { var t = localStorage.getItem("eulerlab-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="lab.css?v=20270104">
+<link rel="stylesheet" href="lab.css?v=20270106">
 </head>
 <body>
 <div id="root"><div class="boot boot-intro">
@@ -55,7 +55,7 @@
 </script>
 
 <!-- Shared UI layer (playback engine, plots, controls). Needs React. -->
-<script src="labui.js?v=20270104"></script>
+<script src="labui.js?v=20270106"></script>
 <!-- Math layer, no DOM. Order matters: gas → solver → nozzle → facility → case → verify. -->
 <script src="gas.js?v=20261213"></script>
 <script src="solver.js?v=20261213"></script>
@@ -78,7 +78,7 @@ window.__eulerBooted = true;
 const { useState, useEffect, useMemo, useRef } = React;
 const {
   THEME, fmt, CMAP, niceTicks, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, usePlayer, useShortcuts,
-  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SiteLinks, Colorbar, Probe,
+  NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, PageHead, SummaryCard, ColumnChart, binMeans, HelpDrawer, SiteLinks, Colorbar, Probe,
   downloadText, notify, useSearchPresets, takePresetParam, pickTextFile, numericTable, runSliced, useAccountUser, CloudCaseDialog, AssistantPanel
 } = LabUI;
 
@@ -126,6 +126,13 @@ function drawFieldStrip(ctx, field, lo, hi, x0, y0, w, h, clipPath) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(off, 0, 0, N, 1, x0, y0, w, h);
   ctx.restore();
+}
+
+// A marker line that stays visible on both ends of the colormap: white under the colour.
+function casedLine(ctx, color, width, x, y0, y1) {
+  for (const [c, w] of [["rgba(255,255,255,0.85)", width + 2], [color, width]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+  }
 }
 
 function schlieren(rho) {
@@ -182,22 +189,22 @@ function TubeView({ fieldLabel, sol, field, lo, hi, L, diaphragm, showDiaphragm,
 
     // tube-wall shading
     const g = ctx.createLinearGradient(0, ty, 0, ty + th);
-    g.addColorStop(0, "rgba(0,0,0,0.28)"); g.addColorStop(0.5, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.28)");
+    g.addColorStop(0, "rgba(8,22,64,0.20)"); g.addColorStop(0.5, "rgba(8,22,64,0)"); g.addColorStop(1, "rgba(8,22,64,0.20)");
     ctx.fillStyle = g; ctx.fillRect(tx, ty, tw, th);
 
     if (tracers) {
       ctx.lineCap = "round";
+      const inv = 1 / Math.max(hi - lo, 1e-12);
       for (const p of tracers) {
         const x1 = tx + (p.prevX / L) * tw, x2 = tx + (p.x / L) * tw, y = ty + p.y * th;
-        if (Math.abs(x2 - x1) < 0.4) {
-          ctx.fillStyle = "rgba(20,18,16,0.55)";
-          ctx.beginPath(); ctx.arc(x2, y, 1, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.strokeStyle = "rgba(20,18,16,0.7)"; ctx.lineWidth = 1.2;
+        // white on the dark half of the colormap, navy on the light half
+        const ink = (field[cellAt(p.x, L / field.length, field.length)] - lo) * inv > 0.5 ? "rgba(255,255,255,0.85)" : "rgba(8,22,64,0.7)";
+        ctx.fillStyle = ink;
+        if (Math.abs(x2 - x1) >= 0.4) {
+          ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-          ctx.fillStyle = "#8b3a2f";
-          ctx.beginPath(); ctx.arc(x2, y, 1.3, 0, Math.PI * 2); ctx.fill();
         }
+        ctx.beginPath(); ctx.arc(x2, y, 1.2, 0, Math.PI * 2); ctx.fill();
       }
     }
     if (showDiaphragm) {
@@ -207,8 +214,7 @@ function TubeView({ fieldLabel, sol, field, lo, hi, L, diaphragm, showDiaphragm,
     }
     if (hoverX != null) {
       const hx = Math.round(tx + (hoverX / L) * tw) + 0.5;
-      ctx.strokeStyle = THEME.cursor; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(hx, ty - 5); ctx.lineTo(hx, ty + th + 5); ctx.stroke();
+      casedLine(ctx, THEME.key, 1.5, hx, ty - 5, ty + th + 5);
     }
     ctx.strokeStyle = THEME.axis; ctx.lineWidth = 1;
     ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
@@ -226,6 +232,44 @@ function TubeView({ fieldLabel, sol, field, lo, hi, L, diaphragm, showDiaphragm,
   return <canvas ref={ref} className="stage-canvas" style={{ height: 132 }}
                  {...probeSlider({ hoverX, L, onHover, label: "Inside the tube: " + fieldLabel + ". Probe position", valueText: probeText(hoverX, L, field, fieldLabel) })}
                  onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={e => e.pointerType !== "touch" && onHover(null)} />;
+}
+
+// ============================================================
+// Summary cards: one filled card, one navy card and a column chart, for the frame on screen
+// ============================================================
+const COLUMNS = 14;
+const columnLabels = L => Array.from({ length: COLUMNS }, (_, i) => (i === 0 ? "x = 0" : i === COLUMNS - 1 ? String(sig(L, 4)) : ""));
+const maxOf = a => { let m = -Infinity; for (const v of a) if (v > m) m = v; return m; };
+const scaled = (a, k) => a && a.map(v => v * k);
+
+// The field on screen as the mean of each of 14 equal stretches, with the exact solution as a line.
+function FieldColumns({ field, exactField, label, where, L, unit, scale }) {
+  const values = useMemo(() => scaled(binMeans(field, COLUMNS), scale || 1), [field, scale]);
+  const line = useMemo(() => (exactField ? scaled(binMeans(exactField, COLUMNS), scale || 1) : null), [exactField, scale]);
+  const labels = useMemo(() => columnLabels(L), [L]);
+  const name = label.charAt(0).toUpperCase() + label.slice(1);
+  return <ColumnChart title={name + " along the " + where} note={COLUMNS + " equal stretches" + (line ? ", exact solution dashed" : "")}
+                      values={values} labels={labels} line={line} unit={unit} axis="from left to right" />;
+}
+
+const TUBE_KEYS = { density: "rho", pressure: "p", temperature: "T", Mach: "M" };
+function TubeSummary({ sol, exact, overlay, si, L, progress, field, exactField, label, scale, unit }) {
+  let top = 0, diff = 0, sum = 0;
+  for (let i = 0; i < sol.M.length; i++) {
+    if (Math.abs(sol.M[i]) > Math.abs(sol.M[top])) top = i;
+    if (exact) { diff += Math.abs(sol.rho[i] - exact.rho[i]); sum += exact.rho[i]; }
+  }
+  return (
+    <div className="summary">
+      <SummaryCard tone="key" title="Highest Mach number" big={Math.abs(sol.M[top]).toFixed(3)}
+                   sub={"at x = " + sig(sol.x[top], 3) + (si ? " m" : "") + ", " + Math.round(100 * progress) + "% through the run"} progress={progress} />
+      <SummaryCard tone="deep" title="Difference from the exact solution" big={exact ? (100 * diff / sum).toFixed(2) : "–"} unit={exact ? "%" : ""}
+                   sub={exact ? "mean density error over all cells" : overlay ? "no exact solution for this setup" : "turn on the exact overlay to compare"}
+                   rows={[["highest pressure", si ? sig(maxOf(sol.p) * KPA, 4) + " kPa" : sig(maxOf(sol.p), 4)],
+                          ["highest temperature", sig(maxOf(sol.T), 4) + (si ? " K" : "")]]} />
+      <FieldColumns where="tube" field={field} exactField={exactField} label={label} L={L} scale={scale} unit={unit} />
+    </div>
+  );
 }
 
 // Keyboard shortcuts shared by both 1D workspaces.
@@ -508,8 +552,58 @@ function ShockTubeApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase
 
   return (
     <div className="app">
-      <TopBar active="shocktube" scheme={flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} onAsk={onAsk} />
+      <TopBar active="shocktube" onHelp={onHelp} onAsk={onAsk} />
       <div className="workspace">
+        <main className="main" id="main" tabIndex={-1}>
+          <PageHead title="Shock tube" name={preset} scheme={flux + " · MUSCL–minmod · SSP-RK2"} />
+          <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
+                     onSolve={() => run("solve")} onPlay={() => run("play")}
+                     info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
+          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
+          {err && <div className="alert">{err}</div>}
+          {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov, a lower CFL, or a finer grid.</div>}
+          {hotWarning && <div className="note" style={{ color: "var(--accent-2)" }}>
+            T exceeds {T_WARN} K: real gases dissociate there; this frozen-composition model over-predicts temperature.</div>}
+
+          <section className="stage">
+            <div className="stage-head">
+              <span className="stage-title">Inside the tube</span>
+              <span className="muted">{modeLabel}{showTracers ? " · tracers" : ""}</span>
+              {si && exactSolved && exactSolved.right.kind === "shock" && <span className="muted" style={{ marginLeft: "auto" }}>
+                Ms {sig(exactSolved.right.mach, 3)} · p* {sig(exactSolved.pStar * KPA, 4)} kPa · T₂ {sig(exactSolved.right.T, 4)} K</span>}
+            </div>
+            <div className="stage-body">
+              <TubeView fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} L={SP ? SP.L : 1}
+                        diaphragm={SP ? SP.diaphragm : 0.5} showDiaphragm={!!frame && frame.t === 0}
+                        tracers={showTracers ? tracers : null} hoverX={hoverX} onHover={setHoverX} />
+            </div>
+            <div className="stage-foot">
+              <Colorbar lo={lo} hi={hi} label={modeLabel} />
+              <Probe items={probe} where={where} />
+            </div>
+          </section>
+
+          {sol && <TubeSummary sol={sol} exact={exact} overlay={overlay} si={si} L={SP.L} progress={frame.t / SP.tEnd}
+                               field={field} exactField={exact && exact[TUBE_KEYS[tubeMode]]} label={modeLabel}
+                               scale={si && tubeMode === "pressure" ? KPA : 1} unit={si ? { pressure: "kPa", temperature: "K", density: "kg/m³" }[tubeMode] : ""} />}
+
+          {sol && (
+            <div className="plots">
+              {plot(si ? "density ρ [kg/m³]" : "density ρ", "rho")}
+              {plot(si ? "velocity u [m/s]" : "velocity u", "u")}
+              {plot(si ? "pressure p [kPa]" : "pressure p", "p", si ? KPA : 1)}
+              {plot(si ? "temperature T [K]" : "temperature T = p/ρ", "T")}
+              {showDerived && plot("Mach number M", "M")}
+              {showDerived && plot(si ? "internal energy e − e(298 K) [kJ/kg]" : "internal energy e", "e", si ? KPA : 1)}
+              {showDerived && plot(si ? "entropy s [J/(kg·K)]" : "entropy s = ln(p/ρ^γ)", "s")}
+              {showDerived && plot(si ? "sound speed a [m/s]" : "sound speed a", "a")}
+              {showDerived && si && plot("ratio of specific heats γ", "gamma")}
+              {sol.Y && plot("driver-gas mass fraction Y", "Y")}
+            </div>
+          )}
+          {sol && <footer className="note">∂U/∂t + ∂F(U)/∂x = 0 · U = [ρ, ρu, E (, ρY)] · p = ρRT · finite volume<SiteLinks /></footer>}
+        </main>
+
         <aside className="rail">
           <p className="rail-intro">
             Burst a diaphragm between two gas states and watch the rarefaction, contact and shock separate.
@@ -569,51 +663,6 @@ function ShockTubeApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase
           </Section>
           <CaseSection onReport={() => EulerReport.printReport(aiContext.current && aiContext.current())} onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="shocktube" />
         </aside>
-
-        <main className="main" id="main" tabIndex={-1}>
-          <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
-                     onSolve={() => run("solve")} onPlay={() => run("play")}
-                     info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
-          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
-          {err && <div className="alert">{err}</div>}
-          {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov, a lower CFL, or a finer grid.</div>}
-          {hotWarning && <div className="note" style={{ color: "var(--accent-2)" }}>
-            T exceeds {T_WARN} K: real gases dissociate there; this frozen-composition model over-predicts temperature.</div>}
-
-          <section className="stage">
-            <div className="stage-head">
-              <span className="stage-title">Inside the tube</span>
-              <span className="muted">{modeLabel}{showTracers ? " · tracers" : ""}</span>
-              {si && exactSolved && exactSolved.right.kind === "shock" && <span className="muted" style={{ marginLeft: "auto" }}>
-                Ms {sig(exactSolved.right.mach, 3)} · p* {sig(exactSolved.pStar * KPA, 4)} kPa · T₂ {sig(exactSolved.right.T, 4)} K</span>}
-            </div>
-            <div className="stage-body">
-              <TubeView fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} L={SP ? SP.L : 1}
-                        diaphragm={SP ? SP.diaphragm : 0.5} showDiaphragm={!!frame && frame.t === 0}
-                        tracers={showTracers ? tracers : null} hoverX={hoverX} onHover={setHoverX} />
-            </div>
-            <div className="stage-foot">
-              <Colorbar lo={lo} hi={hi} label={modeLabel} />
-              <Probe items={probe} where={where} />
-            </div>
-          </section>
-
-          {sol && (
-            <div className="plots">
-              {plot(si ? "density ρ [kg/m³]" : "density ρ", "rho")}
-              {plot(si ? "velocity u [m/s]" : "velocity u", "u")}
-              {plot(si ? "pressure p [kPa]" : "pressure p", "p", si ? KPA : 1)}
-              {plot(si ? "temperature T [K]" : "temperature T = p/ρ", "T")}
-              {showDerived && plot("Mach number M", "M")}
-              {showDerived && plot(si ? "internal energy e − e(298 K) [kJ/kg]" : "internal energy e", "e", si ? KPA : 1)}
-              {showDerived && plot(si ? "entropy s [J/(kg·K)]" : "entropy s = ln(p/ρ^γ)", "s")}
-              {showDerived && plot(si ? "sound speed a [m/s]" : "sound speed a", "a")}
-              {showDerived && si && plot("ratio of specific heats γ", "gamma")}
-              {sol.Y && plot("driver-gas mass fraction Y", "Y")}
-            </div>
-          )}
-          {sol && <footer className="note">∂U/∂t + ∂F(U)/∂x = 0 · U = [ρ, ρu, E (, ρY)] · p = ρRT · finite volume<SiteLinks /></footer>}
-        </main>
       </div>
     </div>
   );
@@ -642,7 +691,7 @@ function NozzleView({ fieldLabel, sol, field, lo, hi, geom, hoverX, onHover, xTh
     drawFieldStrip(ctx, field, lo, hi, padX, padY, pw, ph, outline);
     ctx.save(); outline(ctx); ctx.clip();
     const g = ctx.createLinearGradient(0, padY, 0, padY + ph);
-    g.addColorStop(0, "rgba(0,0,0,0.25)"); g.addColorStop(0.5, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.25)");
+    g.addColorStop(0, "rgba(8,22,64,0.20)"); g.addColorStop(0.5, "rgba(8,22,64,0)"); g.addColorStop(1, "rgba(8,22,64,0.20)");
     ctx.fillStyle = g; ctx.fillRect(padX, padY, pw, ph);
     ctx.restore();
 
@@ -654,8 +703,7 @@ function NozzleView({ fieldLabel, sol, field, lo, hi, geom, hoverX, onHover, xTh
     }
     if (hoverX != null) {
       const hx = Math.round(padX + (hoverX / L) * pw) + 0.5, hh = halfAt(hoverX);
-      ctx.strokeStyle = THEME.cursor; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(hx, cy - hh - 6); ctx.lineTo(hx, cy + hh + 6); ctx.stroke();
+      casedLine(ctx, THEME.key, 1.5, hx, cy - hh - 6, cy + hh + 6);
     }
     ctx.font = THEME.font; ctx.fillStyle = THEME.tick; ctx.textBaseline = "top";
     const yLab = padY + ph + 6;
@@ -666,8 +714,11 @@ function NozzleView({ fieldLabel, sol, field, lo, hi, geom, hoverX, onHover, xTh
     }
     if (xShock != null) {
       const sx = Math.round(padX + (xShock / L) * pw) + 0.5, hh = halfAt(xShock);
-      ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(sx, cy - hh); ctx.lineTo(sx, cy + hh); ctx.stroke(); ctx.setLineDash([]);
+      for (const [c, d] of [["#ffffff", []], ["#0b1f4d", [3, 3]]]) {
+        ctx.strokeStyle = c; ctx.setLineDash(d); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(sx, cy - hh); ctx.lineTo(sx, cy + hh); ctx.stroke();
+      }
+      ctx.setLineDash([]);
     }
   }, [sol, field, lo, hi, geom, hoverX, xThroat, xShock]);
 
@@ -940,8 +991,74 @@ function NozzleApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase, o
 
   return (
     <div className="app">
-      <TopBar active="nozzle" scheme={flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} onAsk={onAsk} />
+      <TopBar active="nozzle" onHelp={onHelp} onAsk={onAsk} />
       <div className="workspace">
+        <main className="main" id="main" tabIndex={-1}>
+          <PageHead title="Nozzle" name={preset} scheme={flux + " · MUSCL–minmod · SSP-RK2"} />
+          <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
+                     onSolve={() => run("solve")} onPlay={() => run("play")}
+                     info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
+          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
+          {err && <div className="alert">{err}</div>}
+          {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov or a lower CFL.</div>}
+
+          <section className="stage">
+            <div className="stage-head">
+              <span className="stage-title">{nozzType === "CD" ? "Converging–diverging nozzle" : nozzType === "table" ? "Tabulated duct" : nozzType + " nozzle"}</span>
+              <span className="muted">{modeLabel}</span>
+              {sol && <span className="muted" style={{ marginLeft: "auto" }}>
+                exit M {sig(sol.M[last], 3)} · ṁ {sig(sol.mdot[last], 4)}{si ? " kg/s" : ""}
+                {exact ? " · exact: " + REGIME_TEXT[exact.regime] + (exact.xShock != null ? " at x = " + sig(exact.xShock, 4) : "") : ""}</span>}
+            </div>
+            <div className="stage-body">
+              <NozzleView fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} geom={meta} hoverX={hoverX} onHover={setHoverX}
+                          xThroat={exact ? exact.xThroat : null} xShock={exact && showIso ? exact.xShock : null} />
+            </div>
+            <div className="stage-foot">
+              <Colorbar lo={lo} hi={hi} label={modeLabel} />
+              <Probe items={probe} where={where} />
+            </div>
+          </section>
+
+          {sol && (
+            <div className="summary">
+              <SummaryCard tone="key" title="Exit Mach number" big={sol.M[last].toFixed(3)}
+                           sub={exact ? "Exact steady flow: " + REGIME_TEXT[exact.regime] : null} progress={frame.t / SP.tEnd} />
+              <SummaryCard tone="deep" title="Mass flow at the exit" big={sig(sol.mdot[last], 4)} unit={si ? "kg/s" : ""}
+                           sub={exact ? "exact steady value " + sig(exact.mdot[0], 4) : null}
+                           rows={[["normal shock, exact", exact && exact.xShock != null ? "x = " + sig(exact.xShock, 4) + (si ? " m" : "") : "none"],
+                                  ["p₀ kept at the exit", (100 * sol.ptr[last]).toFixed(1) + "%"]]} />
+              <FieldColumns where="nozzle" field={field} exactField={exact && showIso ? exact[{ Mach: "M", pressure: "p", temp: "T", density: "rho" }[viewMode]] : null}
+                            label={modeLabel} L={meta.L} scale={si && viewMode === "pressure" ? KPA : 1}
+                            unit={si ? { pressure: "kPa", temp: "K", density: "kg/m³" }[viewMode] : ""} />
+            </div>
+          )}
+
+          {sol && (
+            <div className="plots">
+              {plot("Mach number M", "M", true)}
+              {plot("pressure ratio p/p₀", "pr", true, measured ? { points: measured.pts, pointsLabel: "measured" } : null)}
+              {plot(si ? "temperature T [K]" : "temperature T", "T", true)}
+              {plot(si ? "density ρ [kg/m³]" : "density ρ", "rho", true)}
+              {plot("total-pressure ratio p₀/p₀,in", "ptr", true)}
+              {plot(si ? "mass flow ṁ = ρuA [kg/s]" : "mass flow ṁ = ρuA", "mdot", true)}
+              {visc && (
+                <PlotCard key="ds" title="displacement thickness δ* [mm] (per wall)" x={sol.x} y={visc.dsMM}
+                          hoverX={hoverX} onHover={setHoverX} resetKey={resetKey} />
+              )}
+              {visc && (
+                <PlotCard key="H" title={"shape factor H" + (vres.separated ? " · separates" : "")} x={sol.x} y={visc.H}
+                          hoverX={hoverX} onHover={setHoverX} resetKey={resetKey} />
+              )}
+              {res.t.length > 1 && (
+                <PlotCard wide title="convergence · mean |Δρ| / Δt (log scale)" x={res.t} y={res.r} logY
+                          hoverX={frame ? frame.t : null} resetKey={resetKey} />
+              )}
+            </div>
+          )}
+          {sol && <footer className="note">∂U/∂t + ∂F/∂x = H · H = −(A′/A)[ρu, ρu², u(E+p)] · reservoir inlet (p₀, T₀), back-pressure exit<SiteLinks /></footer>}
+        </main>
+
         <aside className="rail">
           <p className="rail-intro">
             A duct fed by a reservoir (p₀, T₀) and exhausting to back pressure p_b. Lower p_b to choke the
@@ -1038,7 +1155,7 @@ function NozzleApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase, o
                        + (vres.xShock != null ? " · shock at x = " + sig(vres.xShock, 4) + " m (inviscid " + sig(vres.xShockInviscid, 4) + ")" : "")
                        + " · ṁ " + sig(vres.solution.mdot[0], 4) + " kg/s."}
                   </div>
-                  <div className="note">Teal dashed curves: exact quasi-1D on A − δ*. θ₀ is the momentum thickness entering the duct. It is usually unknown, so vary it.</div>
+                  <div className="note">Light-blue long-dashed curves: exact quasi-1D on A − δ*. θ₀ is the momentum thickness entering the duct. It is usually unknown, so vary it.</div>
                 </React.Fragment>
               )}
             </Section>
@@ -1053,57 +1170,6 @@ function NozzleApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase, o
           </Section>
           <CaseSection onReport={() => EulerReport.printReport(aiContext.current && aiContext.current())} onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="nozzle" />
         </aside>
-
-        <main className="main" id="main" tabIndex={-1}>
-          <Transport player={player} stale={stale} tUnit={si ? { scale: MS, label: "ms" } : null}
-                     onSolve={() => run("solve")} onPlay={() => run("play")}
-                     info={frame ? frame.step + " steps · " + Math.round(player.computeMs) + " ms" : null} />
-          {stale && <div className="note">Parameters changed. Press <b>Solve</b> (Enter) to recompute.</div>}
-          {err && <div className="alert">{err}</div>}
-          {player && player.error && <div className="alert">{player.error} Try HLLC / HLL / Rusanov or a lower CFL.</div>}
-
-          <section className="stage">
-            <div className="stage-head">
-              <span className="stage-title">{nozzType === "CD" ? "Converging–diverging nozzle" : nozzType === "table" ? "Tabulated duct" : nozzType + " nozzle"}</span>
-              <span className="muted">{modeLabel}</span>
-              {sol && <span className="muted" style={{ marginLeft: "auto" }}>
-                exit M {sig(sol.M[last], 3)} · ṁ {sig(sol.mdot[last], 4)}{si ? " kg/s" : ""}
-                {exact ? " · exact: " + REGIME_TEXT[exact.regime] + (exact.xShock != null ? " at x = " + sig(exact.xShock, 4) : "") : ""}</span>}
-            </div>
-            <div className="stage-body">
-              <NozzleView fieldLabel={modeLabel} sol={sol} field={field} lo={lo} hi={hi} geom={meta} hoverX={hoverX} onHover={setHoverX}
-                          xThroat={exact ? exact.xThroat : null} xShock={exact && showIso ? exact.xShock : null} />
-            </div>
-            <div className="stage-foot">
-              <Colorbar lo={lo} hi={hi} label={modeLabel} />
-              <Probe items={probe} where={where} />
-            </div>
-          </section>
-
-          {sol && (
-            <div className="plots">
-              {plot("Mach number M", "M", true)}
-              {plot("pressure ratio p/p₀", "pr", true, measured ? { points: measured.pts, pointsLabel: "measured" } : null)}
-              {plot(si ? "temperature T [K]" : "temperature T", "T", true)}
-              {plot(si ? "density ρ [kg/m³]" : "density ρ", "rho", true)}
-              {plot("total-pressure ratio p₀/p₀,in", "ptr", true)}
-              {plot(si ? "mass flow ṁ = ρuA [kg/s]" : "mass flow ṁ = ρuA", "mdot", true)}
-              {visc && (
-                <PlotCard key="ds" title="displacement thickness δ* [mm] (per wall)" x={sol.x} y={visc.dsMM}
-                          hoverX={hoverX} onHover={setHoverX} resetKey={resetKey} />
-              )}
-              {visc && (
-                <PlotCard key="H" title={"shape factor H" + (vres.separated ? " · separates" : "")} x={sol.x} y={visc.H}
-                          hoverX={hoverX} onHover={setHoverX} resetKey={resetKey} />
-              )}
-              {res.t.length > 1 && (
-                <PlotCard wide title="convergence · mean |Δρ| / Δt (log scale)" x={res.t} y={res.r} logY
-                          hoverX={frame ? frame.t : null} resetKey={resetKey} />
-              )}
-            </div>
-          )}
-          {sol && <footer className="note">∂U/∂t + ∂F/∂x = H · H = −(A′/A)[ρu, ρu², u(E+p)] · reservoir inlet (p₀, T₀), back-pressure exit<SiteLinks /></footer>}
-        </main>
       </div>
     </div>
   );
@@ -1166,17 +1232,19 @@ function XTDiagram({ player, meta, analysis, fieldKey, range, L4, L1, runId, cur
     if (analysis) {
       ctx.save(); ctx.beginPath(); ctx.rect(XT_PAD.l, XT_PAD.t, pw, ph); ctx.clip();
       for (const ln of analysis.lines) {
-        ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = ln.kind === "shock" ? 1.5 : 1.1;
-        ctx.setLineDash(ln.kind === "contact" ? [6, 4] : ln.kind === "fan" ? [1.5, 3] : []);
+        const w = ln.kind === "shock" ? 1.5 : 1.1;
         ctx.beginPath();
         ln.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Tt(p.t)) : ctx.moveTo(X(p.x), Tt(p.t))));
-        ctx.stroke();
+        ctx.setLineDash(ln.kind === "contact" ? [6, 4] : ln.kind === "fan" ? [1.5, 3] : []);
+        ctx.strokeStyle = "rgba(8,22,64,0.75)"; ctx.lineWidth = w + 1.6; ctx.stroke();      // navy edge, so white shows on pale blue
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = w; ctx.stroke();
       }
       ctx.setLineDash([]);
       // test window at the end wall
       if (analysis.times.testTime > 0) {
         const ty0 = Tt(analysis.times.shockAtWall), ty1 = Tt(analysis.times.testEnd);
-        ctx.fillStyle = "rgba(215,163,60,0.9)"; ctx.fillRect(X(L1) - 4, ty1, 4, ty0 - ty1);
+        ctx.fillStyle = "#0b1f4d"; ctx.fillRect(X(L1) - 9, ty1 - 1.5, 9, ty0 - ty1 + 3);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(X(L1) - 7.5, ty1, 6, ty0 - ty1);
       }
       ctx.restore();
     }
@@ -1235,6 +1303,7 @@ function facFromCase(c) {
            L4: c.L4, L1: c.L1, N: n.N || 600, cfl: n.cfl || 0.4, flux: n.flux || "HLLC" };
 }
 
+const STATE_LABELS = ["1 driven", "2 shocked", "3 expanded", "4 driver", "5 test gas"];
 function FacilityApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase, onSaveCloud, onOpenCloud, onAsk, aiContext }) {
   const firstPreset = Object.keys(FACILITY_PRESETS)[0];
   const init = useMemo(() => initialCase ? facFromCase(initialCase)
@@ -1365,6 +1434,7 @@ function FacilityApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase,
     tableToCSV(H.t.map((t, k) => ({ t_ms: t, p_Pa: H.p[k], T_K: H.T[k] }))), "text/csv");
 
   const la = live.a;
+  const stateT = useMemo(() => (la ? [1, 2, 3, 4, 5].map(k => la.states[k].T) : []), [la]);
   const resetKey = solved.current.run;
   const tubePlot = (title, key, scale) => (
     <PlotCard key={key} title={title} x={sol.xs} y={sol[key]} yScale={scale} hoverX={hoverX} onHover={setHoverX} resetKey={resetKey} />
@@ -1372,76 +1442,25 @@ function FacilityApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase,
 
   return (
     <div className="app">
-      <TopBar active="facility" scheme={"two-gas " + flux + " · MUSCL–minmod · SSP-RK2"} onHelp={onHelp} onAsk={onAsk} />
+      <TopBar active="facility" onHelp={onHelp} onAsk={onAsk} />
       <div className="workspace">
-        <aside className="rail">
-          <p className="rail-intro">
-            Design a reflected-shock tube: pick driver and driven gases and fill pressures, then read the
-            incident and reflected shock conditions and the test time. The two-gas simulation draws the full x–t diagram.
-          </p>
-          <Section title="Preset">
-            <div className="presets">
-              {Object.keys(FACILITY_PRESETS).map(name => (
-                <button key={name} className={"preset" + (preset === name ? " on" : "")} onClick={() => loadPreset(name)}>{name}</button>
-              ))}
-            </div>
-          </Section>
-          <Section title="Driver (4)">
-            <SelectField label="Gas" value={driver} onChange={setDriver} options={REAL_GAS_OPTIONS} />
-            <div className="grid-3">
-              <NumField label="p₄ [kPa]" value={+(p4 * KPA).toPrecision(8)} onChange={v => setP4(v / KPA)} step={10} />
-              <NumField label="T₄ [K]" value={T4} onChange={setT4} step={10} />
-              <NumField label="L₄ [m]" value={L4} onChange={setL4} step={0.5} />
-            </div>
-          </Section>
-          <Section title="Driven / test gas (1)">
-            <SelectField label="Gas" value={driven} onChange={setDriven} options={REAL_GAS_OPTIONS} />
-            <div className="grid-3">
-              <NumField label="p₁ [kPa]" value={+(p1 * KPA).toPrecision(8)} onChange={v => setP1(v / KPA)} step={1} />
-              <NumField label="T₁ [K]" value={T1} onChange={setT1} step={10} />
-              <NumField label="L₁ [m]" value={L1} onChange={setL1} step={0.5} />
-            </div>
-          </Section>
-          <Section title="Design">
-            <SelectField label="Thermodynamic model" value={thermo} onChange={setThermo} options={THERMO_OPTIONS} />
-            <div className="grid-2">
-              <NumField label="target Ms" value={MsTarget} onChange={setMsTarget} step={0.1} />
-              <button className="btn" onClick={designP4} style={{ alignSelf: "end" }}>Set p₄ for Ms</button>
-            </div>
-          </Section>
-          <Section title="Simulation">
-            <div className="grid-3">
-              <SelectField label="Flux" value={flux} onChange={setFlux} options={FLUX_OPTIONS} />
-              <NumField label="N cells" value={N} onChange={v => setN(Math.round(v))} step={100} />
-              <NumField label="CFL" value={cfl} onChange={setCfl} step={0.05} />
-            </div>
-            <Segmented label="x–t field" value={xtField} onChange={setXtField}
-                       options={[{ value: "logp", label: "log p" }, { value: "T", label: "T" },
-                                 { value: "logrho", label: "log ρ" }, { value: "Y", label: "driver" }]} />
-            <div className="note">Expect a few-percent pressure blip when waves cross the smeared driver/driven
-              interface: a known artefact of conservative two-gas schemes (Abgrall 1996), not physics.</div>
-          </Section>
-          <CaseSection onReport={() => EulerReport.printReport(aiContext.current && aiContext.current())} onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="facility" />
-          <button className="btn" onClick={exportHistory} disabled={!H.t.length} style={{ width: "100%" }}>Export end-wall history CSV</button>
-        </aside>
-
         <main className="main" id="main" tabIndex={-1}>
+          <PageHead title="Shock-tube facility" name={preset} scheme={"two-gas " + flux + " · MUSCL–minmod · SSP-RK2"} />
+          {!live.error && (
+            <div className="summary">
+              <SummaryCard tone="key" title="Incident shock Mach number Ms" big={sig(la.Ms, 4)} sub={"shock speed " + sig(la.W, 4) + " m/s, reaches the end wall at " + sig(la.times.shockAtWall * MS, 4) + " ms"}
+                           rows={[["reflected shock Mr", sig(la.reflected.Mr, 4)], ["p₅", sig(la.states[5].p / 1e5, 4) + " bar"], ["T₅", sig(la.states[5].T, 4) + " K"]]} />
+              <SummaryCard tone="deep" title="Test time" big={la.times.testTime > 0 ? sig(la.times.testTime * MS, 4) : "none"} unit={la.times.testTime > 0 ? "ms" : ""}
+                           sub={"limited by the " + la.times.limitedBy}
+                           rows={[["interface", la.interaction.tailoring], ["p*/p₅", sig(la.interaction.pStarOverP5, 4)]]} />
+              <ColumnChart title="Temperature in each state" note="ideal theory, K" values={stateT} labels={STATE_LABELS} unit="K" />
+            </div>
+          )}
           {live.error ? <div className="alert">{live.error}</div> : (
             <section className="stage">
               <div className="stage-head">
                 <span className="stage-title">Ideal shock-tube theory</span>
                 <span className="muted">{thermo === "thermally-perfect" ? "thermally perfect" : "calorically perfect"} · updates as you type</span>
-              </div>
-              <div className="metrics">
-                <div><span>Ms</span><b>{sig(la.Ms, 4)}</b></div>
-                <div><span>shock speed W</span><b>{sig(la.W, 4)} m/s</b></div>
-                <div><span>Mr (reflected)</span><b>{sig(la.reflected.Mr, 4)}</b></div>
-                <div><span>p₅ / T₅</span><b>{sig(la.states[5].p / 1e5, 4)} bar · {sig(la.states[5].T, 4)} K</b></div>
-                <div><span>test time</span><b>{la.times.testTime > 0 ? sig(la.times.testTime * MS, 4) + " ms" : "none"}</b></div>
-                <div><span>limited by</span><b>{la.times.limitedBy}</b></div>
-                <div><span>interface</span><b className={la.interaction.tailoring === "tailored" ? "ok" : ""}>{la.interaction.tailoring}</b>
-                  <small>p*/p₅ = {sig(la.interaction.pStarOverP5, 4)}</small></div>
-                <div><span>shock at end wall</span><b>{sig(la.times.shockAtWall * MS, 4)} ms</b></div>
               </div>
               <div className="table-wrap">
                 <table className="states-table">
@@ -1501,6 +1520,57 @@ function FacilityApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase,
           )}
           {sol && <footer className="note"><SiteLinks /></footer>}
         </main>
+
+        <aside className="rail">
+          <p className="rail-intro">
+            Design a reflected-shock tube: pick driver and driven gases and fill pressures, then read the
+            incident and reflected shock conditions and the test time. The two-gas simulation draws the full x–t diagram.
+          </p>
+          <Section title="Preset">
+            <div className="presets">
+              {Object.keys(FACILITY_PRESETS).map(name => (
+                <button key={name} className={"preset" + (preset === name ? " on" : "")} onClick={() => loadPreset(name)}>{name}</button>
+              ))}
+            </div>
+          </Section>
+          <Section title="Driver (4)">
+            <SelectField label="Gas" value={driver} onChange={setDriver} options={REAL_GAS_OPTIONS} />
+            <div className="grid-3">
+              <NumField label="p₄ [kPa]" value={+(p4 * KPA).toPrecision(8)} onChange={v => setP4(v / KPA)} step={10} />
+              <NumField label="T₄ [K]" value={T4} onChange={setT4} step={10} />
+              <NumField label="L₄ [m]" value={L4} onChange={setL4} step={0.5} />
+            </div>
+          </Section>
+          <Section title="Driven / test gas (1)">
+            <SelectField label="Gas" value={driven} onChange={setDriven} options={REAL_GAS_OPTIONS} />
+            <div className="grid-3">
+              <NumField label="p₁ [kPa]" value={+(p1 * KPA).toPrecision(8)} onChange={v => setP1(v / KPA)} step={1} />
+              <NumField label="T₁ [K]" value={T1} onChange={setT1} step={10} />
+              <NumField label="L₁ [m]" value={L1} onChange={setL1} step={0.5} />
+            </div>
+          </Section>
+          <Section title="Design">
+            <SelectField label="Thermodynamic model" value={thermo} onChange={setThermo} options={THERMO_OPTIONS} />
+            <div className="grid-2">
+              <NumField label="target Ms" value={MsTarget} onChange={setMsTarget} step={0.1} />
+              <button className="btn" onClick={designP4} style={{ alignSelf: "end" }}>Set p₄ for Ms</button>
+            </div>
+          </Section>
+          <Section title="Simulation">
+            <div className="grid-3">
+              <SelectField label="Flux" value={flux} onChange={setFlux} options={FLUX_OPTIONS} />
+              <NumField label="N cells" value={N} onChange={v => setN(Math.round(v))} step={100} />
+              <NumField label="CFL" value={cfl} onChange={setCfl} step={0.05} />
+            </div>
+            <Segmented label="x–t field" value={xtField} onChange={setXtField}
+                       options={[{ value: "logp", label: "log p" }, { value: "T", label: "T" },
+                                 { value: "logrho", label: "log ρ" }, { value: "Y", label: "driver" }]} />
+            <div className="note">Expect a few-percent pressure blip when waves cross the smeared driver/driven
+              interface: a known artefact of conservative two-gas schemes (Abgrall 1996), not physics.</div>
+          </Section>
+          <CaseSection onReport={() => EulerReport.printReport(aiContext.current && aiContext.current())} onSave={saveCase} onLoad={onLoadCase} onExport={exportCSV} onSaveCloud={saveCloud} onOpenCloud={onOpenCloud} kind="facility" />
+          <button className="btn" onClick={exportHistory} disabled={!H.t.length} style={{ width: "100%" }}>Export end-wall history CSV</button>
+        </aside>
       </div>
     </div>
   );
@@ -1509,15 +1579,15 @@ function FacilityApp({ onHelp, initialCase, presetReq, onPresetDone, onLoadCase,
 // ============================================================
 // Verification workspace: order of accuracy and grid convergence index
 // ============================================================
-// Categorical slots 1–3 of the validated dark palette (dataviz reference).
-const NORM_COLORS = { L1: "#3987e5", L2: "#d95926", Linf: "#199e70" };
+// Three blues, told apart by lightness and by the label at the end of each line.
+const normColor = k => ({ L1: THEME.series, L2: THEME.ink, Linf: THEME.ref2 })[k];
 const NORM_LABELS = { L1: "L1", L2: "L2", Linf: "L∞" };
 const LOG_PAD = { l: 56, r: 64, t: 12, b: 34 };
 
 // log–log error vs h with reference slopes 1 and 2, direct-labelled series.
 function OrderPlot({ result }) {
   const ref = useCanvas((ctx, W, H) => {
-    ctx.fillStyle = THEME.plotBg; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
     if (!result || result.rows.length < 1) return;
     const rows = result.rows, keys = ["L1", "L2", "Linf"];
     const pw = W - LOG_PAD.l - LOG_PAD.r, ph = H - LOG_PAD.t - LOG_PAD.b;
@@ -1547,19 +1617,19 @@ function OrderPlot({ result }) {
     }
     // series
     for (const k of keys) {
-      ctx.strokeStyle = NORM_COLORS[k]; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = normColor(k); ctx.lineWidth = 2; ctx.beginPath();
       rows.forEach((r, i) => (i ? ctx.lineTo(X(lh[i]), Y(Math.log10(r[k]))) : ctx.moveTo(X(lh[i]), Y(Math.log10(r[k])))));
       ctx.stroke();
       rows.forEach((r, i) => {
         ctx.beginPath(); ctx.arc(X(lh[i]), Y(Math.log10(r[k])), 4, 0, Math.PI * 2);
-        ctx.fillStyle = NORM_COLORS[k]; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = THEME.plotBg; ctx.stroke();
+        ctx.fillStyle = normColor(k); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = THEME.plotBg; ctx.stroke();
       });
     }
     ctx.restore();
-    // direct labels at the finest point (≤ 4 series)
-    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = THEME.ink;
+    // direct labels left of the finest point, clear of the lines and the slope labels
+    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = THEME.ink;
     const last = rows[rows.length - 1];
-    keys.forEach(k => ctx.fillText(NORM_LABELS[k], X(lh[lh.length - 1]) + 10, Y(Math.log10(last[k]))));
+    keys.forEach(k => ctx.fillText(NORM_LABELS[k], X(lh[lh.length - 1]) - 10, Y(Math.log10(last[k]))));
   }, [result]);
   return <canvas ref={ref} className="plot-canvas" style={{ height: 300 }} role="img" aria-label="Error against grid spacing on log axes, with slopes 1 and 2 for reference. The table lists the values." />;
 }
@@ -1568,7 +1638,7 @@ function OrderPlot({ result }) {
 // finest grid, and the exact answer (when known) as a dashed line.
 function GCIPlot({ result }) {
   const ref = useCanvas((ctx, W, H) => {
-    ctx.fillStyle = THEME.plotBg; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
     if (!result) return;
     const rows = result.rows, g = result.gci;
     const pw = W - LOG_PAD.l - LOG_PAD.r, ph = H - LOG_PAD.t - LOG_PAD.b;
@@ -1652,40 +1722,10 @@ function VerifyApp({ onHelp }) {
 
   return (
     <div className="app">
-      <TopBar active="verify" scheme="code & solution verification" onHelp={onHelp} />
+      <TopBar active="verify" onHelp={onHelp} />
       <div className="workspace">
-        <aside className="rail">
-          <p className="rail-intro">
-            Matching Sod shows the code is coded right; it doesn't say how big the discretisation error is in your answer.
-            Order-of-accuracy studies check the scheme against exact solutions; the grid convergence index puts an error bar on a result.
-          </p>
-          <Section title="Study">
-            <SelectField label="Study" value={study} onChange={pick}
-                         options={Object.keys(VERIFY_STUDIES).map(k => ({ value: k, label: (VERIFY_STUDIES[k].kind === "order" ? "Order · " : "GCI · ") + VERIFY_STUDIES[k].label }))} />
-            <label className="field"><span className="field-label">Grids (cells)</span>
-              <input type="text" value={grids} onChange={e => setGrids(e.target.value)}
-                     style={{ fontFamily: "var(--font-mono)", fontSize: 12, padding: "6px 8px", background: "var(--field)", color: "var(--ink)", border: "1px solid var(--faint)", borderRadius: "var(--r-sm)" }} />
-            </label>
-            {kind === "order" && <SelectField label="Riemann flux" value={flux} onChange={setFlux} options={FLUX_OPTIONS} />}
-            <div className="grid-2">
-              <button className="btn btn-primary" onClick={runStudy} disabled={!!progress} aria-busy={!!progress}>Run study</button>
-              <button className="btn" onClick={cancel} disabled={!progress}>Cancel</button>
-            </div>
-            <button className="btn" onClick={exportCSV} disabled={!result}>Export results CSV</button>
-          </Section>
-          <Section title="Method">
-            <div className="note">
-              <b>Order of accuracy</b>: error norms against an exact solution on a grid sequence; the observed order is the
-              least-squares slope of log error vs log h. Smooth problems reveal the design order (2 for MUSCL + SSP-RK2;
-              minmod clips extrema so L∞ stays lower). Discontinuous problems cap L1 near 1 for every scheme.<br /><br />
-              <b>GCI</b> (Celik et al., J. Fluids Eng. 130, 2008): three grids give the apparent order p and a Richardson
-              extrapolation f_ext; GCI_fine = 1.25 |(f₁ − f₂)/f₁| / (rᵖ − 1). The asymptotic ratio ≈ 1 confirms the grids
-              are fine enough for the estimate to be trusted.
-            </div>
-          </Section>
-        </aside>
-
         <main className="main" id="main" tabIndex={-1}>
+          <PageHead title="Verification" scheme="code & solution verification" />
           {err && <div className="alert">{err}</div>}
           {progress && (
             <div className="transport">
@@ -1708,6 +1748,7 @@ function VerifyApp({ onHelp }) {
                   ))}
                 </div>
                 <div className="stage-body"><OrderPlot result={result} /></div>
+                <ColumnChart title="L1 error on each grid" note="cells, coarse to fine" values={result.rows.map(r => r.L1)} labels={result.rows.map(r => String(r.N))} />
                 <div className="stage-foot"><span className="note">Error norms of ρ vs h (log–log). Dashed: slopes 1 and 2.</span></div>
               </section>
               <div className="table-wrap">
@@ -1759,6 +1800,37 @@ function VerifyApp({ onHelp }) {
           </section>
           <footer className="note"><SiteLinks /></footer>
         </main>
+
+        <aside className="rail">
+          <p className="rail-intro">
+            Matching Sod shows the code is coded right; it doesn't say how big the discretisation error is in your answer.
+            Order-of-accuracy studies check the scheme against exact solutions; the grid convergence index puts an error bar on a result.
+          </p>
+          <Section title="Study">
+            <SelectField label="Study" value={study} onChange={pick}
+                         options={Object.keys(VERIFY_STUDIES).map(k => ({ value: k, label: (VERIFY_STUDIES[k].kind === "order" ? "Order · " : "GCI · ") + VERIFY_STUDIES[k].label }))} />
+            <label className="field"><span className="field-label">Grids (cells)</span>
+              <input type="text" value={grids} onChange={e => setGrids(e.target.value)}
+                     style={{ fontFamily: "var(--font-mono)", fontSize: 12, padding: "6px 8px", background: "var(--field)", color: "var(--ink)", border: "1px solid var(--faint)", borderRadius: "var(--r-sm)" }} />
+            </label>
+            {kind === "order" && <SelectField label="Riemann flux" value={flux} onChange={setFlux} options={FLUX_OPTIONS} />}
+            <div className="grid-2">
+              <button className="btn btn-primary" onClick={runStudy} disabled={!!progress} aria-busy={!!progress}>Run study</button>
+              <button className="btn" onClick={cancel} disabled={!progress}>Cancel</button>
+            </div>
+            <button className="btn" onClick={exportCSV} disabled={!result}>Export results CSV</button>
+          </Section>
+          <Section title="Method">
+            <div className="note">
+              <b>Order of accuracy</b>: error norms against an exact solution on a grid sequence; the observed order is the
+              least-squares slope of log error vs log h. Smooth problems reveal the design order (2 for MUSCL + SSP-RK2;
+              minmod clips extrema so L∞ stays lower). Discontinuous problems cap L1 near 1 for every scheme.<br /><br />
+              <b>GCI</b> (Celik et al., J. Fluids Eng. 130, 2008): three grids give the apparent order p and a Richardson
+              extrapolation f_ext; GCI_fine = 1.25 |(f₁ − f₂)/f₁| / (rᵖ − 1). The asymptotic ratio ≈ 1 confirms the grids
+              are fine enough for the estimate to be trusted.
+            </div>
+          </Section>
+        </aside>
       </div>
     </div>
   );

@@ -13,13 +13,13 @@
                        freezes), records frames, and plays them back
                        at a steady rate with a scrubbable timeline
      drawPlot          canvas line plot (numerical + dashed reference)
-     colormap, CMAP    warm cream → gold → rust → near-black LUT
+     colormap, CMAP    white → blue → navy LUT
      fmt, niceTicks    number formatting / axis ticks
      useCanvas         HiDPI canvas + ResizeObserver redraw hook
      useSmoothRange    axis range that grows at once, shrinks gently
      components        NumField, SelectField, Section, Segmented,
-                       PlotCard, Transport, TopBar, HelpDrawer,
-                       Colorbar, Probe
+                       PlotCard, Transport, TopBar (the sidebar), PageHead,
+                       SummaryCard, ColumnChart, HelpDrawer, Colorbar, Probe
    ============================================================ */
 (function () {
   "use strict";
@@ -29,49 +29,35 @@
   // ---------- Theme ----------
   // Canvases can't use CSS variables, so THEME holds the current values of
   // the lab.css tokens: readTheme() refreshes it, and a theme switch fires
-  // THEME_EVENT so every useCanvas redraws. Defaults are the dark theme.
+  // THEME_EVENT so every useCanvas redraws. Defaults are the blue-and-white theme.
   const THEME = {
-    plotBg: "#121417", stage: "#0b0d0f", grid: "#23282e", axis: "#5d656f", tick: "#969ea8", ink: "#e6e8eb",
-    series: "#6ea3e0", data: "#e58a52", ref: "#98a0ab", ref2: "#5fb3a3", cursor: "#d7a33c", accent: "#8ab4e8",
-    wall: "#c8ccd2",
+    plotBg: "#ffffff", stage: "#f3f7fe", grid: "#e3ebf8", axis: "#8ba0c8", tick: "#4c5e86", ink: "#0b1f4d",
+    series: "#1f5bea", data: "#0b1f4d", ref: "#5b6d94", ref2: "#0b84c6", cursor: "#075a9c", accent: "#1a52dc",
+    wall: "#33497a", key: "#1f5bea", bar: "#b4cbf6", deep: "#0b1f4d", deepInk: "#ffffff",
     font: "10px ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace"
   };
   const THEME_TOKENS = {
     plotBg: "--plot", stage: "--stage", grid: "--grid", axis: "--axis", tick: "--tick", ink: "--ink",
     series: "--series", data: "--data", ref: "--ref", ref2: "--ref2", cursor: "--accent-2", accent: "--accent",
-    wall: "--wall"
+    wall: "--wall", key: "--key", bar: "--bar", deep: "--deep", deepInk: "--deep-ink"
   };
   const THEME_EVENT = "eulerlab-theme";
   const THEME_KEY = "eulerlab-theme";
   function readTheme() {
     const cs = getComputedStyle(document.documentElement);
     for (const k in THEME_TOKENS) { const v = cs.getPropertyValue(THEME_TOKENS[k]).trim(); if (v) THEME[k] = v; }
-    const meta = document.querySelector('meta[name="theme-color"]');   // phone browser bar matches the top bar
-    if (meta) meta.setAttribute("content", cs.getPropertyValue("--surface").trim());
+    const meta = document.querySelector('meta[name="theme-color"]');   // phone browser bar matches the page
+    if (meta) meta.setAttribute("content", cs.getPropertyValue("--bg").trim());
   }
-  function currentTheme() {
-    const t = document.documentElement.dataset.theme;
-    if (t === "light" || t === "dark") return t;
-    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  // pref: "light" | "dark" | "system" (follow the operating system; nothing stored)
-  function setTheme(pref) {
-    const root = document.documentElement;
-    if (pref === "light" || pref === "dark") root.dataset.theme = pref; else delete root.dataset.theme;
-    try {
-      if (pref === "light" || pref === "dark") localStorage.setItem(THEME_KEY, pref); else localStorage.removeItem(THEME_KEY);
-    } catch (e) { /* private mode: the choice just isn't remembered */ }
+  // "light" (blue and white, the default) or "dark" (navy, when chosen in Settings).
+  function currentTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* private mode: the choice just isn't remembered */ }
     readTheme();
     window.dispatchEvent(new Event(THEME_EVENT));
   }
-  function themePreference() {
-    const t = document.documentElement.dataset.theme;
-    return t === "light" || t === "dark" ? t : "system";
-  }
   readTheme();
-  if (window.matchMedia) {
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readTheme(); window.dispatchEvent(new Event(THEME_EVENT)); });
-  }
   // Re-render on theme switches (components that draw with THEME).
   function useThemeVersion() {
     const [v, setV] = useState(0);
@@ -107,8 +93,8 @@
     return out;
   }
 
-  // ---------- Warm perceptual colormap as a 256-entry LUT ----------
-  const STOPS = [[247, 242, 227], [218, 178, 98], [173, 88, 62], [50, 34, 30]];
+  // ---------- White → blue → navy colormap (lightness falls steadily) as a 256-entry LUT ----------
+  const STOPS = [[238, 245, 255], [143, 187, 250], [31, 91, 234], [8, 22, 64]];
   const CMAP = new Uint8ClampedArray(256 * 3);
   for (let k = 0; k < 256; k++) {
     const seg = (k / 255) * 3, i = Math.min(2, Math.floor(seg)), f = seg - i;
@@ -381,7 +367,7 @@
   function drawPlot(ctx, W, H, o) {
     const pad = { l: 46, r: 10, t: 8, b: 22 };
     const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
-    ctx.fillStyle = THEME.plotBg; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);                          // the card shows through
     if (!o.x || o.x.length < 2 || pw <= 0 || ph <= 0) return null;
 
     const tr = o.logY ? (v => Math.log10(Math.max(v, 1e-300))) : (v => v);
@@ -642,6 +628,86 @@
                     onPointerLeave: e => onHover && e.pointerType !== "touch" && onHover(null) }));
   }
 
+  // ---------- Summary cards ----------
+  // tone: "key" (filled blue) or "deep" (navy); rows: [[label, value]]; progress 0…1 draws the run as blocks.
+  const PROGRESS_BLOCKS = 10;
+  function SummaryCard({ tone, title, big, unit, sub, rows, progress }) {
+    return h("section", { className: "sum " + tone },
+      h("h2", null, title),
+      h("p", { className: "big" }, big, unit ? h("small", null, " " + unit) : null),
+      sub ? h("div", { className: "sub" }, sub) : null,
+      rows ? h("dl", null, rows.map(([k, v]) => h("div", { key: k }, h("dt", null, k), h("dd", null, v)))) : null,
+      progress != null ? h("div", { className: "blocks", "aria-hidden": true },
+        Array.from({ length: PROGRESS_BLOCKS }, (_, i) => h("i", { key: i, className: i < Math.round(progress * PROGRESS_BLOCKS) ? "on" : "" }))) : null);
+  }
+
+  // Mean of a field over n equal stretches of the domain.
+  function binMeans(field, n) {
+    if (!field) return null;
+    const N = field.length, out = [];
+    for (let k = 0; k < n; k++) {
+      const a = Math.floor(k * N / n), b = Math.max(a + 1, Math.floor((k + 1) * N / n));
+      let sum = 0;
+      for (let i = a; i < b; i++) sum += field[i];
+      out.push(sum / (b - a));
+    }
+    return out;
+  }
+
+  // Rounded columns from zero, the largest one (or the one under the pointer) filled and labelled.
+  // values, labels: same length; line: optional values drawn as a line over the columns.
+  const short = v => { const a = Math.abs(v); return a !== 0 && (a < 1e-3 || a >= 1e5) ? v.toExponential(2) : String(+v.toPrecision(4)); };
+  function ColumnChart({ title, note, values, labels, line, unit, axis }) {
+    const [over, setOver] = useState(null);
+    const geo = useRef(null);
+    const ref = useCanvas((ctx, W, H) => {
+      ctx.clearRect(0, 0, W, H);
+      const all = values.concat(line || []).filter(Number.isFinite);
+      if (!all.length) return;
+      const top = 34, bottom = 20, ph = H - top - bottom, n = values.length, slot = W / n, w = Math.min(38, slot * 0.66), r = Math.min(13, w / 2);
+      const hi = Math.max(0, ...all), lo = Math.min(0, ...all), span = hi - lo || 1;
+      const X = i => (i + 0.5) * slot, Y = v => top + (hi - v) / span * ph;
+      geo.current = { slot, n };
+      let peak = 0;
+      values.forEach((v, i) => { if (v > values[peak]) peak = i; });
+      const at = over != null && over < n ? over : peak;
+      ctx.strokeStyle = THEME.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, Math.round(Y(0)) + 0.5); ctx.lineTo(W, Math.round(Y(0)) + 0.5); ctx.stroke();
+      values.forEach((v, i) => {
+        if (!Number.isFinite(v)) return;
+        const y0 = Math.min(Y(0), Y(v)), hh = Math.max(2, Math.abs(Y(v) - Y(0)));
+        ctx.fillStyle = i === at ? THEME.key : THEME.bar;
+        ctx.beginPath(); ctx.roundRect(X(i) - w / 2, y0, w, hh, Math.min(r, hh / 2)); ctx.fill();
+      });
+      if (line) {
+        ctx.strokeStyle = THEME.ref; ctx.lineWidth = 1.5; ctx.lineJoin = "round"; ctx.setLineDash([4, 3]); ctx.beginPath();
+        line.forEach((v, i) => ctx.lineTo(X(i), Y(v)));
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.font = THEME.font; ctx.fillStyle = THEME.tick; ctx.textBaseline = "bottom";
+      labels.forEach((t, i) => {
+        if (!t) return;
+        ctx.textAlign = n > 8 && i === 0 ? "left" : n > 8 && i === n - 1 ? "right" : "center";
+        ctx.fillText(t, ctx.textAlign === "left" ? 2 : ctx.textAlign === "right" ? W - 2 : X(i), H - 2);
+      });
+      // callout above the filled column
+      const text = (Number.isFinite(values[at]) ? short(values[at]) : "–") + (unit ? " " + unit : "");
+      ctx.font = "600 12px " + getComputedStyle(ctx.canvas).fontFamily;
+      const tw = ctx.measureText(text).width + 18, tx = Math.max(0, Math.min(W - tw, X(at) - tw / 2));
+      const ty = Math.max(0, Math.min(Y(values[at]), line ? Y(line[at]) : Infinity, Y(0)) - 30);
+      ctx.fillStyle = THEME.deep; ctx.beginPath(); ctx.roundRect(tx, ty, tw, 24, 9); ctx.fill();
+      ctx.fillStyle = THEME.deepInk; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, tx + tw / 2, ty + 12.5);
+    }, [values, labels, line, unit, over]);
+    const move = e => {
+      const g = geo.current; if (!g) return;
+      setOver(Math.max(0, Math.min(g.n - 1, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / g.slot))));
+    };
+    return h("section", { className: "sum wide" },
+      h("div", { className: "sum-head" }, h("h2", null, title), note ? h("span", { className: "muted" }, note) : null),
+      h("canvas", { ref, className: "columns-canvas", role: "img", onPointerMove: move, onPointerDown: move, onPointerLeave: () => setOver(null),
+                    "aria-label": title + ", column chart" + (axis ? " " + axis : "") + ": " + values.map((v, i) => (labels[i] && values.length <= 8 ? labels[i] + " " : "") + short(v)).join(", ") + (unit ? " " + unit : "") + "." }));
+  }
+
   // ---------- Transport bar: solve / play / scrub / speed ----------
   const SPEEDS = [0.25, 0.5, 1, 2, 4];
   const STATUS_TEXT = {
@@ -687,23 +753,31 @@
       h("span", { className: "chip chip-" + status, role: "status" }, STATUS_TEXT[status] || status));
   }
 
-  // ---------- Top bar with page tabs ----------
+  // ---------- Sidebar: workspaces, other pages, tools (a top bar on phones) ----------
   const LAB_TABS = [
-    { id: "shocktube", label: "Shock tube", href: "lab.html#shocktube" },
-    { id: "nozzle",    label: "Nozzle",     href: "lab.html#nozzle" },
-    { id: "facility",  label: "Facility",   href: "lab.html#facility" },
-    { id: "verify",    label: "Verify",     href: "lab.html#verify" },
-    { id: "2d",        label: "2D field",   href: "index2d.html" }
+    { id: "shocktube", label: "Shock tube", href: "lab.html#shocktube", icon: "M3 8h18v8H3zM11 8v8M15.5 10.5v3" },
+    { id: "nozzle",    label: "Nozzle",     href: "lab.html#nozzle",    icon: "M3 5c5 0 5 4.5 8 4.5S16 6 21 5M3 19c5 0 5-4.5 8-4.5s5 3.5 10 4.5" },
+    { id: "facility",  label: "Facility",   href: "lab.html#facility",  icon: "M4 20h16M9 20 20 9M9 20l6-15M9 20 6 5" },
+    { id: "verify",    label: "Verify",     href: "lab.html#verify",    icon: "M4 4v16h16M8 15l4-4 2.5 2.5L20 7" },
+    { id: "2d",        label: "2D field",   href: "index2d.html",       icon: "M4 4h16v16H4zM4 12h16M12 4v16" }
   ];
-  const THEME_OPTIONS = [{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }];
+  const MORE_LINKS = [
+    { label: "Learn",       href: "learn/index.html",       icon: "M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13" },
+    { label: "Calculators", href: "calculators/index.html", icon: "M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01" },
+    { label: "Validation",  href: "validation.html",        icon: "M5 12.5 10 17.5 19.5 7" }
+  ];
+  const SEARCH_PATH = "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20.5 20.5";
+  const HELP_PATH = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8h.01";
+  const icon = d => h("svg", { viewBox: "0 0 24 24", "aria-hidden": true }, h("path", { d }));
+  const THEME_OPTIONS = [{ value: "light", label: "Blue and white" }, { value: "dark", label: "Navy" }];
   const GEAR_PATH = "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" +
     "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z";
 
-  // Settings drawer: appearance (system / light / dark). Opened from the gear in the top bar.
+  // Settings drawer: appearance. Opened from the gear in the sidebar.
   function SettingsDrawer({ open, onClose }) {
-    const [pref, setPref] = useState(themePreference);
+    const [pref, setPref] = useState(currentTheme);
     useEffect(() => {
-      const f = () => setPref(themePreference());
+      const f = () => setPref(currentTheme());
       window.addEventListener(THEME_EVENT, f);
       return () => window.removeEventListener(THEME_EVENT, f);
     }, []);
@@ -718,7 +792,7 @@
           h("div", null,
             h("div", { className: "setting-title" }, "Theme"),
             h("p", { className: "setting-note" },
-              pref === "system" ? "Follows your system setting (now " + currentTheme() + ")." : "Applies to every page of the lab and is remembered on this device.")),
+              "Applies to every page and is remembered on this device.")),
           h(Segmented, { label: "Theme", value: pref, options: THEME_OPTIONS, onChange: setTheme }))));
   }
 
@@ -742,31 +816,34 @@
         open ? "Show results" : "Parameters"));
   }
 
-  function TopBar({ active, scheme, onHelp, onAsk }) {
+  function TopBar({ active, onHelp, onAsk }) {
     const [settingsOpen, setSettingsOpen] = useState(false);
     // The lab's #hash picks the workspace, so the skip link moves focus itself.
     const skip = e => { e.preventDefault(); const m = document.getElementById("main"); if (m) m.focus(); };
-    return h("header", { className: "topbar" },
+    const link = (t, on) => h("a", { key: t.href, href: t.href, title: t.label, className: "tab" + (on ? " on" : ""), "aria-current": on ? "page" : undefined }, icon(t.icon), t.label);
+    // The drawers sit beside the bar, not in it: its blur would trap anything position: fixed.
+    return h(React.Fragment, null,
       h("a", { className: "skip-link", href: "#main", onClick: skip }, "Skip to the results"),
-      h("h1", { className: "visually-hidden" }, (LAB_TABS.find(t => t.id === active) || LAB_TABS[0]).label + " simulator"),
-      h("a", { className: "brand", href: "index.html", title: "Back to the start page" },
-        h("span", { className: "brand-mark", "aria-hidden": true }), "Euler’s Lab"),
-      h("nav", { className: "tabs", "aria-label": "Workspaces" },
-        LAB_TABS.map(t => h("a", { key: t.id, href: t.href, className: "tab" + (t.id === active ? " on" : ""),
-                                   "aria-current": t.id === active ? "page" : undefined }, t.label))),
-      h("div", { className: "topbar-right" },
-        scheme ? h("span", { className: "scheme" }, scheme) : null,
-        onAsk && _ai() ? h("button", { className: "btn ghost ask-ai", onClick: onAsk, title: "Ask the AI assistant about this run" }, "Ask AI") : null,
-        h(AccountButton, { next: active === "2d" ? "index2d.html" : "lab.html#" + active }),
-        window.EulerSearch ? h("button", { className: "btn icon ghost", "data-search": true, title: "Search (Ctrl+K)", "aria-label": "Search" },
-          h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", "aria-hidden": true },
-            h("path", { d: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20.5 20.5" }))) : null,
-        h("button", { className: "btn icon ghost", onClick: () => setSettingsOpen(true), title: "Settings", "aria-label": "Settings" },
-          h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
-            h("path", { d: GEAR_PATH }))),
-        h("button", { className: "btn icon ghost", onClick: onHelp, title: "Help & shortcuts (?)", "aria-label": "Help" }, "?")),
+      h("header", { className: "side" },
+        h("a", { className: "brand", href: "index.html", title: "Back to the start page" },
+          h("span", { className: "brand-mark", "aria-hidden": true }), "Euler’s Lab"),
+        h("nav", { className: "tabs", "aria-label": "Workspaces" }, LAB_TABS.map(t => link(t, t.id === active))),
+        h("nav", { className: "side-more", "aria-label": "Site" }, h("div", { className: "side-label", "aria-hidden": true }, "Read"), MORE_LINKS.map(t => link(t))),
+        h("div", { className: "side-tools" },
+          onAsk && _ai() ? h("button", { className: "btn ghost ask-ai", onClick: onAsk, title: "Ask the AI assistant about this run" }, "Ask AI") : null,
+          h(AccountButton, { next: active === "2d" ? "index2d.html" : "lab.html#" + active }),
+          window.EulerSearch ? h("button", { className: "tab", type: "button", "data-search": true, title: "Search (Ctrl+K)" }, icon(SEARCH_PATH), "Search") : null,
+          h("button", { className: "tab", type: "button", onClick: () => setSettingsOpen(true), title: "Settings" }, icon(GEAR_PATH), "Settings"),
+          h("button", { className: "tab", type: "button", onClick: onHelp, title: "Help & shortcuts (?)" }, icon(HELP_PATH), "Help"))),
       h(SettingsDrawer, { open: settingsOpen, onClose: () => setSettingsOpen(false) }),
       h(RailSheetToggle));
+  }
+
+  // The workspace's title, what is loaded in it, and the numerical scheme.
+  function PageHead({ title, name, scheme }) {
+    return h("div", { className: "page-head" }, h("h1", null, title),
+      name ? h("span", { className: "case-name" }, name) : null,
+      scheme ? h("span", { className: "scheme" }, scheme) : null);
   }
 
   function HelpDrawer({ open, onClose, children }) {
@@ -1109,9 +1186,9 @@
   }
 
   window.LabUI = {
-    THEME, readTheme, setTheme, currentTheme, themePreference, useThemeVersion, fmt, niceTicks, CMAP, colormap,
+    THEME, readTheme, setTheme, currentTheme, useThemeVersion, fmt, niceTicks, CMAP, colormap,
     Player, usePlayer, fitCanvas, useCanvas, probeSlider, probeText, useSmoothRange, finiteRange, drawPlot, useShortcuts,
-    NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, HelpDrawer, SettingsDrawer, SiteLinks, Colorbar, Probe,
+    NumField, SelectField, Section, Segmented, Toggle, PlotCard, Transport, TopBar, PageHead, SummaryCard, ColumnChart, binMeans, HelpDrawer, SettingsDrawer, SiteLinks, Colorbar, Probe,
     downloadText, notify, useSearchPresets, takePresetParam, pickTextFile, numericTable, runSliced, useAccountUser, AccountButton, CloudCaseDialog, AssistantPanel
   };
 })();
