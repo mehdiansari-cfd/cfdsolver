@@ -249,7 +249,7 @@ code { font-family: var(--font-mono); font-size: 11.5px; background: var(--surfa
 /* ---------------- Fields ---------------- */
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field-label { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-input[type=number], input[type=text], select {
+input[type=number], :is(input[type=text], input[type=email], input[type=datetime-local]), select {
   font-family: var(--font-ui);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -264,8 +264,8 @@ input[type=number], input[type=text], select {
   outline: none;
   transition: border-color 130ms var(--ease), box-shadow 130ms var(--ease);
 }
-input[type=number]:hover, input[type=text]:hover, select:hover { border-color: var(--muted); }
-input[type=number]:focus-visible, input[type=text]:focus-visible, select:focus-visible {
+input[type=number]:hover, :is(input[type=text], input[type=email], input[type=datetime-local]):hover, select:hover { border-color: var(--muted); }
+input[type=number]:focus-visible, :is(input[type=text], input[type=email], input[type=datetime-local]):focus-visible, select:focus-visible {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
@@ -684,7 +684,7 @@ button, .btn, .tab, .preset, select { touch-action: manipulation; }
   .rail-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   /* touch-sized controls; 16 px text stops iOS zooming into a focused field */
-  input[type=number], input[type=text], select { font-size: 16px; height: 42px; }
+  input[type=number], input[type=text], input[type=email], input[type=datetime-local], select { font-size: 16px; height: 42px; }
   .btn { height: 40px; }
   .btn.icon { width: 40px; }
   .preset { padding: 7px 13px; font-size: 14px; }
